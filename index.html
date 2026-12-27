@@ -799,6 +799,23 @@
 .nav a.current{color:#006e60}
 @media(max-width:900px){.nav a.switch{display:inline-flex;font-size:.88rem;padding:7px}.nav,.header-inner{gap:6px}.brand-text{font-size:.94rem}}
 @media(max-width:560px){.brand-text{display:none}.header-inner{justify-content:space-between}.catalog{padding-top:22px}.nav .language-button{padding:9px}.topic h3{font-size:1.26rem}}
+</style><style>
+body{background:#f5f8fb}.catalog{padding-top:22px}.header-inner{min-height:64px}
+.catalog .banner{background:#102b4a;color:#fff;border-radius:20px;padding:26px 32px;position:relative;overflow:hidden}
+.games .banner{background:#084b47}.banner h1{font-size:clamp(1.9rem,4vw,3rem);color:white;letter-spacing:-.035em;margin:6px 0 10px}
+.banner p{margin:0;max-width:68%;line-height:1.5;color:#e1f3ff}.banner small{color:#91e4dc;text-transform:uppercase;letter-spacing:.14em;font-weight:700}
+.banner svg,.games .banner svg{position:absolute;right:2%;top:0;width:29%;height:100%;margin:0}
+.catalog .jump{margin:18px 0;gap:8px}.jump a{font-size:14px;padding:9px 14px}
+.tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-block:1px solid #d9e3ed;padding:14px 0}
+.tools button,.tools input{font:inherit;font-size:14px;font-weight:600;background:white;color:#2c4662;border:1px solid #cad7e3;border-radius:9px;padding:10px 12px;cursor:pointer;min-height:42px}
+.tools button[aria-pressed=true]{background:var(--accent);color:white;border-color:var(--accent)}
+.tools input{margin-left:auto;min-width:145px;flex:1;max-width:260px;cursor:text}
+#count{font-size:14px;font-weight:600;color:var(--muted);margin:12px 0 0}
+.topic{padding-top:16px}.tile{padding:18px 32px 19px 20px}.tile strong{margin-top:7px}
+.tile small{font-size:12px;color:var(--accent);font-weight:700}.tile p{line-height:1.45}
+.tile i{top:13px;right:14px}.tile.orbit{background:#102b4a;border:0}.tile.orbit strong,.tile.orbit p{color:white}.orbit small,.orbit i{color:#91e4dc}
+[hidden]{display:none!important}.topic h3{font-size:1.35rem}.topic h3 b{font-size:13px}
+@media(max-width:720px){.catalog .banner{padding:20px}.banner p{max-width:none}.banner svg,.games .banner svg{display:none}.tools input{order:-1;flex-basis:100%;max-width:none}.tools button{font-size:13px;padding:7px}.catalog .jump a{font-size:13px;padding:7px}.catalog .jump{gap:5px}.tiles{grid-template-columns:1fr}}
 </style></head>
 
 <body>
@@ -821,207 +838,46 @@
         <span class="brand-text">
           <span data-lang="en">Physics Learning Lab</span>
           <span data-lang="zh">物理學習實驗室</span>
-          <small>Interactive classroom tools</small>
+          <small>Secondary physics</small>
         </span>
       </a>
 
-      <nav class="nav" aria-label="Main"><a href="#activities"><span data-lang="en">Browse</span><span data-lang="zh">瀏覽</span></a><a class="switch current" href="science.html"><span data-lang="en">Science games</span><span data-lang="zh">科學遊戲</span></a><button class="language-button" id="languageButton" type="button" aria-label="Switch language">
+      <nav class="nav" aria-label="Main"><a class="switch current" href="science.html"><span data-lang="en">Science games</span><span data-lang="zh">科學遊戲</span></a><button class="language-button" id="languageButton" type="button" aria-label="Switch language">
           中文
         </button>
       </nav>
     </div>
   </header>
 
-  <main id="main">
-    <section class="hero">
-      <div>
-        <div class="eyebrow">
-          <span class="eyebrow-dot" aria-hidden="true"></span>
-          <span data-lang="en">Built for secondary physics classrooms</span>
-          <span data-lang="zh">為中學物理課堂而設</span>
-        </div>
-
-        <h1>
-          <span data-lang="en">Explore physics.<br />Test ideas.<br />Learn by doing.</span>
-          <span data-lang="zh">探索物理。<br />驗證想法。<br />從實踐中學習。</span>
-          <span class="hero-chinese" data-lang="en">物理學習實驗室</span>
-        </h1>
-
-        <p class="hero-copy">
-          <span data-lang="en">
-            Interactive simulations, classroom games, and bilingual learning
-            resources designed to make abstract physics visible, discussable,
-            and testable.
-          </span>
-          <span data-lang="zh">
-            透過互動模擬、課堂遊戲及雙語學習資源，讓抽象物理概念變得可觀察、
-            可討論、可驗證。
-          </span>
-        </p>
-
-        <div class="hero-actions">
-          <a class="button button-primary" href="#activities">
-            <span data-lang="en">Browse activities</span>
-            <span data-lang="zh">瀏覽學習活動</span>
-            <span aria-hidden="true">↓</span>
-          </a>
-          <a class="button button-secondary" href="science.html"><span data-lang="en">Science games</span><span data-lang="zh">科學遊戲</span> →</a>
-        </div>
-      </div>
-
-      <div class="hero-visual" aria-hidden="true">
-        <div class="lab-board">
-          <div class="orbit"></div>
-          <div class="particle"></div>
-          <div class="magnet"></div>
-
-          <div class="wave-card">
-            <div class="wave-card-label">measurement → evidence</div>
-            <svg class="wave" viewBox="0 0 210 72" fill="none">
-              <path d="M0 48 C18 48, 20 18, 38 18 S58 58, 77 58 S96 26, 114 26 S134 47, 153 47 S172 13, 210 13"
-                stroke="#1f67d2" stroke-width="4" stroke-linecap="round"/>
-              <path d="M0 61 H210" stroke="#dbe3ec" stroke-width="2"/>
-            </svg>
-          </div>
-        </div>
-
-        <div class="floating-note">
-          <span data-lang="en">Observe → predict → test → explain</span>
-          <span data-lang="zh">觀察 → 預測 → 測試 → 解釋</span>
-        </div>
-      </div>
-    </section>
-
-    <section class="catalog " id="activities"><p class="section-kicker"><span data-lang="en">Learning collection</span><span data-lang="zh">學習資源</span></p><h2><span data-lang="en">Physics simulations</span><span data-lang="zh">物理模擬實驗</span></h2><p class="intro"><span data-lang="en">Choose a topic. Before you change a variable, predict what will happen.</span><span data-lang="zh">選擇課題。改變變量前，先預測實驗結果。</span></p><div class="jump"><a href="#topic-0"><span data-lang="en">Measurement</span><span data-lang="zh">量度</span></a><a href="#topic-1"><span data-lang="en">Mechanics</span><span data-lang="zh">力學</span></a><a href="#topic-2"><span data-lang="en">Heat &amp; gases</span><span data-lang="zh">熱學與氣體</span></a><a href="#topic-3"><span data-lang="en">Waves &amp; light</span><span data-lang="zh">波動與光學</span></a><a href="#topic-4"><span data-lang="en">Electricity &amp; magnetism</span><span data-lang="zh">電與磁</span></a></div><section class="topic" id="topic-0"><h3><b>01</b><span data-lang="en">Measurement</span><span data-lang="zh">量度</span></h3><div class="tiles">
-<a class="tile" href="activities/lengthscale/index.html"><strong><span data-lang="en">Length &amp; scale</span><span data-lang="zh">長度與尺度</span></strong><p><span data-lang="en">Order objects from microscopic to astronomical scales.</span><span data-lang="zh">把微觀至天文尺度的物件按大小排序。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="activities/time-lab/index.html"><strong><span data-lang="en">Time lab</span><span data-lang="zh">時間實驗室</span></strong><p><span data-lang="en">Choose a timing method and compare measurements.</span><span data-lang="zh">選擇計時方法，比較量度結果。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-bbed5264-simulation.html"><strong><span data-lang="en">Ruler drop</span><span data-lang="zh">跌尺實驗</span></strong><p><span data-lang="en">Estimate reaction time from the distance a ruler falls.</span><span data-lang="zh">利用尺下跌的距離估算反應時間。</span></p><i aria-hidden="true">→</i></a></div></section>
-<section class="topic" id="topic-1"><h3><b>02</b><span data-lang="en">Mechanics</span><span data-lang="zh">力學</span></h3><div class="tiles">
-<a class="tile" href="activities/projectile/projectile_index.html"><strong><span data-lang="en">Projectile motion</span><span data-lang="zh">拋體運動</span></strong><p><span data-lang="en">Compare a free launch, a moving cart and the monkey experiment.</span><span data-lang="zh">比較拋射、移動小車與猴子實驗。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-projectile-motion-4.html"><strong><span data-lang="en">Energy in flight</span><span data-lang="zh">飛行中的能量</span></strong><p><span data-lang="en">Track kinetic and potential energy along a trajectory.</span><span data-lang="zh">追蹤拋體的動能和勢能。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="activities/momentum/momentum_index.html"><strong><span data-lang="en">Cart collisions</span><span data-lang="zh">小車碰撞</span></strong><p><span data-lang="en">Change cart masses and compare momentum before and after impact.</span><span data-lang="zh">改變小車質量，比較碰撞前後的動量。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-elastic-or-inelastic.html"><strong><span data-lang="en">Collision sorter</span><span data-lang="zh">碰撞分類</span></strong><p><span data-lang="en">Use velocity–time graphs to classify collisions.</span><span data-lang="zh">利用速度–時間圖判斷碰撞類型。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-momentum-02.html"><strong><span data-lang="en">Impulse &amp; impact force</span><span data-lang="zh">衝量與撞擊力</span></strong><p><span data-lang="en">Compare stopping times on hard and soft surfaces.</span><span data-lang="zh">比較硬地和軟墊上的停止時間。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-ucm-1.html"><strong><span data-lang="en">Circular motion</span><span data-lang="zh">圓周運動</span></strong><p><span data-lang="en">Link angular speed, radius and linear speed.</span><span data-lang="zh">探究角速率、半徑與線速率的關係。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-ucm-2.html"><strong><span data-lang="en">Cut the string</span><span data-lang="zh">剪斷繩子</span></strong><p><span data-lang="en">Predict the path when the string breaks.</span><span data-lang="zh">預測繩子斷開後物體的路徑。</span></p><i aria-hidden="true">→</i></a></div></section>
-<section class="topic" id="topic-2"><h3><b>03</b><span data-lang="en">Heat &amp; gases</span><span data-lang="zh">熱學與氣體</span></h3><div class="tiles">
-<a class="tile" href="lab-thermodynamics-sim.html"><strong><span data-lang="en">Particle motion</span><span data-lang="zh">粒子運動</span></strong><p><span data-lang="en">Watch how heating changes average kinetic energy.</span><span data-lang="zh">觀察加熱如何改變平均動能。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-heat-sim-1.html"><strong><span data-lang="en">Specific heat capacity</span><span data-lang="zh">比熱容量</span></strong><p><span data-lang="en">Compare temperature rises for different materials.</span><span data-lang="zh">比較不同物料的溫度升幅。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-heat-sim-4.html"><strong><span data-lang="en">Thermal equilibrium</span><span data-lang="zh">熱平衡</span></strong><p><span data-lang="en">Predict the final temperature when two bodies exchange energy.</span><span data-lang="zh">預測兩物體交換能量後的終溫。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-heat-sim-5.html"><strong><span data-lang="en">Where does the energy go?</span><span data-lang="zh">能量去了哪裏？</span></strong><p><span data-lang="en">Follow the energy supplied during changes of state.</span><span data-lang="zh">追蹤物態轉變時輸入的能量。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-conduction-lab.html"><strong><span data-lang="en">Conduction</span><span data-lang="zh">熱傳導</span></strong><p><span data-lang="en">Compare energy transfer in solids, liquids and gases.</span><span data-lang="zh">比較固體、液體和氣體中的能量傳遞。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-convection-sim.html"><strong><span data-lang="en">Convection</span><span data-lang="zh">對流</span></strong><p><span data-lang="en">Trace the movement of warmer and cooler fluid.</span><span data-lang="zh">追蹤冷熱流體的運動。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-heat-sim-3.html"><strong><span data-lang="en">Cooling &amp; insulation</span><span data-lang="zh">冷卻與隔熱</span></strong><p><span data-lang="en">Compare cooling curves to test heat retention.</span><span data-lang="zh">比較冷卻曲線，測試保溫效果。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-heat-transfer-sim.html"><strong><span data-lang="en">Milk tea challenge</span><span data-lang="zh">奶茶挑戰</span></strong><p><span data-lang="en">Investigate heat transfer in a cup of milk tea.</span><span data-lang="zh">探究一杯奶茶中的熱傳遞。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-pv-nrt-sim.html"><strong><span data-lang="en">Gas laws</span><span data-lang="zh">氣體定律</span></strong><p><span data-lang="en">Hold one variable constant and test the others.</span><span data-lang="zh">固定一個變量，探究其他變量的關係。</span></p><i aria-hidden="true">→</i></a></div></section>
-<section class="topic" id="topic-3"><h3><b>04</b><span data-lang="en">Waves &amp; light</span><span data-lang="zh">波動與光學</span></h3><div class="tiles">
-<a class="tile" href="lab-superposition-sim.html"><strong><span data-lang="en">Superposition</span><span data-lang="zh">波的疊加</span></strong><p><span data-lang="en">Combine pulses and continuous waves.</span><span data-lang="zh">觀察脈衝和連續波的疊加。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="activities/interference/interference.html"><strong><span data-lang="en">Wave interference</span><span data-lang="zh">波的干涉</span></strong><p><span data-lang="en">Explore how path difference affects interference.</span><span data-lang="zh">探究程差如何影響干涉。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-bbed5264-radar-sim.html"><strong><span data-lang="en">Satellite radar</span><span data-lang="zh">衞星雷達</span></strong><p><span data-lang="en">Measure distance using a pulse and its echo.</span><span data-lang="zh">利用脈衝和回波量度距離。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-optics-sim1.html"><strong><span data-lang="en">Water sphere lens</span><span data-lang="zh">水球透鏡</span></strong><p><span data-lang="en">Trace light through a sphere of water.</span><span data-lang="zh">追蹤光線穿過水球的路徑。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-thin-lens-deriv.html"><strong><span data-lang="en">Thin lens formula</span><span data-lang="zh">薄透鏡公式</span></strong><p><span data-lang="en">Derive the lens equation step by step.</span><span data-lang="zh">逐步推導薄透鏡公式。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="lab-phy-ce-84-doublelens.html"><strong><span data-lang="en">Beam expander</span><span data-lang="zh">擴束器</span></strong><p><span data-lang="en">Explore how two lenses change the width of a beam.</span><span data-lang="zh">探究兩塊透鏡如何改變光束寬度。</span></p><i aria-hidden="true">→</i></a></div></section>
-<section class="topic" id="topic-4"><h3><b>05</b><span data-lang="en">Electricity &amp; magnetism</span><span data-lang="zh">電與磁</span></h3><div class="tiles">
-<a class="tile" href="activities/household-power/power-consumption.html"><strong><span data-lang="en">Household power</span><span data-lang="zh">家用電器功率</span></strong><p><span data-lang="en">Match appliances to their typical power ratings.</span><span data-lang="zh">把家用電器與常見額定功率配對。</span></p><i aria-hidden="true">→</i></a>
-<a class="tile" href="activities/eddy-current/eddy-current.html"><strong><span data-lang="en">Eddy currents</span><span data-lang="zh">渦電流</span></strong><p><span data-lang="en">Investigate magnetic braking in a conductor.</span><span data-lang="zh">探究導體中的磁力制動。</span></p><i aria-hidden="true">→</i></a></div></section>
-</section><section class="section" id="about">
-      <div class="section-heading">
-        <div>
-          <p class="section-kicker">
-            <span data-lang="en">Design approach</span>
-            <span data-lang="zh">設計理念</span>
-          </p>
-          <h2>
-            <span data-lang="en">Made for real classrooms</span>
-            <span data-lang="zh">為真實課堂而設</span>
-          </h2>
-        </div>
-      </div>
-
-      <div class="principles">
-        <article class="principle-panel featured">
-          <h3>
-            <span data-lang="en">Physics before decoration</span>
-            <span data-lang="zh">先重物理，再談裝飾</span>
-          </h3>
-          <p>
-            <span data-lang="en">
-              Visual design supports the model, the measurement, and the
-              student decision. It should not compete with them.
-            </span>
-            <span data-lang="zh">
-              視覺設計應服務於物理模型、測量過程及學生判斷，而非分散注意力。
-            </span>
-          </p>
-
-          <div class="principle-list">
-            <div class="principle-item">
-              <span class="check">✓</span>
-              <span data-lang="en">Clear variables and units</span>
-              <span data-lang="zh">清晰顯示物理量及單位</span>
-            </div>
-            <div class="principle-item">
-              <span class="check">✓</span>
-              <span data-lang="en">Immediate, meaningful feedback</span>
-              <span data-lang="zh">即時而有意義的回饋</span>
-            </div>
-            <div class="principle-item">
-              <span class="check">✓</span>
-              <span data-lang="en">Pair-work friendly</span>
-              <span data-lang="zh">適合二人合作</span>
-            </div>
-            <div class="principle-item">
-              <span class="check">✓</span>
-              <span data-lang="en">Responsive on laptop and iPad</span>
-              <span data-lang="zh">支援手提電腦及 iPad</span>
-            </div>
-          </div>
-        </article>
-
-        <article class="principle-panel">
-          <h3>
-            <span data-lang="en">Bilingual by design</span>
-            <span data-lang="zh">以雙語學習為設計基礎</span>
-          </h3>
-          <p>
-            <span data-lang="en">
-              English and Traditional Chinese are presented as genuine learning
-              modes rather than afterthoughts. The aim is to preserve scientific
-              precision in both languages.
-            </span>
-            <span data-lang="zh">
-              英文及繁體中文並非附加翻譯，而是完整的學習模式；兩種語言均保持科學表述的準確性。
-            </span>
-          </p>
-
-          <div class="principle-list">
-            <div class="principle-item">
-              <span class="check">✓</span>
-              <span data-lang="en">Student-facing instructions</span>
-              <span data-lang="zh">學生版指示</span>
-            </div>
-            <div class="principle-item">
-              <span class="check">✓</span>
-              <span data-lang="en">Teacher-ready structure</span>
-              <span data-lang="zh">教師可直接使用</span>
-            </div>
-            <div class="principle-item">
-              <span class="check">✓</span>
-              <span data-lang="en">Accessible visual hierarchy</span>
-              <span data-lang="zh">清晰易讀的視覺層次</span>
-            </div>
-            <div class="principle-item">
-              <span class="check">✓</span>
-              <span data-lang="en">No installation required</span>
-              <span data-lang="zh">毋須安裝</span>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-  </main>
-
-  <footer class="site-footer">
+  <main id="main"><section id="activities" class="catalog "><div class="banner"><small><span data-lang="en">HKDSE physics · Topic practice</span><span data-lang="zh">香港中學文憑試物理 · 分課題練習</span></small><h1><span data-lang="en">Physics simulations</span><span data-lang="zh">物理模擬實驗</span></h1><p><span data-lang="en">Predict the result. Change one variable and use a reading or a sketch to explain what happened.</span><span data-lang="zh">先預測結果，再改變一個變量，用讀數或草圖解釋觀察所得。</span></p><svg viewBox="0 0 320 150" aria-hidden="true"><g transform="rotate(-18 160 75)" fill="none" stroke="#78ccd8"><ellipse cx="160" cy="75" rx="143" ry="44"/><ellipse cx="160" cy="75" rx="109" ry="30" stroke-dasharray="4 5"/><circle cx="122" cy="75" r="32" fill="#408ae0" stroke="none"/><path d="M96 57q24 9 52-1M92 84q31 8 60-1" stroke-width="7" opacity=".7"/><circle cx="260" cy="44" r="9" fill="#ffd27c" stroke="none"/><path d="M260 44l-43-11m6-4-6 4 3 7" stroke="white" stroke-width="2"/></g></svg></div><div class="jump"><a href="#heat"><span data-lang="en">Heat &amp; gases</span><span data-lang="zh">熱學與氣體</span></a><a href="#mechanics"><span data-lang="en">Mechanics</span><span data-lang="zh">力學</span></a><a href="#waves"><span data-lang="en">Waves &amp; light</span><span data-lang="zh">波動與光學</span></a><a href="#electricity"><span data-lang="en">Electricity &amp; magnetism</span><span data-lang="zh">電與磁</span></a><a href="#measurement"><span data-lang="en">Measurement</span><span data-lang="zh">量度</span></a></div><div class="tools"><button data-filter="0"><span data-lang="en">All activities</span><span data-lang="zh">全部活動</span></button><button data-filter="1"><span data-lang="en">Before class</span><span data-lang="zh">課前</span></button><button data-filter="2"><span data-lang="en">In class</span><span data-lang="zh">課堂</span></button><button data-filter="3"><span data-lang="en">Lab practice</span><span data-lang="zh">實驗練習</span></button><button data-filter="4"><span data-lang="en">Revision</span><span data-lang="zh">溫習</span></button><button data-filter="5"><span data-lang="en">Extension</span><span data-lang="zh">延伸</span></button><input type="search" id="search"></div><p id="count" aria-live="polite"></p><section class="topic" id="heat"><h3 id="topic-2" style="scroll-margin-top:90px"><b>01</b><span data-lang="en">Heat &amp; gases</span><span data-lang="zh">熱學與氣體</span></h3><div class="tiles"><a class="tile " href="lab-thermodynamics-sim.html" data-stage="1" data-words="Heat & gases 熱學與氣體 Thermodynamics_Sim  "><small><span data-lang="en">Before class</span><span data-lang="zh">課前</span> · 3–5<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Particle motion</span><span data-lang="zh">粒子運動</span></strong><p><span data-lang="en">At fixed temperature, double the particle count. Which changes, total or average kinetic energy?</span><span data-lang="zh">溫度不變，粒子數目加倍。總動能和平均動能哪個改變？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-heat-sim-1.html" data-stage="3" data-words="Heat & gases 熱學與氣體 Heat_Sim_1  "><small><span data-lang="en">Lab practice</span><span data-lang="zh">實驗練習</span> · 10–15<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Specific heat capacity</span><span data-lang="zh">比熱容量</span></strong><p><span data-lang="en">Supply equal energy to equal masses. Which material has the smaller temperature rise? Why?</span><span data-lang="zh">讓相同質量的物料吸收相同能量。哪種升溫較少？為甚麼？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-heat-sim-4.html" data-stage="2" data-words="Heat & gases 熱學與氣體 Heat_Sim_4  "><small><span data-lang="en">In class</span><span data-lang="zh">課堂</span> · 5–10<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Thermal equilibrium</span><span data-lang="zh">熱平衡</span></strong><p><span data-lang="en">When would the final temperature equal the mean of the starting temperatures?</span><span data-lang="zh">甚麼情況下，終溫等於兩個初溫的平均值？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-heat-sim-5.html" data-stage="2" data-words="Heat & gases 熱學與氣體 Heat_sim_5  "><small><span data-lang="en">In class</span><span data-lang="zh">課堂</span> · 5–10<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Where does the energy go?</span><span data-lang="zh">能量去了哪裏？</span></strong><p><span data-lang="en">The heater stays on. Why can the temperature stop rising?</span><span data-lang="zh">加熱器仍在供熱，為甚麼溫度可以保持不變？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-conduction-lab.html" data-stage="1" data-words="Heat & gases 熱學與氣體 Conduction_lab  "><small><span data-lang="en">Before class</span><span data-lang="zh">課前</span> · 3–5<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Conduction</span><span data-lang="zh">熱傳導</span></strong><p><span data-lang="en">How can energy travel along a solid while its particles stay near fixed positions?</span><span data-lang="zh">固體粒子在固定位置附近振動，能量如何傳遞？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-convection-sim.html" data-stage="2" data-words="Heat & gases 熱學與氣體 Convection_sim  "><small><span data-lang="en">In class</span><span data-lang="zh">課堂</span> · 5–10<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Convection</span><span data-lang="zh">對流</span></strong><p><span data-lang="en">Predict the circulation before heating. What makes the warmer fluid rise?</span><span data-lang="zh">加熱前預測對流方向。為何較熱的流體會上升？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-heat-sim-3.html" data-stage="3" data-words="Heat & gases 熱學與氣體 Heat_Sim_3  "><small><span data-lang="en">Lab practice</span><span data-lang="zh">實驗練習</span> · 10–15<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Cooling &amp; insulation</span><span data-lang="zh">冷卻與隔熱</span></strong><p><span data-lang="en">Compare temperature drops over equal times. Which variables must stay fixed?</span><span data-lang="zh">比較相同時間內的溫降。哪些變量必須相同？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-heat-transfer-sim.html" data-stage="4" data-words="Heat & gases 熱學與氣體 Heat_Transfer_Sim  "><small><span data-lang="en">Revision</span><span data-lang="zh">溫習</span> · 5–10<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Milk tea challenge</span><span data-lang="zh">奶茶挑戰</span></strong><p><span data-lang="en">Identify two ways the tea loses energy. How could you reduce each one?</span><span data-lang="zh">指出奶茶散失能量的兩個途徑和相應的保溫方法。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-pv-nrt-sim.html" data-stage="3" data-words="Heat & gases 熱學與氣體 pV_nRT_sim  "><small><span data-lang="en">Lab practice</span><span data-lang="zh">實驗練習</span> · 10–15<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Gas laws</span><span data-lang="zh">氣體定律</span></strong><p><span data-lang="en">Hold temperature and gas quantity fixed. Record four pressure–volume pairs. Is pV constant?</span><span data-lang="zh">固定溫度和氣體量，記錄四組壓力和體積。pV 是否不變？</span></p><i aria-hidden="true">→</i></a>
+</div></section><section class="topic" id="mechanics"><h3 id="topic-1" style="scroll-margin-top:90px"><b>02</b><span data-lang="en">Mechanics</span><span data-lang="zh">力學</span></h3><div class="tiles"><a class="tile " href="activities/projectile/projectile_index.html" data-stage="2" data-words="Mechanics 力學 :projectile/projectile_index.html  "><small><span data-lang="en">In class</span><span data-lang="zh">課堂</span> · 5–10<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Projectile motion</span><span data-lang="zh">拋體運動</span></strong><p><span data-lang="en">If the cart moves at constant velocity, where will the ball land relative to it?</span><span data-lang="zh">若小車以恆速前進，球會落在小車的哪個位置？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-projectile-motion-4.html" data-stage="4" data-words="Mechanics 力學 Projectile_motion_4  "><small><span data-lang="en">Revision</span><span data-lang="zh">溫習</span> · 5–10<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Energy in flight</span><span data-lang="zh">飛行中的能量</span></strong><p><span data-lang="en">At the highest point, which component of velocity still contributes to kinetic energy?</span><span data-lang="zh">在最高點，哪個速度分量仍對動能有貢獻？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="activities/momentum/momentum_index.html" data-stage="2" data-words="Mechanics 力學 :momentum/momentum_index.html  "><small><span data-lang="en">In class</span><span data-lang="zh">課堂</span> · 5–10<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Cart collisions</span><span data-lang="zh">小車碰撞</span></strong><p><span data-lang="en">Record both velocities before and after impact. Does the total momentum change?</span><span data-lang="zh">記錄兩車碰撞前後的速度。總動量有改變嗎？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-elastic-or-inelastic.html" data-stage="4" data-words="Mechanics 力學 Elastic_or_Inelastic  "><small><span data-lang="en">Revision</span><span data-lang="zh">溫習</span> · 5–10<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Collision sorter</span><span data-lang="zh">碰撞分類</span></strong><p><span data-lang="en">Can momentum be conserved while kinetic energy decreases? Find an example.</span><span data-lang="zh">找出動量守恆而動能減少的例子。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-momentum-02.html" data-stage="2" data-words="Mechanics 力學 Momentum_02  "><small><span data-lang="en">In class</span><span data-lang="zh">課堂</span> · 5–10<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Impulse &amp; impact force</span><span data-lang="zh">衝量與撞擊力</span></strong><p><span data-lang="en">For the same change in momentum, what happens to average force if stopping time doubles?</span><span data-lang="zh">動量變化相同，停止時間加倍，平均力如何改變？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-ucm-1.html" data-stage="3" data-words="Mechanics 力學 UCM_1  "><small><span data-lang="en">Lab practice</span><span data-lang="zh">實驗練習</span> · 10–15<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Circular motion</span><span data-lang="zh">圓周運動</span></strong><p><span data-lang="en">Keep angular speed fixed. Plot linear speed against radius for four trials.</span><span data-lang="zh">保持角速率不變，記錄四組讀數，繪畫線速率對半徑的關係圖。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-ucm-2.html" data-stage="1" data-words="Mechanics 力學 UCM_2  "><small><span data-lang="en">Before class</span><span data-lang="zh">課前</span> · 3–5<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Cut the string</span><span data-lang="zh">剪斷繩子</span></strong><p><span data-lang="en">Sketch the velocity at release. Does it point towards the centre or along the tangent?</span><span data-lang="zh">畫出釋放一刻的速度方向。它指向圓心還是沿切線？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile orbit" href="orbit-master.html" data-stage="5" data-words="Mechanics 力學 orbit gravity gravitation satellite 萬有引力 衞星 "><small><span data-lang="en">Extension</span><span data-lang="zh">延伸</span> · 15–20<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span> · WebGL 2</small><strong><span data-lang="en">Orbit Master</span><span data-lang="zh">軌道大師</span></strong><p><span data-lang="en">Keep the launch direction fixed. How does speed change the closest approach to a planet?</span><span data-lang="zh">固定發射方向。速率如何影響飛船與行星的最短距離？</span></p><i aria-hidden="true">→</i></a>
+</div></section><section class="topic" id="waves"><h3 id="topic-3" style="scroll-margin-top:90px"><b>03</b><span data-lang="en">Waves &amp; light</span><span data-lang="zh">波動與光學</span></h3><div class="tiles"><a class="tile " href="lab-superposition-sim.html" data-stage="2" data-words="Waves & light 波動與光學 superposition_sim  "><small><span data-lang="en">In class</span><span data-lang="zh">課堂</span> · 5–10<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Superposition</span><span data-lang="zh">波的疊加</span></strong><p><span data-lang="en">When opposite pulses cancel, what happens after they pass through each other?</span><span data-lang="zh">兩個相反脈衝抵消後，會怎樣繼續傳播？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="activities/interference/interference.html" data-stage="2" data-words="Waves & light 波動與光學 :interference/interference.html  "><small><span data-lang="en">In class</span><span data-lang="zh">課堂</span> · 5–10<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Wave interference</span><span data-lang="zh">波的干涉</span></strong><p><span data-lang="en">For in-phase sources, compare points with path differences of half and one wavelength.</span><span data-lang="zh">同相波源的程差分別為半個和一個波長時，干涉有何不同？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-bbed5264-radar-sim.html" data-stage="5" data-words="Waves & light 波動與光學 BBED5264_Radar_Sim  "><small><span data-lang="en">Extension</span><span data-lang="zh">延伸</span> · 15–20<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Satellite radar</span><span data-lang="zh">衞星雷達</span></strong><p><span data-lang="en">Why must the distance travelled by the radar pulse be divided by two?</span><span data-lang="zh">為甚麼要把雷達脈衝走過的距離除以二？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-optics-sim1.html" data-stage="1" data-words="Waves & light 波動與光學 Optics_sim1  "><small><span data-lang="en">Before class</span><span data-lang="zh">課前</span> · 3–5<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Water sphere lens</span><span data-lang="zh">水球透鏡</span></strong><p><span data-lang="en">Sketch the path of a ray as it enters and leaves the water sphere.</span><span data-lang="zh">畫出光線進入和離開水球的路徑。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-thin-lens-deriv.html" data-stage="2" data-words="Waves & light 波動與光學 Thin_Lens_deriv  "><small><span data-lang="en">In class</span><span data-lang="zh">課堂</span> · 5–10<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Thin lens formula</span><span data-lang="zh">薄透鏡公式</span></strong><p><span data-lang="en">Which similar triangles relate image height to object height?</span><span data-lang="zh">哪兩個相似三角形把像高與物高聯繫起來？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-phy-ce-84-doublelens.html" data-stage="5" data-words="Waves & light 波動與光學 PHY_CE_84_Doublelens  "><small><span data-lang="en">Extension</span><span data-lang="zh">延伸</span> · 15–20<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Beam expander</span><span data-lang="zh">擴束器</span></strong><p><span data-lang="en">How does the ratio of focal lengths affect the width of the outgoing beam?</span><span data-lang="zh">焦距比如何影響射出光束的寬度？</span></p><i aria-hidden="true">→</i></a>
+</div></section><section class="topic" id="electricity"><h3 id="topic-4" style="scroll-margin-top:90px"><b>04</b><span data-lang="en">Electricity &amp; magnetism</span><span data-lang="zh">電與磁</span></h3><div class="tiles"><a class="tile " href="activities/household-power/power-consumption.html" data-stage="1" data-words="Electricity & magnetism 電與磁 :household-power/power-consumption.html  "><small><span data-lang="en">Before class</span><span data-lang="zh">課前</span> · 3–5<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Household power</span><span data-lang="zh">家用電器功率</span></strong><p><span data-lang="en">Does the appliance with the highest power always use the most energy in a day?</span><span data-lang="zh">功率最高的電器一天內一定耗電最多嗎？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="activities/eddy-current/eddy-current.html" data-stage="4" data-words="Electricity & magnetism 電與磁 :eddy-current/eddy-current.html  "><small><span data-lang="en">Revision</span><span data-lang="zh">溫習</span> · 5–10<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Eddy currents</span><span data-lang="zh">渦電流</span></strong><p><span data-lang="en">What happens to magnetic braking when the conducting path is interrupted?</span><span data-lang="zh">導電路徑被截斷時，磁力制動有何變化？</span></p><i aria-hidden="true">→</i></a>
+</div></section><section class="topic" id="measurement"><h3 id="topic-0" style="scroll-margin-top:90px"><b>05</b><span data-lang="en">Measurement</span><span data-lang="zh">量度</span></h3><div class="tiles"><a class="tile " href="activities/lengthscale/index.html" data-stage="1" data-words="Measurement 量度 :lengthscale/index.html  "><small><span data-lang="en">Before class</span><span data-lang="zh">課前</span> · 3–5<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Length &amp; scale</span><span data-lang="zh">長度與尺度</span></strong><p><span data-lang="en">Which two objects differ by about a factor of ten?</span><span data-lang="zh">哪兩件物件的大小相差約十倍？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="activities/time-lab/index.html" data-stage="3" data-words="Measurement 量度 :time-lab/index.html  "><small><span data-lang="en">Lab practice</span><span data-lang="zh">實驗練習</span> · 10–15<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Time lab</span><span data-lang="zh">時間實驗室</span></strong><p><span data-lang="en">How could you reduce the percentage uncertainty in timing a short period?</span><span data-lang="zh">如何減少量度短週期時的百分不確定度？</span></p><i aria-hidden="true">→</i></a>
+<a class="tile " href="lab-bbed5264-simulation.html" data-stage="3" data-words="Measurement 量度 BBED5264_Simulation  "><small><span data-lang="en">Lab practice</span><span data-lang="zh">實驗練習</span> · 10–15<span data-lang="en"> min</span><span data-lang="zh"> 分鐘</span></small><strong><span data-lang="en">Ruler drop</span><span data-lang="zh">跌尺實驗</span></strong><p><span data-lang="en">Record five drops. Why does twice the drop distance give less than twice the reaction time?</span><span data-lang="zh">記錄五次跌尺距離。為甚麼距離加倍，反應時間卻少於兩倍？</span></p><i aria-hidden="true">→</i></a>
+</div></section></section></main><footer class="site-footer">
     <div class="footer-inner">
       <p>
         <span data-lang="en">
@@ -1052,5 +908,26 @@
     });
   try{if(localStorage.getItem("lab-lang")==="zh") languageButton.click()}catch{}
 </script>
-</body>
+<script>
+const buttons=[...document.querySelectorAll('[data-filter]')],field=document.querySelector('#search'),cards=[...document.querySelectorAll('.tile')],sections=[...document.querySelectorAll('.topic')];
+let stage='0'
+function apply(){
+const zh=document.body.classList.contains('zh')
+field.placeholder=zh?'搜尋活動…':'Search activities…'
+field.setAttribute('aria-label',field.placeholder)
+let total=0
+buttons.forEach(b=>b.setAttribute('aria-pressed',b.dataset.filter===stage))
+for(const card of cards){
+const words=(card.textContent+' '+card.dataset.words).toLowerCase()
+card.hidden=(stage!=='0'&&stage!==card.dataset.stage)||!field.value.toLowerCase().trim().split(/\s+/).every(q=>words.includes(q))
+if(!card.hidden)total++
+}
+sections.forEach((s,i)=>{s.hidden=!s.querySelector('.tile:not([hidden])');document.querySelectorAll('.jump a')[i].hidden=s.hidden})
+document.querySelector('#count').textContent=total?(zh?'共 '+total+' 項活動 · 時間為建議值':total+' activities · Suggested times'):(zh?'沒有符合的活動，請選全部活動或更改關鍵字。':'No matches. Choose All activities or change your search.')
+}
+buttons.forEach(b=>b.onclick=()=>{stage=b.dataset.filter;if(stage==='0')field.value='';apply()})
+field.oninput=apply
+languageButton.addEventListener('click',apply)
+apply()
+</script></body>
 </html>
