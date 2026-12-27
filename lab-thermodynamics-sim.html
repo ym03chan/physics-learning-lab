@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thermodynamics Simulation</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/flowbite/1.6.5/flowbite.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #5D5CDE;
+            --primary-hover: #4B4AB3;
+            --container-light: #f8f9fa;
+            --container-dark: #2d3748;
+            --text-light: #333;
+            --text-dark: #f8f9fa;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg-color: #181818;
+                --text-color: var(--text-dark);
+                --container-color: var(--container-dark);
+            }
+        }
+
+        @media (prefers-color-scheme: light) {
+            :root {
+                --bg-color: #FFFFFF;
+                --text-color: var(--text-light);
+                --container-color: var(--container-light);
+            }
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .simulation-container {
+            background-color: var(--container-color);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .button-primary {
+            background-color: var(--primary-color);
+            color: white;
+            border-radius: 4px;
+            padding: 0.5rem 1rem;
+            font-weight: 500;
+            transition: background-color 0.3s;
+        }
+
+        .button-primary:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .button-primary:disabled {
+            background-color: #a0a0a0;
+            cursor: not-allowed;
+        }
+
+        .slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 6px;
+            border-radius: 3px;
+            background: #d3d3d3;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            cursor: pointer;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            transition: background-color 0.5s ease;
+        }
+
+        .heat-arrow {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .heat-in {
+            top: 50%;
+            left: -20px;
+            transform: translateY(-50%);
+        }
+
+        .heat-out {
+            top: 50%;
+            right: -20px;
+            transform: translateY(-50%);
+        }
+
+        .heat-arrow.active {
+            opacity: 1;
+        }
+
+        /* Quiz styles */
+        .quiz-container {
+            display: none;
+            background-color: var(--container-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-top: 1rem;
+        }
+        
+        .quiz-container.active {
+            display: block;
+        }
+
+        .option {
+            padding: 0.75rem;
+            border-radius: 4px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            border: 1px solid #ccc;
+        }
+
+        .option:hover {
+            background-color: rgba(93, 92, 222, 0.1);
+        }
+
+        .option.selected {
+            background-color: rgba(93, 92, 222, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .option.correct {
+            background-color: rgba(34, 197, 94, 0.2);
+            border-color: rgb(34, 197, 94);
+        }
+
+        .option.incorrect {
+            background-color: rgba(239, 68, 68, 0.2);
+            border-color: rgb(239, 68, 68);
+        }
+
+        /* Gauge styles */
+        .gauge {
+            width: 100%;
+            position: relative;
+            height: 12px;
+            background-color: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .gauge-fill {
+            height: 100%;
+            background-color: var(--primary-color);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .stats-panel {
+            transition: all 0.3s ease;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding-left: 1rem;
+                padding-right: 1rem;
+            }
+            
+            .simulation-panel {
+                flex-direction: column;
+            }
+            
+            .stats-panel {
+                width: 100%;
+                margin-top: 1rem;
+            }
+        }
+
+        /* Key highlighting for mobile touch targets */
+        @media (max-width: 640px) {
+            .button-primary, .option {
+                padding: 0.75rem 1rem;
+            }
+            
+            input[type="range"] {
+                height: 25px;  /* Larger touch target */
+            }
+            
+            .slider::-webkit-slider-thumb {
+                width: 25px;
+                height: 25px;
+            }
+            
+            .slider::-moz-range-thumb {
+                width: 25px;
+                height: 25px;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+    <div class="container mx-auto px-4 py-6">
+        <h1 class="text-3xl font-bold mb-6 text-center">Thermodynamics Simulation</h1>
+        
+        <div class="flex flex-col md:flex-row gap-6 simulation-panel">
+            <!-- Simulation container -->
+            <div class="flex-1">
+                <div id="simulation" class="simulation-container w-full h-64 md:h-80 relative mb-4">
+                    <!-- Particles will be added here dynamically -->
+                    <svg class="heat-arrow heat-in" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="red">
+                        <path d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M20 12l-8-8v4H4v8h8v4l8-8z"/>
+                    </svg>
+                    <svg class="heat-arrow heat-out" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="blue">
+                        <path d="M0 0h24v24H0z" fill="none"/>
+                        <path d="M4 12l8-8v4h8v8h-8v4l-8-8z"/>
+                    </svg>
+                </div>
+                
+                <!-- Controls -->
+                <div class="grid grid-cols-1 gap-4">
+                    <div>
+                        <label for="temp-slider" class="block mb-2 font-medium">Temperature: <span id="temp-value">300</span> K</label>
+                        <input type="range" id="temp-slider" class="slider" min="100" max="1000" value="300">
+                    </div>
+                    <div>
+                        <label for="particles-slider" class="block mb-2 font-medium">Number of Particles: <span id="particles-value">50</span></label>
+                        <input type="range" id="particles-slider" class="slider" min="10" max="200" value="50">
+                    </div>
+                    <div class="flex space-x-2">
+                        <button id="add-heat" class="button-primary flex-1">Add Heat</button>
+                        <button id="remove-heat" class="button-primary flex-1">Remove Heat</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Statistics and data -->
+            <div class="stats-panel w-full md:w-96 p-4 rounded-lg shadow bg-white dark:bg-gray-800">
+                <h2 class="text-xl font-semibold mb-4">System Statistics</h2>
+                
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1">
+                        <label class="font-medium">Temperature:</label>
+                        <span id="stat-temp">300 K</span>
+                    </div>
+                    <div class="gauge">
+                        <div id="temp-gauge" class="gauge-fill" style="width: 30%;"></div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1">
+                        <label class="font-medium">Avg. Kinetic Energy:</label>
+                        <span id="stat-ke">6.21×10<sup>-21</sup> J</span>
+                    </div>
+                    <div class="gauge">
+                        <div id="ke-gauge" class="gauge-fill" style="width: 30%;"></div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1">
+                        <label class="font-medium">Internal Energy:</label>
+                        <span id="stat-energy">3.11×10<sup>-19</sup> J</span>
+                    </div>
+                    <div class="gauge">
+                        <div id="energy-gauge" class="gauge-fill" style="width: 30%;"></div>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="flex justify-between mb-1">
+                        <label class="font-medium">Heat Transfer:</label>
+                        <span id="stat-heat">0 J</span>
+                    </div>
+                </div>
+                
+                <div class="mt-6">
+                    <canvas id="speed-chart" height="150"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Quiz section -->
+        <div class="mt-8">
+            <h2 class="text-2xl font-bold mb-4">Test Your Understanding</h2>
+            <button id="show-quiz" class="button-primary mb-4">Take Quiz</button>
+            
+            <div id="quiz-container" class="quiz-container">
+                <div id="question-container">
+                    <h3 id="question-text" class="text-lg font-semibold mb-3"></h3>
+                    <div id="options-container" class="mb-4"></div>
+                    <div id="feedback" class="mt-2 p-3 rounded-md hidden"></div>
+                </div>
+                <div class="flex justify-between mt-4">
+                    <button id="prev-question" class="button-primary" disabled>Previous</button>
+                    <span id="question-counter" class="self-center font-medium">Question 1/5</span>
+                    <button id="next-question" class="button-primary" disabled>Next</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // ---------- Simulation Variables ----------
+            const simulation = document.getElementById('simulation');
+            const tempSlider = document.getElementById('temp-slider');
+            const particlesSlider = document.getElementById('particles-slider');
+            const tempValue = document.getElementById('temp-value');
+            const particlesValue = document.getElementById('particles-value');
+            const addHeatBtn = document.getElementById('add-heat');
+            const removeHeatBtn = document.getElementById('remove-heat');
+            const heatInArrow = document.querySelector('.heat-arrow.heat-in');
+            const heatOutArrow = document.querySelector('.heat-arrow.heat-out');
+            
+            // Stats elements
+            const statTemp = document.getElementById('stat-temp');
+            const statKE = document.getElementById('stat-ke');
+            const statEnergy = document.getElementById('stat-energy');
+            const statHeat = document.getElementById('stat-heat');
+            const tempGauge = document.getElementById('temp-gauge');
+            const keGauge = document.getElementById('ke-gauge');
+            const energyGauge = document.getElementById('energy-gauge');
+            
+            // Simulation state
+            let particles = [];
+            let temperature = 300; // Kelvin
+            let numParticles = 50;
+            let totalHeatTransfer = 0; // Joules
+            let animationId;
+            let isPaused = false;
+            
+            // Physical constants
+            const k_B = 1.380649e-23; // Boltzmann constant in J/K
+            const particleMass = 6.63e-26; // mass in kg (e.g., argon atom)
+            
+            // Speed distribution data for chart
+            let speedDistribution = Array(10).fill(0);
+            
+            // ---------- Chart Setup ----------
+            const ctx = document.getElementById('speed-chart').getContext('2d');
+            const speedChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: Array.from({length: 10}, (_, i) => i + 1),
+                    datasets: [{
+                        label: 'Particle Speed Distribution',
+                        data: speedDistribution,
+                        backgroundColor: 'rgba(93, 92, 222, 0.5)',
+                        borderColor: 'rgba(93, 92, 222, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Number of Particles'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: 'Speed Category'
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+            
+            // ---------- Simulation Functions ----------
+            function initSimulation() {
+                // Clear any existing particles
+                simulation.querySelectorAll('.particle').forEach(p => p.remove());
+                particles = [];
+                
+                // Create particles
+                for (let i = 0; i < numParticles; i++) {
+                    createParticle();
+                }
+                
+                // Update UI values
+                updateStats();
+                updateDistributionChart();
+            }
+            
+            function createParticle() {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Random position within container
+                const simulationRect = simulation.getBoundingClientRect();
+                const particleSize = calculateParticleSize();
+                const x = Math.random() * (simulationRect.width - particleSize);
+                const y = Math.random() * (simulationRect.height - particleSize);
+                
+                // Set position and size
+                particle.style.width = `${particleSize}px`;
+                particle.style.height = `${particleSize}px`;
+                particle.style.left = `${x}px`;
+                particle.style.top = `${y}px`;
+                
+                // Calculate velocity based on temperature
+                const speed = calculateSpeedFromTemperature();
+                const angle = Math.random() * 2 * Math.PI;
+                const vx = speed * Math.cos(angle);
+                const vy = speed * Math.sin(angle);
+                
+                // Add to simulation
+                simulation.appendChild(particle);
+                
+                // Store particle data
+                particles.push({
+                    element: particle,
+                    x, y,
+                    vx, vy,
+                    size: particleSize
+                });
+                
+                // Update particle color based on speed
+                updateParticleColor(particles[particles.length - 1]);
+            }
+            
+            function calculateParticleSize() {
+                // Adjust particle size based on number (smaller with more particles)
+                return Math.max(4, 10 - (numParticles / 50));
+            }
+            
+            function calculateSpeedFromTemperature() {
+                // Uses Maxwell-Boltzmann distribution to get a random speed
+                // for a particle at the given temperature
+                
+                // Scale factor based on temperature (relative simulation units)
+                const scaleFactor = Math.sqrt(temperature / 300);
+                
+                // Base speed 1-5 simulation units
+                const baseSpeed = (Math.random() * 2 + 1);
+                
+                return baseSpeed * scaleFactor;
+            }
+            
+            function updateParticles() {
+                const simulationRect = simulation.getBoundingClientRect();
+                
+                // Clear speed distribution data
+                speedDistribution = Array(10).fill(0);
+                
+                // Update each particle position
+                particles.forEach(particle => {
+                    // Move particle
+                    particle.x += particle.vx;
+                    particle.y += particle.vy;
+                    
+                    // Check bounds and bounce if needed
+                    if (particle.x <= 0 || particle.x >= simulationRect.width - particle.size) {
+                        particle.vx = -particle.vx;
+                        particle.x = Math.max(0, Math.min(simulationRect.width - particle.size, particle.x));
+                    }
+                    
+                    if (particle.y <= 0 || particle.y >= simulationRect.height - particle.size) {
+                        particle.vy = -particle.vy;
+                        particle.y = Math.max(0, Math.min(simulationRect.height - particle.size, particle.y));
+                    }
+                    
+                    // Update DOM element position
+                    particle.element.style.left = `${particle.x}px`;
+                    particle.element.style.top = `${particle.y}px`;
+                    
+                    // Update speed distribution data
+                    const speed = Math.sqrt(particle.vx * particle.vx + particle.vy * particle.vy);
+                    // Divide into 10 speed categories
+                    const maxSpeed = Math.sqrt(temperature / 30); // Estimated max speed based on temperature
+                    const category = Math.min(9, Math.floor((speed / maxSpeed) * 10));
+                    speedDistribution[category]++;
+                });
+            }
+            
+            function updateParticleVelocities() {
+                particles.forEach(particle => {
+                    // Calculate new velocity based on temperature
+                    const speed = calculateSpeedFromTemperature();
+                    const currentDirection = Math.atan2(particle.vy, particle.vx);
+                    
+                    particle.vx = speed * Math.cos(currentDirection);
+                    particle.vy = speed * Math.sin(currentDirection);
+                    
+                    // Update color
+                    updateParticleColor(particle);
+                });
+            }
+            
+            function updateParticleColor(particle) {
+                const speed = Math.sqrt(particle.vx * particle.vx + particle.vy * particle.vy);
+                
+                // Color gradient from blue (cold) to red (hot)
+                const normalizedSpeed = Math.min(1, (speed - 1) / 5);
+                const r = Math.floor(normalizedSpeed * 255);
+                const b = Math.floor((1 - normalizedSpeed) * 255);
+                const g = Math.floor(Math.max(0, 1 - 2 * Math.abs(normalizedSpeed - 0.5)) * 255);
+                
+                particle.element.style.backgroundColor = `rgb(${r}, ${g}, ${b})`;
+            }
+            
+            function updateStats() {
+                // Update temperature display
+                statTemp.textContent = `${temperature} K`;
+                
+                // Calculate average KE: (3/2)kT per particle
+                const avgKE = 1.5 * k_B * temperature;
+                statKE.innerHTML = `${avgKE.toExponential(2)} J`;
+                
+                // Total internal energy: N * avg KE
+                const totalEnergy = numParticles * avgKE;
+                statEnergy.innerHTML = `${totalEnergy.toExponential(2)} J`;
+                
+                // Heat transfer
+                statHeat.textContent = `${totalHeatTransfer.toFixed(2)} J`;
+                
+                // Update gauges
+                tempGauge.style.width = `${(temperature - 100) / 9}%`;
+                keGauge.style.width = `${(temperature - 100) / 9}%`;
+                energyGauge.style.width = `${(totalEnergy / (2000 * 1.5 * k_B * 1000)) * 100}%`;
+            }
+            
+            function updateDistributionChart() {
+                // Update chart data
+                speedChart.data.datasets[0].data = speedDistribution;
+                speedChart.update();
+            }
+            
+            function animate() {
+                if (!isPaused) {
+                    updateParticles();
+                    updateDistributionChart();
+                }
+                animationId = requestAnimationFrame(animate);
+            }
+            
+            function addHeat() {
+                // Simulate adding heat (increase temperature)
+                const heatAdded = 50;
+                temperature += heatAdded;
+                temperature = Math.min(1000, temperature);
+                tempSlider.value = temperature;
+                tempValue.textContent = temperature;
+                
+                // Update particle velocities for new temperature
+                updateParticleVelocities();
+                
+                // Update heat transfer stats
+                totalHeatTransfer += heatAdded;
+                
+                // Show heat-in arrow animation
+                heatInArrow.classList.add('active');
+                setTimeout(() => {
+                    heatInArrow.classList.remove('active');
+                }, 1000);
+                
+                // Update UI
+                updateStats();
+            }
+            
+            function removeHeat() {
+                // Simulate removing heat (decrease temperature)
+                const heatRemoved = 50;
+                temperature -= heatRemoved;
+                temperature = Math.max(100, temperature);
+                tempSlider.value = temperature;
+                tempValue.textContent = temperature;
+                
+                // Update particle velocities for new temperature
+                updateParticleVelocities();
+                
+                // Update heat transfer stats
+                totalHeatTransfer -= heatRemoved;
+                
+                // Show heat-out arrow animation
+                heatOutArrow.classList.add('active');
+                setTimeout(() => {
+                    heatOutArrow.classList.remove('active');
+                }, 1000);
+                
+                // Update UI
+                updateStats();
+            }
+            
+            // ---------- Event Listeners ----------
+            tempSlider.addEventListener('input', () => {
+                temperature = parseInt(tempSlider.value);
+                tempValue.textContent = temperature;
+                updateParticleVelocities();
+                updateStats();
+            });
+            
+            particlesSlider.addEventListener('input', () => {
+                numParticles = parseInt(particlesSlider.value);
+                particlesValue.textContent = numParticles;
+                
+                // Store old temperature
+                const oldTemp = temperature;
+                
+                // Reinitialize simulation
+                initSimulation();
+                
+                // Restore temperature
+                temperature = oldTemp;
+                updateParticleVelocities();
+                updateStats();
+            });
+            
+            addHeatBtn.addEventListener('click', addHeat);
+            removeHeatBtn.addEventListener('click', removeHeat);
+            
+            // Handle window resize
+            window.addEventListener('resize', () => {
+                // Reinitialize to reposition particles
+                initSimulation();
+            });
+            
+            // ---------- Quiz System ----------
+            const showQuizBtn = document.getElementById('show-quiz');
+            const quizContainer = document.getElementById('quiz-container');
+            const questionText = document.getElementById('question-text');
+            const optionsContainer = document.getElementById('options-container');
+            const feedback = document.getElementById('feedback');
+            const prevQuestionBtn = document.getElementById('prev-question');
+            const nextQuestionBtn = document.getElementById('next-question');
+            const questionCounter = document.getElementById('question-counter');
+            
+            let currentQuestionIndex = 0;
+            let userAnswers = [];
+            
+            // Quiz questions
+            const questions = [
+                {
+                    question: "What happens to average molecular kinetic energy when temperature increases?",
+                    options: [
+                        "It increases linearly with temperature",
+                        "It decreases linearly with temperature",
+                        "It remains the same regardless of temperature",
+                        "It varies randomly with temperature"
+                    ],
+                    correctAnswer: 0,
+                    explanation: "Average molecular kinetic energy is directly proportional to temperature. When temperature increases, the average kinetic energy increases linearly according to the relationship KE = (3/2)kT, where k is Boltzmann's constant."
+                },
+                {
+                    question: "How does the total internal energy of a system change if you double the number of particles while keeping temperature constant?",
+                    options: [
+                        "It remains the same",
+                        "It doubles",
+                        "It halves",
+                        "It increases exponentially"
+                    ],
+                    correctAnswer: 1,
+                    explanation: "The total internal energy is the sum of the average kinetic energy of all particles. If temperature (and thus average KE) stays constant but you double the number of particles, the total internal energy doubles."
+                },
+                {
+                    question: "Which best describes heat in thermodynamics?",
+                    options: [
+                        "The same thing as temperature",
+                        "The total internal energy of a system",
+                        "Energy transfer due to temperature difference",
+                        "The average speed of particles"
+                    ],
+                    correctAnswer: 2,
+                    explanation: "Heat is the transfer of energy that occurs due to a temperature difference between systems. It is not the same as temperature or internal energy, but rather the process of energy flowing from a warmer to a cooler object."
+                },
+                {
+                    question: "What happens to the speed distribution of particles as temperature increases?",
+                    options: [
+                        "All particles move at exactly the same higher speed",
+                        "The distribution shifts toward higher speeds",
+                        "The distribution becomes narrower",
+                        "There is no change in the distribution"
+                    ],
+                    correctAnswer: 1,
+                    explanation: "As temperature increases, the Maxwell-Boltzmann distribution of particle speeds shifts toward higher speeds. There's still a range of speeds (some particles move faster, some slower), but the average and most probable speeds increase."
+                },
+                {
+                    question: "If you add heat to a system and the temperature doesn't change, what might be happening?",
+                    options: [
+                        "A violation of the laws of thermodynamics",
+                        "The system is expanding (doing work)",
+                        "A phase change (like melting or boiling)",
+                        "Both B and C could explain this observation"
+                    ],
+                    correctAnswer: 3,
+                    explanation: "When heat is added but temperature doesn't change, the energy is being used either to do work (like expansion) or to break molecular bonds during a phase change. Both processes can occur without changing the kinetic energy of the molecules."
+                }
+            ];
+            
+            function showQuestion(index) {
+                const question = questions[index];
+                questionText.textContent = question.question;
+                
+                // Clear options
+                optionsContainer.innerHTML = "";
+                
+                // Create option elements
+                question.options.forEach((option, i) => {
+                    const optionElement = document.createElement('div');
+                    optionElement.classList.add('option');
+                    optionElement.textContent = option;
+                    
+                    // Add selected class if this option was previously selected
+                    if (userAnswers[index] === i) {
+                        optionElement.classList.add('selected');
+                    }
+                    
+                    optionElement.addEventListener('click', () => selectOption(i));
+                    optionsContainer.appendChild(optionElement);
+                });
+                
+                // Update question counter
+                questionCounter.textContent = `Question ${index + 1}/${questions.length}`;
+                
+                // Update button states
+                prevQuestionBtn.disabled = index === 0;
+                
+                // Enable Next only if user has answered or it's a previously visited question
+                if (userAnswers[index] !== undefined) {
+                    nextQuestionBtn.disabled = false;
+                    showFeedback(index);
+                } else {
+                    nextQuestionBtn.disabled = true;
+                    hideFeedback();
+                }
+                
+                // Disable Next on last question
+                if (index === questions.length - 1) {
+                    nextQuestionBtn.textContent = "Finish";
+                } else {
+                    nextQuestionBtn.textContent = "Next";
+                }
+            }
+            
+            function selectOption(optionIndex) {
+                // Store the answer
+                userAnswers[currentQuestionIndex] = optionIndex;
+                
+                // Mark selected option
+                const options = optionsContainer.querySelectorAll('.option');
+                options.forEach((option, i) => {
+                    option.classList.remove('selected', 'correct', 'incorrect');
+                    if (i === optionIndex) {
+                        option.classList.add('selected');
+                    }
+                });
+                
+                // Enable next button
+                nextQuestionBtn.disabled = false;
+                
+                // Show feedback
+                showFeedback(currentQuestionIndex);
+            }
+            
+            function showFeedback(questionIndex) {
+                const question = questions[questionIndex];
+                const userAnswer = userAnswers[questionIndex];
+                
+                // Style options
+                const options = optionsContainer.querySelectorAll('.option');
+                options.forEach((option, i) => {
+                    if (i === question.correctAnswer) {
+                        option.classList.add('correct');
+                    } else if (i === userAnswer) {
+                        option.classList.add('incorrect');
+                    }
+                });
+                
+                // Show explanation
+                feedback.textContent = question.explanation;
+                feedback.classList.remove('hidden');
+                
+                // Style feedback based on correctness
+                if (userAnswer === question.correctAnswer) {
+                    feedback.className = 'mt-3 p-3 rounded-md bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-100';
+                } else {
+                    feedback.className = 'mt-3 p-3 rounded-md bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-100';
+                }
+            }
+            
+            function hideFeedback() {
+                feedback.classList.add('hidden');
+            }
+            
+            showQuizBtn.addEventListener('click', () => {
+                quizContainer.classList.toggle('active');
+                
+                // Initialize quiz if it's being shown
+                if (quizContainer.classList.contains('active')) {
+                    showQuestion(currentQuestionIndex);
+                    showQuizBtn.textContent = 'Hide Quiz';
+                } else {
+                    showQuizBtn.textContent = 'Take Quiz';
+                }
+            });
+            
+            prevQuestionBtn.addEventListener('click', () => {
+                if (currentQuestionIndex > 0) {
+                    currentQuestionIndex--;
+                    showQuestion(currentQuestionIndex);
+                }
+            });
+            
+            nextQuestionBtn.addEventListener('click', () => {
+                if (currentQuestionIndex < questions.length - 1) {
+                    currentQuestionIndex++;
+                    showQuestion(currentQuestionIndex);
+                } else {
+                    // Quiz finished
+                    showQuizResults();
+                }
+            });
+            
+            function showQuizResults() {
+                // Calculate score
+                const correctAnswers = userAnswers.filter((answer, index) => 
+                    answer === questions[index].correctAnswer).length;
+                const score = Math.round((correctAnswers / questions.length) * 100);
+                
+                // Display results
+                questionText.textContent = `Quiz Complete!`;
+                optionsContainer.innerHTML = `
+                    <div class="p-4 text-center">
+                        <p class="text-2xl font-bold mb-2">Your Score: ${score}%</p>
+                        <p class="mb-4">You answered ${correctAnswers} out of ${questions.length} questions correctly.</p>
+                        <button id="restart-quiz" class="button-primary">Restart Quiz</button>
+                    </div>
+                `;
+                
+                // Hide feedback and navigation
+                hideFeedback();
+                prevQuestionBtn.style.display = 'none';
+                nextQuestionBtn.style.display = 'none';
+                questionCounter.textContent = 'Results';
+                
+                // Add restart button functionality
+                document.getElementById('restart-quiz').addEventListener('click', restartQuiz);
+            }
+            
+            function restartQuiz() {
+                currentQuestionIndex = 0;
+                userAnswers = [];
+                prevQuestionBtn.style.display = 'block';
+                nextQuestionBtn.style.display = 'block';
+                showQuestion(currentQuestionIndex);
+            }
+            
+            // ---------- Initialize Simulation ----------
+            initSimulation();
+            animate();
+        });
+    </script>
+</body>
+</html>

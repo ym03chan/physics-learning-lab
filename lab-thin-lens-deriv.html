@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="theme-color" content="#111827" />
+<title>Thin Lens Formula — Step-by-Step Derivation</title>
+<style>
+  :root{
+    --bg:#f7f7fb;
+    --card:#ffffff;
+    --ink:#111827;
+    --muted:#5b6473;
+    --line:#d8dee9;
+    --accent:#2563eb;
+    --accent2:#8b5cf6;
+    --good:#15803d;
+    --warn:#b45309;
+    --shadow:0 10px 28px rgba(17,24,39,.08);
+    --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  body{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right))
+       max(18px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));}
+  .app{max-width:1180px;margin:0 auto}
+  header{display:flex;gap:14px;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+  h1{font-size:clamp(1.35rem,3vw,2rem);line-height:1.15;margin:0 0 4px}
+  .subtitle{margin:0;color:var(--muted);font-size:.98rem}
+  .pill{font-size:.82rem;padding:7px 10px;border-radius:999px;background:#e8eefc;color:#173b83;white-space:nowrap}
+  .grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.85fr);gap:14px}
+  .card{background:var(--card);border:1px solid #e5e7eb;border-radius:var(--radius);box-shadow:var(--shadow)}
+  .diagram-card{padding:12px}
+  .side{padding:16px;display:flex;flex-direction:column;min-height:620px}
+  .stephead{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+  .stepnum{font-weight:700;color:var(--accent)}
+  .stepdots{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  .dot{width:9px;height:9px;border-radius:50%;background:#d1d5db}
+  .dot.active{background:var(--accent)}
+  .dot.done{background:#93c5fd}
+  #stepTitle{font-size:1.3rem;margin:8px 0 10px}
+  #narration{font-size:1.03rem;line-height:1.52;color:#263244;margin-bottom:12px}
+  .eqbox{border-radius:14px;background:#f3f6fb;border:1px solid #dde4ef;padding:12px 14px;min-height:185px}
+  .eqline{font-family:"Times New Roman",Times,serif;font-size:clamp(1.05rem,2.2vw,1.32rem);line-height:1.55;margin:4px 0}
+  .eqline.final{font-size:clamp(1.35rem,3vw,1.7rem);font-weight:700;color:#0f3f8c}
+  .eqline.dim{color:#7a8494}
+  .hint{margin-top:10px;padding:10px 12px;border-radius:12px;background:#fff8e8;color:#6b4a05;font-size:.93rem;line-height:1.4}
+  .controls{margin-top:auto;padding-top:14px}
+  .buttons{display:grid;grid-template-columns:1fr 1.4fr;gap:10px}
+  button{font:inherit;font-weight:700;border:0;border-radius:14px;padding:14px 16px;min-height:52px;cursor:pointer;
+    touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+  button:active{transform:translateY(1px)}
+  #backBtn{background:#e5e7eb;color:#1f2937}
+  #nextBtn{background:var(--accent);color:white}
+  button:disabled{opacity:.45;cursor:not-allowed}
+  .secondary{display:flex;gap:8px;margin-top:9px}
+  .secondary button{flex:1;min-height:44px;padding:10px;background:#eef2f7;color:#334155;font-weight:600}
+  .settings{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .setting{background:#fafafa;border:1px solid #e5e7eb;border-radius:12px;padding:10px}
+  .setting label{display:flex;justify-content:space-between;gap:8px;font-size:.9rem;color:#344054;margin-bottom:5px}
+  input[type=range]{width:100%;accent-color:var(--accent);touch-action:auto}
+  .tiny{font-size:.82rem;color:var(--muted);margin-top:8px;line-height:1.35}
+  svg{width:100%;height:auto;display:block;background:linear-gradient(#fff,#fbfdff);border-radius:14px;touch-action:manipulation}
+  .axis{stroke:#667085;stroke-width:1.6}
+  .lens{fill:#dbeafe;stroke:#2563eb;stroke-width:2.1}
+  .focus{fill:#111827}
+  .label{font-size:18px;fill:#111827;font-weight:600}
+  .smalllabel{font-size:15px;fill:#475467}
+  .ray1{stroke:#e11d48;stroke-width:3;fill:none}
+  .ray2{stroke:#7c3aed;stroke-width:3;fill:none}
+  .guide{stroke:#94a3b8;stroke-width:1.5;stroke-dasharray:5 5}
+  .obj{stroke:#111827;stroke-width:3;fill:none}
+  .img{stroke:#111827;stroke-width:3;fill:none}
+  .measure{stroke:#64748b;stroke-width:1.4;marker-start:url(#arrow);marker-end:url(#arrow)}
+  .measureLabel{font-size:16px;fill:#475467;font-weight:600}
+  .triA{fill:rgba(225,29,72,.10);stroke:#e11d48;stroke-width:2.2}
+  .triB{fill:rgba(124,58,237,.10);stroke:#7c3aed;stroke-width:2.2}
+  .fade{opacity:.16}
+  .normal{opacity:1}
+  .hidden{display:none}
+  .footer-note{margin-top:12px;color:#667085;font-size:.82rem;text-align:center}
+  @media (max-width: 820px){
+    .grid{grid-template-columns:1fr}
+    .side{min-height:unset}
+    .eqbox{min-height:150px}
+    .settings{grid-template-columns:1fr 1fr}
+    header{align-items:center}
+  }
+  @media (max-width: 520px){
+    .settings{grid-template-columns:1fr}
+    .buttons{grid-template-columns:1fr 1.2fr}
+    .pill{display:none}
+  }
+  @media (prefers-reduced-motion: no-preference){
+    .ray1,.ray2,.triA,.triB,.measure{transition:opacity .25s ease, stroke-width .25s ease}
+  }
+
+  .modebar{display:flex;gap:10px;margin:16px 0;flex-wrap:wrap}
+  .modebar button{background:#e9edf5;color:#344054;min-height:48px}
+  .modebar .selected{background:#173f87;color:white}
+  .grid{grid-template-columns:minmax(0,1.35fr) minmax(370px,1fr)}
+  .side{min-width:0;min-height:640px}
+  .eqbox{min-height:190px;padding:18px 16px;overflow-x:auto}
+  .eqline{font-size:clamp(1.65rem,2.4vw,2rem);line-height:1.5;margin:12px 0;display:flex;align-items:center;gap:.28em;flex-wrap:wrap;color:#162b4f}
+  .eqline.final{font-size:clamp(1.9rem,2.7vw,2.3rem)}
+  .eqline.words{font:500 1.05rem/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;display:block}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;flex-shrink:0;min-width:1.15em;margin:0 .08em}
+  .frac .num{padding:0 .16em .12em;border-bottom:1.7px solid currentColor}
+  .frac .den{padding:.12em .16em 0}
+  .eqline sub{font-size:.62em}
+  .readout{margin-top:12px;padding:10px 12px;background:#edf4ff;border-radius:10px;font-size:1rem;line-height:1.6;color:#173f87}
+  .replay{margin-top:10px;background:#e1f5ee;color:#075c50;min-height:44px}
+  input[type=range]{min-height:36px;margin:0;cursor:pointer}
+  button:focus-visible,input:focus-visible{outline:3px solid #e1a02c;outline-offset:3px}
+  .label{font-size:19px}.smalllabel,.measureLabel{font-size:18px}
+  .measureLabel,.label{paint-order:stroke;stroke:white;stroke-width:4px;stroke-linejoin:round}
+  @media(max-width:1050px){.grid{grid-template-columns:1fr}.side{min-height:0}.diagram-card{max-width:900px;width:100%;margin:auto}.eqbox{min-height:155px}.eqline{font-size:1.85rem}}
+  @media(max-width:520px){body{padding:8px}.side{padding:14px}.eqline{font-size:1.6rem}.eqline.final{font-size:1.8rem}.modebar{gap:6px}.modebar button{font-size:.88rem;padding:11px}.settings{grid-template-columns:1fr 1fr}.setting{padding:8px}.setting label{flex-wrap:wrap}.eqbox{padding:10px}.tiny{font-size:.85rem}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <h1>Where does the thin-lens formula come from?</h1>
+      <p class="subtitle">Follow the rays → compare similar triangles → derive the formula.</p>
+    </div>
+    <div class="pill">4P Physics · CYM</div>
+  </header>
+
+  <div class="modebar" role="group" aria-label="Lens type">
+<button id="convexBtn" class="selected" aria-pressed="true">Convex · converging</button>
+<button id="concaveBtn" aria-pressed="false">Concave · diverging</button>
+</div>
+<div id="startup" class="hint">If the controls do not respond, this viewer may be blocking JavaScript. Open a hosted copy in Safari or another browser.</div>
+<noscript><p class="hint">This simulation requires JavaScript. A file preview cannot run it; use a browser.</p></noscript>
+<div class="grid">
+    <section class="card diagram-card">
+      <svg id="scene" viewBox="0 0 860 560" role="img" aria-label="Interactive thin lens ray diagram">
+        <defs>
+          <marker id="arrow" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto-start-reverse">
+            <path d="M0,0 L8,4 L0,8 z" fill="#64748b"></path>
+          </marker>
+        </defs>
+
+        <line id="axis" class="axis" x1="45" y1="280" x2="825" y2="280"></line>
+
+        <path id="lens" class="lens" d="M430 110 C390 175,390 385,430 450 C470 385,470 175,430 110 Z"></path>
+        <text id="lensName" class="smalllabel" x="445" y="80">thin converging lens</text>
+
+        <circle id="focusR" class="focus" r="5" cx="560" cy="280"></circle>
+        <circle id="focusL" class="focus" r="5" cx="300" cy="280"></circle>
+        <text id="focusRLabel" class="label" x="552" y="310">F</text>
+        <text id="focusLLabel" class="label" x="292" y="310">F</text>
+        <text class="label" x="438" y="305">O</text>
+
+        <path id="objectArrow" class="obj" d=""></path>
+        <path id="imageArrow" class="img" d=""></path>
+        <text id="objectLabel" class="label">object</text>
+        <text id="imageLabel" class="label">image</text>
+
+        <path id="rayExtension" class="ray2" stroke-dasharray="7 6" fill="none"></path>
+        <path id="rayCenter" class="ray1" d=""></path>
+        <path id="rayParallel" class="ray2" d=""></path>
+
+        <polygon id="triCenterLeft" class="triA hidden" points=""></polygon>
+        <polygon id="triCenterRight" class="triA hidden" points=""></polygon>
+
+        <polygon id="triFocusLeft" class="triB hidden" points=""></polygon>
+        <polygon id="triFocusRight" class="triB hidden" points=""></polygon>
+
+        <g id="heightAtLens" class="hidden">
+          <line id="lensHeight" stroke="#087f72" stroke-width="4"></line>
+          <text id="lensHeightText" class="measureLabel" style="fill:#087f72">hₒ</text>
+          <path id="rightAngle" stroke="#087f72" stroke-width="2" fill="none"></path>
+        </g>
+        <g id="movingHeight" class="hidden">
+          <line id="copyHeight" stroke="#087f72" stroke-width="5"></line>
+          <text id="copyText" class="measureLabel" style="fill:#087f72">hₒ</text>
+        </g>
+        <line id="shiftTrack" class="guide hidden" style="stroke:#087f72"></line>
+        <line id="uLine" class="measure hidden" y1="505" y2="505"></line>
+        <text id="uText" class="measureLabel hidden" y="530">u</text>
+
+        <line id="vLine" class="measure hidden" y1="470" y2="470"></line>
+        <text id="vText" class="measureLabel hidden" y="494">v</text>
+
+        <line id="fLine" class="measure hidden" y1="430" y2="430"></line>
+        <text id="fText" class="measureLabel hidden" y="454">f</text>
+
+        <line id="vfLine" class="measure hidden" y1="390" y2="390"></line>
+        <text id="vfText" class="measureLabel hidden" y="414">v − f</text>
+
+        <line id="hoGuide" class="guide hidden"></line>
+        <line id="hiGuide" class="guide hidden"></line>
+        <text id="hoText" class="measureLabel hidden">hₒ</text>
+        <text id="hiText" class="measureLabel hidden">|hᵢ|</text>
+      </svg>
+
+      <div class="settings">
+        <div class="setting">
+          <label for="uSlider"><span>Object distance, u</span><strong><span id="uVal">30</span> cm</strong></label>
+          <input id="uSlider" type="range" min="22" max="45" step="1" value="30" />
+        </div>
+        <div class="setting">
+          <label for="fSlider"><span id="fCaption">Focal length, f</span><strong><span id="fVal">10</span> cm</strong></label>
+          <input id="fSlider" type="range" min="7" max="15" step="1" value="10" />
+        </div>
+      </div>
+      <div id="caseNote" class="tiny"></div><div id="readout" class="readout"></div>
+    </section>
+
+    <aside class="card side">
+      <div class="stephead">
+        <div id="stepNum" class="stepnum">Step 1 of 9</div>
+        <div id="stepDots" class="stepdots" aria-hidden="true"></div>
+      </div>
+      <h2 id="stepTitle" aria-live="polite">Start with what students already know</h2>
+      <div id="narration"></div>
+      <div id="equations" class="eqbox"></div>
+      <div id="hint" class="hint"></div><button id="replayBtn" class="hidden replay" type="button">Replay height shift ↻</button>
+
+      <div class="controls">
+        <div class="buttons">
+          <button id="backBtn" type="button">◀ Back</button>
+          <button id="nextBtn" type="button">Next ▶</button>
+        </div>
+        <div class="secondary">
+          <button id="resetBtn" type="button">Reset</button>
+          <button id="toggleLabelsBtn" type="button">Hide labels</button>
+        </div>
+        <div class="tiny">Tap <b>Next</b> to reveal one step. Keyboard: ← / →. Sliders keep their normal arrow-key controls.</div>
+      </div>
+    </aside>
+  </div>
+  <div class="footer-note">Thin-lens / paraxial-ray model. This animation is for conceptual derivation, not precision optical design.</div>
+</div>
+
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id);
+const frac=(a,b)=>'<span class="frac"><span class="num">'+a+'</span><span class="den">'+b+'</span></span>';
+const eq=(s,final=false)=>'<div class="eqline'+(final?' final':'')+'">'+s+'</div>';
+const words=s=>'<div class="eqline words">'+s+'</div>';
+const H='h<sub>o</sub>', I='|h<sub>i</sub>|', ratio=frac(I,H);
+let step=0,concave=false,labelsVisible=true,animation=0;
+const uSlider=$('uSlider'),fSlider=$('fSlider');
+const S=(title,narration,equations,hint,mode)=>({title,narration,equations,hint,mode});
+function steps(){
+ const c=concave;
+ const first=c?frac('a','u'):frac('v','u');
+ const second=c?frac('b − a','b'):frac('v − f','f');
+ const arr=[
+ S('Two rays locate the image',c?'The ray through the optical centre O continues straight. The parallel ray bends away from the axis. Extend the emerging rays backwards: their intersection locates an upright, virtual image.':'The ray through the optical centre O continues straight. The parallel ray refracts through the far focus F. The rays meet to form a real, inverted image.',words(c?'Solid lines: light paths.<br>Dashed purple line: backward extension, not a light path.':'The image lies where the two emerging rays meet.'),c?'A virtual image cannot be caught on a screen. Light does not actually converge at the image.':'Predict: if the object moves farther away, does the image move towards or away from the lens?','rays'),
+ S('Label the distances',c?'Use positive lengths for the geometry first: a is the lens–image distance and b is the lens–focus distance. We will apply the signs at the end.':'Let u be the object distance, v the image distance and f the focal length. Measure each from the optical centre O.',c?eq('a = |v| &gt; 0')+eq('b = |f| &gt; 0'):words('<b>u:</b> object → lens<br><b>v:</b> lens → image<br><b>f:</b> lens → focus'),c?'Our notes use “real-is-positive”: u > 0, v < 0 and f < 0 for this concave-lens case.':'Here u > f, so the image is real: u, v and f are all positive.','distances'),
+ S('First pair: the central ray',c?'The small image triangle lies inside the large object triangle. Both are right-angled and share the same angle at O, so they are similar.':'The object and image triangles are both right-angled. Their angles at O are vertically opposite and equal, so the triangles are similar.',words('Match vertical sides with vertical sides:<br>image height magnitude '+I+' ↔ object height '+H+'.'),c?'Match the horizontal sides too: a ↔ u.':'Match the horizontal sides too: v ↔ u.','tri1'),
+ S('Write the first height ratio','For similar triangles, corresponding sides have the same ratio.',eq(ratio+' = '+first), 'Read each fraction as “vertical side divided by vertical side” or “horizontal side divided by horizontal side”.','tri1eq'),
+ S('Move a copy of the height to the lens','The incoming ray is parallel to the principal axis. Slide a copy of the object’s vertical height horizontally to the lens: its top stays on the parallel ray and its base stays on the axis.',eq('height at lens = <span>'+H+'</span>'), 'We move a measuring segment, not the object. Its length and orientation stay unchanged. The two vertical sides have equal height.','shift'),
+ S('Second pair: the focal-point ray',c?'Look at the purple triangles with their common vertex at the near focus F. Both are right-angled and share the angle at F. The large triangle has height hₒ and base b; the small one has height |hᵢ| and base b − a.':'Look at the purple triangles on either side of the far focus F. Both are right-angled, and their angles at F are vertically opposite and equal. The height at the lens is hₒ, as the previous step showed.',words(c?'Large base: <b>b</b><br>Small base: <b>b − a</b>':'Lens → focus: <b>f</b><br>Focus → image: <b>v − f</b>'),c?'The virtual image is between F and the lens, so subtract a from b.':'The focus lies between the lens and the image, so subtract f from v.','tri2'),
+ S('Write the second height ratio','Use the corresponding vertical and horizontal sides of the purple triangles.',eq(ratio+' = '+second),c?'The same ratio is now written using a and b.':'The same height ratio is now written using v and f.','tri2eq'),
+ S('Equate the two ratios','Both expressions equal the image-to-object height ratio, so they equal each other.',eq(first+' = '+second),'This is the bridge from the ray diagram to the algebra.','both'),
+ S('Cross-multiply, then collect terms',c?'Multiply by ub, expand the bracket, then collect the terms.':'Multiply by uf, expand the bracket, then collect the terms.',c?eq('ab = u(b − a)')+eq('ab = ub − ua')+eq('ua = ub − ab'):eq('fv = u(v − f)')+eq('fv = uv − uf')+eq('uv = uf + vf'),'Try the rearrangement on paper before moving on.','both')
+ ];
+ if(c) arr.push(S('Divide using positive lengths','Divide every term by uab. These are still positive geometric lengths.',eq(frac('ua','uab')+' = '+frac('ub','uab')+' − '+frac('ab','uab'))+eq(frac('1','b')+' = '+frac('1','a')+' − '+frac('1','u')),'Now convert a and b to the signed quantities used in the lens formula.','final'));
+ arr.push(S('The thin-lens formula',c?'For the virtual image, v = −a. For the diverging lens, f = −b. Multiply the previous equation by −1, then substitute.':'Divide every term by uvf. Cancel the common factors in each fraction.',c?eq('−'+frac('1','b')+' = '+frac('1','u')+' − '+frac('1','a'))+eq(frac('1','f')+' = '+frac('1','u')+' + '+frac('1','v'),true):eq(frac('uv','uvf')+' = '+frac('uf','uvf')+' + '+frac('vf','uvf'))+eq(frac('1','f')+' = '+frac('1','v')+' + '+frac('1','u'))+eq(frac('1','f')+' = '+frac('1','u')+' + '+frac('1','v'),true),c?'Same formula, appropriate signs: u > 0, v < 0, f < 0. Switch lenses to compare the derivations.':'The formula comes from two pairs of similar triangles. Switch to the concave lens to see how the signs fit.','final'));
+ return arr;
+}
+function geom(){
+ const U=+uSlider.value,B=+fSlider.value,F=concave?-B:B,V=U*F/(U-F),A=Math.abs(V);
+ const lensX=430,axisY=270,scale=Math.min(10.5,300/U,265/A),objX=lensX-U*scale,imgX=lensX+V*scale;
+ const ho=Math.min(105,150*U/A),hi=ho*A/U,objTopY=axisY-ho,imgTopY=axisY+(concave?-hi:hi);
+ return {U,B,F,V,A,lensX,axisY,scale,objX,imgX,focusX:lensX+B*scale,focusLX:lensX-B*scale,ho,hi,objTopY,imgTopY};
+}
+function attrs(id,a){Object.keys(a).forEach(k=>$(id).setAttribute(k,a[k]));}
+function line(id,x1,y1,x2,y2){attrs(id,{x1,y1,x2,y2});}
+function label(id,x,y,t){attrs(id,{x,y});if(t!==undefined)$(id).textContent=t;}
+function poly(id,pts){attrs(id,{points:pts.map(p=>p.join(',')).join(' ')});}
+function arrow(x,b,t){let h=t<b?12:-12;return 'M '+x+' '+b+' L '+x+' '+t+' M '+(x-9)+' '+(t+h)+' L '+x+' '+t+' L '+(x+9)+' '+(t+h);}
+function show(ids,yes=true){ids.forEach(id=>$(id).classList.toggle('hidden',!yes));}
+function draw(){
+ const g=geom(),{lensX:L,axisY:Y,objX:X,imgX:Z,objTopY:T,imgTopY:J}=g,fx=concave?g.focusLX:g.focusX;
+ $('uVal').textContent=g.U;$('fVal').textContent=g.F;$('fCaption').textContent='Focal length, f';
+ $('lensName').textContent=concave?'thin diverging lens':'thin converging lens';
+ attrs('lens',{d:concave?'M402 105 Q430 270 402 435 L458 435 Q430 270 458 105 Z':'M430 105 C390 175 390 365 430 435 C470 365 470 175 430 105 Z'});
+ line('axis',45,Y,825,Y);
+ // Optical centre label is the fixed un-ID-ed O text in the source.
+ const o=$('scene').querySelector('text[x="438"]');if(o)o.setAttribute('y',Y+26);
+ attrs('focusR',{cx:g.focusX,cy:Y});attrs('focusL',{cx:g.focusLX,cy:Y});
+ label('focusRLabel',g.focusX-6,Y+27);label('focusLLabel',g.focusLX-6,Y+27);
+ attrs('objectArrow',{d:arrow(X,Y,T)});attrs('imageArrow',{d:arrow(Z,Y,J),'stroke-dasharray':concave?'6 4':'none'});
+ label('objectLabel',X-32,T-20,'object');label('imageLabel',Z-28,concave?Y+67:J+32,concave?'virtual image':'image');
+ let endX=concave?Math.min(760,L+(T-60)*g.B*g.scale/g.ho):Z;
+ attrs('rayCenter',{d:concave?'M '+X+' '+T+' L '+L+' '+Y+' L '+endX+' '+(Y+(endX-L)*g.ho/(g.U*g.scale)):'M '+X+' '+T+' L '+L+' '+Y+' L '+Z+' '+J});
+ attrs('rayParallel',{d:concave?'M '+X+' '+T+' L '+L+' '+T+' L '+endX+' '+(T-(endX-L)*g.ho/(g.B*g.scale)):'M '+X+' '+T+' L '+L+' '+T+' L '+Z+' '+J});
+ attrs('rayExtension',{d:concave?'M '+fx+' '+Y+' L '+L+' '+T:''});
+ poly('triCenterLeft',[[X,Y],[X,T],[L,Y]]);poly('triCenterRight',[[L,Y],[Z,Y],[Z,J]]);
+ poly('triFocusLeft',[[L,Y],[L,T],[fx,Y]]);poly('triFocusRight',[[fx,Y],[Z,Y],[Z,J]]);
+ [['u',X,L,510,'u'],['v',L,Z,473,concave?'a = |v|':'v'],['f',L,fx,437,concave?'b = |f|':'f'],['vf',fx,Z,399,concave?'b − a':'v − f']].forEach(([id,x1,x2,y,t])=>{line(id+'Line',x1,y,x2,y);label(id+'Text',(x1+x2)/2,y+23,t);attrs(id+'Text',{'text-anchor':'middle'});});
+ line('hoGuide',X-24,Y,X-24,T);label('hoText',X-54,(Y+T)/2+5);
+ const hx=concave?Z-18:Z+24;line('hiGuide',hx,Y,hx,J);label('hiText',concave?hx-44:hx+8,(Y+J)/2+5);
+ line('lensHeight',L,Y,L,T);label('lensHeightText',L+17,(Y+T)/2+5);
+ attrs('rightAngle',{d:'M '+L+' '+(Y-12)+' L '+(L+12)+' '+(Y-12)+' L '+(L+12)+' '+Y});
+ line('copyHeight',X,Y,X,T);label('copyText',X+12,(Y+T)/2+5);
+ line('shiftTrack',X,T-9,L,T-9);
+ $('caseNote').innerHTML=concave?'Real object; upright, virtual image between F and the lens. Dashed lines mark the virtual image and the backward ray extension.':'This convex-lens example keeps <b>u > f</b>, giving a real, inverted image.';
+ $('readout').textContent='u = '+g.U+' cm   ·   v = '+g.V.toFixed(2)+' cm   ·   f = '+g.F+' cm';
+ $('scene').setAttribute('aria-label',(concave?'Concave lens with upright virtual image.':'Convex lens with inverted real image.')+' Object distance '+g.U+' cm, image distance '+g.V.toFixed(2)+' cm, focal length '+g.F+' cm. '+steps()[step].title);
+ applyMode();
+}
+function applyMode(){
+ const mode=steps()[step].mode;
+ show(['triCenterLeft','triCenterRight','triFocusLeft','triFocusRight','uLine','uText','vLine','vText','fLine','fText','vfLine','vfText','hoGuide','hiGuide','hoText','hiText','heightAtLens','movingHeight','shiftTrack'],false);
+ ['rayCenter','rayParallel','rayExtension'].forEach(id=>$(id).style.opacity='1');
+ if(mode==='distances')show(['uLine','uText','vLine','vText','fLine','fText']);
+ if(mode==='tri1'||mode==='tri1eq'){
+ show(['triCenterLeft','triCenterRight','hoGuide','hoText','hiGuide','hiText','uLine','uText','vLine','vText']);
+ $('rayParallel').style.opacity='.15';$('rayExtension').style.opacity='.15';}
+ if(mode==='shift'){
+ show(['hoGuide','hoText','heightAtLens','movingHeight','shiftTrack']);$('rayCenter').style.opacity='.15';}
+ if(mode==='tri2'||mode==='tri2eq'){
+ show(['triFocusLeft','triFocusRight','heightAtLens','hiGuide','hiText','fLine','fText','vfLine','vfText']);$('rayCenter').style.opacity='.15';}
+ if(mode==='both'||mode==='final')show(['uLine','uText','vLine','vText','fLine','fText']);
+ // Keep the combined diagram clean while algebra is in focus.
+ ['focusRLabel','focusLLabel','objectLabel','imageLabel'].forEach(id=>$(id).style.visibility=labelsVisible?'visible':'hidden');
+ show(['replayBtn'],mode==='shift');
+}
+function moveHeight(){
+ cancelAnimationFrame(animation);const g=geom(),dx=g.lensX-g.objX;
+ let reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+ if(reduced){attrs('movingHeight',{transform:'translate('+dx+' 0)'});return;}
+ let start=null;attrs('movingHeight',{transform:'translate(0 0)'});
+ function tick(t){if(start===null)start=t;let p=Math.min(1,(t-start)/1600),ease=p*p*(3-2*p);attrs('movingHeight',{transform:'translate('+(dx*ease)+' 0)'});if(p<1)animation=requestAnimationFrame(tick);}
+ animation=requestAnimationFrame(tick);
+}
+function render(){
+ cancelAnimationFrame(animation);const list=steps(),s=list[step];
+ $('stepNum').textContent='Step '+(step+1)+' of '+list.length;$('stepTitle').textContent=s.title;
+ $('narration').innerHTML=s.narration;$('equations').innerHTML=s.equations;$('hint').innerHTML=s.hint;
+ $('backBtn').disabled=step===0;$('nextBtn').textContent=step===list.length-1?'Start again ↻':'Next ▶';
+ $('stepDots').innerHTML=list.map((_,i)=>'<span class="dot'+(i===step?' active':i<step?' done':'')+'"></span>').join('');
+ ['convexBtn','concaveBtn'].forEach((id,i)=>{let active=Boolean(i)===concave;attrs(id,{'aria-pressed':String(active)});$(id).classList.toggle('selected',active);});
+ draw();if(s.mode==='shift')moveHeight();
+}
+$('nextBtn').addEventListener('click',()=>{step=(step+1)%steps().length;render();});
+$('backBtn').addEventListener('click',()=>{if(step>0){step--;render();}});
+$('resetBtn').addEventListener('click',()=>{step=0;uSlider.value=30;fSlider.value=10;labelsVisible=true;$('toggleLabelsBtn').textContent='Hide labels';render();});
+$('toggleLabelsBtn').addEventListener('click',()=>{labelsVisible=!labelsVisible;$('toggleLabelsBtn').textContent=labelsVisible?'Hide labels':'Show labels';applyMode();});
+$('replayBtn').addEventListener('click',moveHeight);
+$('convexBtn').addEventListener('click',()=>{if(concave){concave=false;step=0;render();}});
+$('concaveBtn').addEventListener('click',()=>{if(!concave){concave=true;step=0;render();}});
+[uSlider,fSlider].forEach(sl=>{function update(){draw();if(steps()[step].mode==='shift')moveHeight();}sl.addEventListener('input',update);sl.addEventListener('change',update);});
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key==='ArrowRight'){e.preventDefault();$('nextBtn').click();}if(e.key==='ArrowLeft'){e.preventDefault();$('backBtn').click();}});
+render();$('startup').classList.add('hidden');
+})();
+</script>
+</body>
+</html>

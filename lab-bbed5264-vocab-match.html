@@ -1,0 +1,234 @@
+<!DOCTYPE html> <html lang="en"> <head> <meta charset="UTF-8" /> <meta name="viewport" content="width=device-width, initial-scale=1" /> <title>Vocabulary Matching Game</title> <style> :root{ --bg:#f7f8fc; --card:#ffffff; --text:#1f2937; --muted:#6b7280; --primary:#2563eb; --success:#16a34a; --warn:#dc2626; --accent:#9333ea; --border:#e5e7eb; } *{box-sizing:border-box} body{ margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji"; background:var(--bg); color:var(--text); } .container{ max-width: 960px; margin: 24px auto; padding: 20px 24px; background: var(--card); border-radius: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); } .header{ display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-bottom:12px; } .title{ font-weight:700; font-size:1.25rem; letter-spacing:0.2px; } .sub{ color:var(--muted); font-size:0.95rem; } .status{ display:flex; align-items:center; gap:12px; margin: 12px 0 16px 0; flex-wrap:wrap; } .badge{ display:inline-flex; align-items:center; gap:8px; background:#eef2ff; color:#1e40af; padding:6px 10px; border-radius:999px; font-weight:600; font-size:0.95rem; } .message{ margin-top:4px; padding:10px 12px; border-radius:10px; background:#f9fafb; color:#111827; border:1px solid var(--border); min-height: 40px; } .message.positive{ background:#ecfdf5; border-color:#d1fae5; color:#065f46; } .columns{ display:grid; grid-template-columns: 1fr 1fr; gap:16px; margin-top:8px; } .col-title{ font-weight:600; color:var(--muted); margin: 6px 0 10px 2px; } .list{ list-style:none; padding:0; margin:0; display:grid; gap:10px; } .card{ padding:12px 14px; border:1px solid var(--border); border-radius:12px; background:var(--card); cursor:pointer; transition: all 0.18s ease; user-select:none; outline:none; } .card:hover{ border-color:#c7d2fe; box-shadow: 0 4px 12px rgba(37,99,235,0.12); transform: translateY(-1px); } .card:focus-visible{ border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.25); } .card.selected{ border-color: var(--primary); background: #eff6ff; box-shadow: 0 0 0 3px rgba(37,99,235,0.18); } .card.matched{ background:#f0fdf4; border-color:#86efac; color:#065f46; cursor:default; position:relative; } .card.matched::after{ content:"✓"; position:absolute; right:12px; top:50%; transform:translateY(-50%); color:var(--success); font-weight:700; } .card.not-match{ border-color:#fecaca; background:#fff1f2; animation: wiggle 180ms ease-in-out 2; } @keyframes wiggle { 0% { transform: translateX(0) } 25% { transform: translateX(-2px) } 50% { transform: translateX(2px) } 75% { transform: translateX(-2px) } 100% { transform: translateX(0) } } .actions{ display:flex; gap:10px; margin-top:20px; flex-wrap:wrap; } button{ appearance:none; border:1px solid var(--border); background:#111827; color:#fff; padding:10px 14px; border-radius:10px; font-weight:600; cursor:pointer; transition: transform 0.12s ease, opacity 0.12s ease, box-shadow 0.12s ease; } button.secondary{ background:#fff; color:#111827; } button:hover{ transform: translateY(-1px); box-shadow: 0 6px 12px rgba(0,0,0,0.12); } button:active{ transform: translateY(0); opacity:0.9; } .footer-note{ margin-top:16px; color:var(--muted); font-size:0.9rem; } @media (max-width: 640px){ .columns{ grid-template-columns: 1fr; } } </style> </head> <body> <div class="container"> <div class="header"> <div class="title">Vocabulary Matching Game</div> <div class="sub">Match each English term to its Chinese translation. Click one on the left, then its match on the right.</div> </div>
+
+<div class="status">
+  <div class="badge" aria-live="polite" role="status">
+    Matches:
+    <span id="matchesCount">0</span>
+    /
+    <span id="totalCount">6</span>
+  </div>
+</div>
+
+<div id="message" class="message positive" aria-live="polite" role="status">
+  Match the pairs—you're going to do great!
+</div>
+
+<div class="columns" aria-label="Matching columns">
+  <div>
+    <div class="col-title">Vocabulary</div>
+    <ul id="listLeft" class="list"></ul>
+  </div>
+  <div>
+    <div class="col-title">Chinese Translation</div>
+    <ul id="listRight" class="list"></ul>
+  </div>
+</div>
+
+<div class="actions">
+  <button id="btnReset" class="secondary" type="button" aria-label="Shuffle and reset">Shuffle / Reset</button>
+  <button id="btnReveal" type="button" aria-label="Reveal answers">Reveal answers</button>
+</div>
+
+<div class="footer-note">No timer, no penalties—just learning. Keep going, you’ve got this!</div>
+
+</div>
+
+<script> const pairs = [ { en: "Reaction time", zh: "反應時間" }, { en: "Compare", zh: "比較" }, { en: "Distance", zh: "距離" }, { en: "Graph", zh: "圖表" }, { en: "Position", zh: "位置" }, { en: "Average", zh: "平均值" } ];
+
+const successMessages = [
+  "Nice match! 🎉",
+  "Great job—keep it up!",
+  "Fantastic! You're on a roll.",
+  "Excellent match!",
+  "You’re doing amazing!"
+];
+const tryMessages = [
+  "Not a match—no worries, try again!",
+  "Close! Give another pair a try.",
+  "You're doing great—keep exploring!",
+  "Good effort! Try a different match.",
+  "Keep going—you’ve got this!"
+];
+
+const listLeft = document.getElementById('listLeft');
+const listRight = document.getElementById('listRight');
+const matchesCountEl = document.getElementById('matchesCount');
+const totalCountEl = document.getElementById('totalCount');
+const messageEl = document.getElementById('message');
+const btnReset = document.getElementById('btnReset');
+const btnReveal = document.getElementById('btnReveal');
+
+let selectedLeft = null;
+let selectedRight = null;
+let matchCount = 0;
+const totalCount = pairs.length;
+let matchedIds = new Set();
+
+totalCountEl.textContent = totalCount;
+
+function shuffleArray(arr){
+  for(let i = arr.length - 1; i > 0; i--){
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+
+function renderList(container, items, side){
+  container.innerHTML = '';
+  items.forEach(item => {
+    const li = document.createElement('li');
+    li.className = 'card';
+    li.textContent = item.text;
+    li.setAttribute('tabindex', '0');
+    li.dataset.id = String(item.id);
+    li.dataset.side = side;
+    container.appendChild(li);
+  });
+}
+
+function updateMatchesCount(){
+  matchesCountEl.textContent = String(matchCount);
+}
+
+function setMessage(text, positive = false){
+  messageEl.textContent = text;
+  messageEl.classList.toggle('positive', positive);
+}
+
+function randomSuccess(){
+  return successMessages[Math.floor(Math.random() * successMessages.length)];
+}
+function randomTryAgain(){
+  return tryMessages[Math.floor(Math.random() * tryMessages.length)];
+}
+
+function selectCard(card){
+  if(card.classList.contains('matched')) return;
+
+  const side = card.dataset.side;
+  if(side === 'left'){
+    if(selectedLeft && selectedLeft !== card){
+      selectedLeft.classList.remove('selected');
+    }
+    if(selectedLeft === card){
+      selectedLeft.classList.remove('selected');
+      selectedLeft = null;
+      return;
+    }
+    selectedLeft = card;
+    card.classList.add('selected');
+  }else{
+    if(selectedRight && selectedRight !== card){
+      selectedRight.classList.remove('selected');
+    }
+    if(selectedRight === card){
+      selectedRight.classList.remove('selected');
+      selectedRight = null;
+      return;
+    }
+    selectedRight = card;
+    card.classList.add('selected');
+  }
+
+  if(selectedLeft && selectedRight){
+    checkMatch();
+  }
+}
+
+function checkMatch(){
+  const idLeft = selectedLeft.dataset.id;
+  const idRight = selectedRight.dataset.id;
+
+  if(idLeft === idRight){
+    selectedLeft.classList.remove('selected');
+    selectedRight.classList.remove('selected');
+    selectedLeft.classList.add('matched');
+    selectedRight.classList.add('matched');
+    selectedLeft.setAttribute('aria-disabled', 'true');
+    selectedRight.setAttribute('aria-disabled', 'true');
+    selectedLeft.style.pointerEvents = 'none';
+    selectedRight.style.pointerEvents = 'none';
+
+    matchedIds.add(idLeft);
+    matchCount++;
+    updateMatchesCount();
+    setMessage(randomSuccess(), true);
+
+    selectedLeft = null;
+    selectedRight = null;
+
+    if(matchCount === totalCount){
+      setMessage("Amazing! You matched all pairs. Great work!", true);
+    }
+  }else{
+    setMessage(randomTryAgain(), false);
+    selectedLeft.classList.add('not-match');
+    selectedRight.classList.add('not-match');
+    setTimeout(() => {
+      selectedLeft.classList.remove('selected','not-match');
+      selectedRight.classList.remove('selected','not-match');
+      selectedLeft = null;
+      selectedRight = null;
+    }, 700);
+  }
+}
+
+function init(){
+  matchCount = 0;
+  matchedIds = new Set();
+  selectedLeft = null;
+  selectedRight = null;
+  updateMatchesCount();
+  setMessage("Match the pairs—you're going to do great!", true);
+
+  const leftItems = pairs.map((p, id) => ({ id, text: p.en }));
+  const rightItems = pairs.map((p, id) => ({ id, text: p.zh }));
+
+  shuffleArray(leftItems);
+  shuffleArray(rightItems);
+  renderList(listLeft, leftItems, 'left');
+  renderList(listRight, rightItems, 'right');
+}
+
+function revealAnswers(){
+  document.querySelectorAll('.card').forEach(card => {
+    card.classList.remove('selected','not-match');
+    card.classList.add('matched');
+    card.setAttribute('aria-disabled','true');
+    card.style.pointerEvents = 'none';
+  });
+  selectedLeft = null;
+  selectedRight = null;
+  matchedIds = new Set(pairs.map((_, i) => String(i)));
+  matchCount = totalCount;
+  updateMatchesCount();
+  setMessage("All answers revealed. Feel free to shuffle and practice again!", true);
+}
+
+function onListClick(e){
+  const card = e.target.closest('.card');
+  if(!card) return;
+  selectCard(card);
+}
+function onListKeydown(e){
+  if(e.key === 'Enter' || e.key === ' '){
+    const card = e.target.closest('.card');
+    if(!card) return;
+    e.preventDefault();
+    selectCard(card);
+  }
+}
+
+listLeft.addEventListener('click', onListClick);
+listRight.addEventListener('click', onListClick);
+listLeft.addEventListener('keydown', onListKeydown);
+listRight.addEventListener('keydown', onListKeydown);
+
+btnReset.addEventListener('click', init);
+btnReveal.addEventListener('click', revealAnswers);
+
+init();
+
+</script> </body> </html>
+

@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" >
+  <meta name="viewport" content="width=device-width, initial-scale=1" >
+  <title>Milk Tea Heat Transfer Simulation</title>
+  <style>
+    :root{
+      --bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      --panel: #ffffff;
+      --ink: #1a202c;
+      --muted: #718096;
+      --accent: #5D5CDE;
+      --accent-light: #7c7bea;
+      --cool: #4299e1;
+      --grid: #e2e8f0;
+      --good: #48bb78;
+      --warn: #ed8936;
+      --bad: #f56565;
+      --shadow: rgba(0, 0, 0, 0.1);
+      --shadow-lg: rgba(0, 0, 0, 0.15);
+    }
+
+    .dark {
+      --bg: linear-gradient(135deg, #1a202c 0%, #2d3748 100%);
+      --panel: #2d3748;
+      --ink: #f7fafc;
+      --muted: #a0aec0;
+      --grid: #4a5568;
+      --shadow: rgba(0, 0, 0, 0.3);
+      --shadow-lg: rgba(0, 0, 0, 0.4);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      color: var(--ink);
+      background: var(--bg);
+      background-attachment: fixed;
+    }
+
+    .app {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      grid-template-rows: auto 1fr auto;
+      gap: 16px;
+      padding: 16px;
+      height: 100%;
+      max-width: 1800px;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: var(--panel);
+      border-radius: 16px;
+      box-shadow: 0 4px 20px var(--shadow-lg);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    header {
+      grid-column: 1/-1;
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      background: var(--panel);
+      border-radius: 16px;
+      box-shadow: 0 4px 20px var(--shadow-lg);
+    }
+
+    header h1 {
+      font-size: 24px;
+      font-weight: 700;
+      margin: 0;
+      background: linear-gradient(135deg, var(--accent), var(--cool));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    header small {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .controls {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .controls h2 {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0 0 8px 0;
+      color: var(--accent);
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    select, button, input[type="checkbox"], input[type="range"] {
+      font-size: 14px;
+      font-family: inherit;
+    }
+
+    select, button {
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      background: var(--panel);
+      color: var(--ink);
+      cursor: pointer;
+      transition: all 0.2s;
+      font-weight: 500;
+    }
+
+    select {
+      border-color: var(--grid);
+    }
+
+    select:hover, select:focus {
+      border-color: var(--accent);
+      outline: none;
+    }
+
+    button {
+      background: linear-gradient(135deg, #e0e7ff, #f3f4f6);
+      border-color: var(--grid);
+    }
+
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-light));
+      color: white;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.primary:hover:not(:disabled) {
+      box-shadow: 0 6px 20px rgba(93, 92, 222, 0.4);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .toggle {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    input[type="checkbox"], input[type="radio"] {
+      cursor: pointer;
+      width: 18px;
+      height: 18px;
+    }
+
+    .kpi {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .kpi .card {
+      padding: 14px;
+      border: 2px solid var(--grid);
+      border-radius: 14px;
+      background: linear-gradient(135deg, rgba(93, 92, 222, 0.05), rgba(66, 153, 225, 0.05));
+      transition: all 0.2s;
+    }
+
+    .kpi .card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .kpi .num {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      font-size: 22px;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .small {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .scene {
+      display: grid;
+      grid-template-columns: 440px 1fr;
+      gap: 16px;
+    }
+
+    .scene .viz {
+      background: var(--panel);
+      border-radius: 16px;
+      position: relative;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      box-shadow: 0 4px 20px var(--shadow-lg);
+    }
+
+    .viz header {
+      border-radius: 16px 16px 0 0;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--grid);
+      background: linear-gradient(135deg, rgba(93, 92, 222, 0.1), rgba(66, 153, 225, 0.1));
+    }
+
+    .viz header strong {
+      font-weight: 600;
+      font-size: 15px;
+    }
+
+    .cupCanvas {
+      width: 100%;
+      height: 380px;
+    }
+
+    .digital {
+      position: absolute;
+      right: 20px;
+      top: 70px;
+      background: linear-gradient(135deg, #1a202c, #2d3748);
+      color: #4ade80;
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-variant-numeric: tabular-nums;
+      font-size: 18px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      border: 2px solid rgba(74, 222, 128, 0.3);
+    }
+
+    .bubble {
+      position: absolute;
+      font-size: 12px;
+      color: var(--ink);
+      background: var(--panel);
+      border: 2px solid var(--accent);
+      padding: 8px 12px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px var(--shadow);
+      max-width: 180px;
+      line-height: 1.4;
+    }
+
+    .graphPanel {
+      background: var(--panel);
+      border-radius: 16px;
+      padding: 20px;
+      display: grid;
+      grid-template-rows: auto auto 1fr auto;
+      gap: 12px;
+      box-shadow: 0 4px 20px var(--shadow-lg);
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 8px 0;
+    }
+
+    .legend .item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 6px 12px;
+      background: rgba(93, 92, 222, 0.05);
+      border-radius: 8px;
+    }
+
+    .swatch {
+      width: 20px;
+      height: 10px;
+      border-radius: 5px;
+      border: 2px solid currentColor;
+    }
+
+    .graph {
+      width: 100%;
+      height: 320px;
+      background: linear-gradient(to bottom, #ffffff, #f9fafb);
+      border: 2px solid var(--grid);
+      border-radius: 14px;
+    }
+
+    /* FIX: Add styles for the bars canvas */
+    #bars {
+      width: 100%;
+      height: 140px;
+    }
+
+    .dark .graph {
+      background: linear-gradient(to bottom, #2d3748, #1a202c);
+    }
+
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 8px;
+      border-top: 2px solid var(--grid);
+    }
+
+    .scaffolds {
+      grid-column: 1/-1;
+    }
+
+    details {
+      background: var(--panel);
+      border-radius: 14px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 10px var(--shadow);
+      transition: all 0.2s;
+    }
+
+    details:hover {
+      box-shadow: 0 4px 16px var(--shadow-lg);
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 15px;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::before {
+      content: '▶';
+      display: inline-block;
+      transition: transform 0.2s;
+      color: var(--accent);
+    }
+
+    details[open] summary::before {
+      transform: rotate(90deg);
+    }
+
+    .sentence {
+      background: linear-gradient(135deg, rgba(93, 92, 222, 0.1), rgba(66, 153, 225, 0.1));
+      border: 2px dashed var(--accent);
+      padding: 12px 16px;
+      border-radius: 12px;
+      margin-top: 10px;
+      line-height: 1.6;
+    }
+
+    .hint {
+      font-size: 13px;
+      color: var(--ink);
+      padding: 8px 0;
+      line-height: 1.6;
+    }
+
+    /* Modal styles */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
+
+    .modal {
+      background: var(--panel);
+      padding: 28px;
+      border-radius: 20px;
+      max-width: 480px;
+      width: 90%;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+      animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(20px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .modal h3 {
+      margin: 0 0 16px 0;
+      font-size: 20px;
+      color: var(--accent);
+    }
+
+    .modal p {
+      margin: 0 0 20px 0;
+      line-height: 1.7;
+      color: var(--ink);
+    }
+
+    .modal ul {
+      margin: 12px 0 20px 20px;
+      line-height: 1.8;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    @media (max-width: 1200px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+      .scene {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      header h1 {
+        font-size: 18px;
+      }
+      .scene {
+        grid-template-columns: 1fr;
+      }
+      .kpi {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-label="Milk Tea Heat Transfer Simulation">
+    <header>
+      <h1>🧋 Milk Tea Heat Transfer Simulation</h1>
+      <small>Ambient air fixed at 25 °C</small>
+    </header>
+
+    <section class="panel controls" aria-label="Controls">
+      <div>
+        <h2>1️⃣ Choose scenario</h2>
+        <div class="row">
+          <select id="scenarioSel" aria-label="Scenario selector">
+            <option value="keepHot">Keep hot (70 → hold warm, 60 min)</option>
+            <option value="coolFast">Cool fast (70 → 55 quickest)</option>
+            <option value="keepIced">Keep iced (5 → hold cold, 60 min)</option>
+          </select>
+        </div>
+        <span class="small" id="scenarioHint"></span>
+      </div>
+
+      <div>
+        <h2>2️⃣ Pick a cup</h2>
+        <div class="row">
+          <select id="cupSel" aria-label="Cup selector">
+            <option value="black_eps">Foam Cup (dark)</option>
+            <option value="white_eps">Foam Cup (light)</option>
+            <option value="black_steel">Metal Cup (dark)</option>
+            <option value="white_steel">Metal Cup (light)</option>
+          </select>
+        </div>
+        <details style="margin-top: 8px; background: rgba(93, 92, 222, 0.05); padding: 10px; border-radius: 8px;">
+          <summary style="cursor: pointer; font-size: 13px; color: var(--muted);">⚙ Options</summary>
+          <div class="row" style="margin-top: 8px; gap: 12px;">
+            <label class="toggle">
+              <input type="checkbox" id="overlayToggle">
+              Overlay runs
+            </label>
+            <label class="toggle">
+              Speed
+              <select id="speedSel">
+                <option value="1">1×</option>
+                <option value="5">5×</option>
+                <option value="20">20×</option>
+              </select>
+            </label>
+          </div>
+        </details>
+      </div>
+
+      <div>
+        <h2>3️⃣ Decide best (metric)</h2>
+        <div class="row" id="metricRow">
+          <!-- Filled dynamically per scenario -->
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="predictBtn" class="ghost">🔮 Predict</button>
+        <button id="runBtn" class="primary">▶️ Run</button>
+        <button id="pauseBtn" class="ghost" disabled>⏸️ Pause</button>
+        <button id="resetBtn" class="ghost">🔄 Reset</button>
+        <button id="compareBtn" class="ghost">📊 Compare</button>
+      </div>
+
+      <div class="kpi" aria-live="polite">
+        <div class="card">
+          <div class="small">Current temperature</div>
+          <div class="num"><span id="kpiTemp">—</span> °C</div>
+        </div>
+        <div class="card">
+          <div class="small">Elapsed time</div>
+          <div class="num"><span id="kpiTime">0:00</span></div>
+        </div>
+        <div class="card" id="kpiScenarioCard">
+          <div class="small" id="kpiScenarioLabel">Time in target zone</div>
+          <div class="num" id="kpiScenarioValue">—</div>
+        </div>
+      </div>
+      <div id="statusIndicator" style="margin-top: 12px; padding: 10px; background: linear-gradient(135deg, rgba(93, 92, 222, 0.1), rgba(66, 153, 225, 0.1)); border-radius: 10px; text-align: center; font-weight: 600; font-size: 14px; color: var(--accent);">
+        <span id="statusText">Ready to start</span>
+      </div>
+    </section>
+
+    <section class="scene">
+      <div class="viz" aria-label="Cup visualization with thermometer" role="img">
+        <header>
+          <strong>Cup & Thermometer</strong>
+          <span class="small">Volume: 450 mL</span>
+        </header>
+        <!-- FIX: Removed fixed width/height -->
+        <canvas id="cupCanvas" class="cupCanvas" aria-label="Cup drawing canvas"></canvas>
+        <div class="digital" id="digitalRead">— °C</div>
+      </div>
+
+      <div class="graphPanel">
+        <div style="display:flex; justify-content:space-between; align-items:center">
+          <strong>Temperature vs Time</strong>
+          <span class="small">Thresholds: <span style="color:var(--warn)">55 °C</span>, <span style="color:var(--cool)">10 °C</span></span>
+        </div>
+        <div class="legend" id="legend"></div>
+        <!-- FIX: Removed fixed width/height -->
+        <canvas id="graph" class="graph" aria-label="Temperature-time graph"></canvas>
+        <div class="foot">
+          <div class="small">Use "Overlay runs" in Options to compare cups. "Compare" highlights the best.</div>
+          <div class="small" id="compareResult"></div>
+        </div>
+        <details style="margin-top:12px; background: rgba(93, 92, 222, 0.05); padding: 14px; border-radius:14px;">
+          <summary style="cursor: pointer; font-weight: 600; font-size: 14px;">📊 Advanced Details</summary>
+          <div style="margin-top:12px; display:grid; grid-template-columns: 260px 1fr; gap:12px;">
+            <div class="panel" style="padding:14px; border-radius:14px;">
+              <strong style="font-size:13px;">Cumulative heat exchange (J)</strong>
+              <!-- FIX: Removed fixed width/height -->
+              <canvas id="bars" aria-label="Bar chart of heat exchange"></canvas>
+              <div class="small" id="barsNote">Positive = heat leaving drink; Negative = heat entering (warming).</div>
+            </div>
+            <div class="panel" style="padding:14px; border-radius:14px;">
+              <strong style="font-size:13px;">Technical details</strong>
+              <div id="runNotes" class="small">—</div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <section class="panel scaffolds">
+      <details open>
+        <summary>Guided steps</summary>
+        <ol class="small" style="margin:10px 0 0 20px">
+          <li><strong>Predict:</strong> Rank cups for your chosen scenario.</li>
+          <li><strong>Run:</strong> Observe the graph and heat-loss split.</li>
+          <li><strong>Explain:</strong> Make a claim; cite evidence from the graph; give a reason using conduction / convection / radiation.</li>
+          <li><strong>Try another cup</strong> and overlay to compare.</li>
+        </ol>
+      </details>
+      <details>
+        <summary>How it works (simple explanations)</summary>
+        <div class="hint"><strong>Foam cups:</strong> Insulate well — they trap air pockets that slow down heat movement.</div>
+        <div class="hint"><strong>Metal cups:</strong> Conduct heat quickly — heat moves fast through the metal walls.</div>
+        <div class="hint"><strong>Dark vs Light colors:</strong> Dark surfaces emit and absorb more heat as infrared radiation.</div>
+        <div class="hint"><strong>How heat escapes:</strong> Through the top (exposed to air), through the sides (cup walls), and through the base (bottom surface).</div>
+        <div class="sentence">
+          <strong>Sentence starters:</strong><br>
+          "I claim the best cup for keeping hot is … because the temperature stayed above 55 °C for … minutes."<br>
+          "The graph shows … cooled fastest because it reached 55 °C in … minutes."<br>
+          "For iced drinks, … stayed below 10 °C longer than … ."
+        </div>
+      </details>
+    </section>
+  </div>
+
+  <script>
+    // Dark mode support
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+      document.documentElement.classList.add('dark');
+    }
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+      if (event.matches) {
+        document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+      }
+      // Redraw graphs on theme change to update colors
+      drawGraph();
+      drawBars();
+    });
+
+    // ========= Modal Helper Functions =========
+    function showModal(title, content, actions = []) {
+      const overlay = document.createElement('div');
+      overlay.className = 'modal-overlay';
+
+      const modal = document.createElement('div');
+      modal.className = 'modal';
+
+      const titleEl = document.createElement('h3');
+      titleEl.textContent = title;
+      modal.appendChild(titleEl);
+
+      if (typeof content === 'string') {
+        const contentEl = document.createElement('div');
+        contentEl.innerHTML = content;
+        modal.appendChild(contentEl);
+      } else {
+        modal.appendChild(content);
+      }
+
+      const actionsEl = document.createElement('div');
+      actionsEl.className = 'modal-actions';
+
+      if (actions.length === 0) {
+        const okBtn = document.createElement('button');
+        okBtn.textContent = 'OK';
+        okBtn.className = 'primary';
+        okBtn.onclick = () => overlay.remove();
+        actionsEl.appendChild(okBtn);
+      } else {
+        actions.forEach(action => {
+          const btn = document.createElement('button');
+          btn.textContent = action.label;
+          btn.className = action.primary ? 'primary' : 'ghost';
+          btn.onclick = () => {
+            overlay.remove();
+            if (action.onClick) action.onClick();
+          };
+          actionsEl.appendChild(btn);
+        });
+      }
+
+      modal.appendChild(actionsEl);
+      overlay.appendChild(modal);
+      document.body.appendChild(overlay);
+
+      overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) overlay.remove();
+      });
+    }
+
+    // ========= Physics constants & geometry =========
+    const T_ROOM = 25;
+    const SIGMA = 5.670374419e-8;
+    const EPS_TOP = 0.96;
+    const H_TOP = 8;
+    const H_SIDE_EXT = 4;
+    const H_BASE_EXT = 4;
+    const H_INNER = 50;
+
+    const VOL = 0.45e-3;
+    const RHO = 1030;
+    const MASS = RHO * VOL;
+    const CP = 3900;
+
+    // *** FIX: Renamed R and H to avoid global conflicts ***
+    const CUP_R = 0.04; 
+    const CUP_H = 0.09;
+    const A_TOP = Math.PI * CUP_R * CUP_R;
+    const A_SIDE = 2 * Math.PI * CUP_R * CUP_H;
+    const A_BASE = Math.PI * CUP_R * CUP_R;
+
+    const CUPS = {
+      black_eps:  { label: 'Foam Cup (dark)',     material:'Foam',   color:'black',  delta:0.003, k:0.033, epsOuter:0.95, line:'#111', dash:[5,3] },
+      white_eps:  { label: 'Foam Cup (light)',     material:'Foam',   color:'white',  delta:0.003, k:0.033, epsOuter:0.90, line:'#9aa0a6', dash:[5,3] },
+      black_steel:{ label: 'Metal Cup (dark)',material:'Metal', color:'black',  delta:0.0006,k:16.0,  epsOuter:0.95, line:'#a34b00', dash:[] },
+      white_steel:{ label: 'Metal Cup (light)',material:'Metal', color:'white',  delta:0.0006,k:16.0,  epsOuter:0.90, line:'#e0a100', dash:[] },
+    };
+
+    const SCENARIOS = {
+      keepHot:  { label:'Keep hot', init:70, horizon:3600, goal:'holdHot', thresholds:{hot:55}, decide:'timeAbove55' },
+      coolFast: { label:'Cool fast', init:70, horizon:3600, goal:'coolTo55', thresholds:{hot:55} },
+      keepIced: { label:'Keep iced', init:5,  horizon:3600, goal:'holdCold', thresholds:{cold:10}, decide:'timeBelow10' },
+    };
+
+    // ========= State =========
+    let scenarioKey = 'keepHot';
+    let cupKey = 'black_eps';
+    let overlayRuns = false;
+    let dt = 1;
+    let speed = 1;
+    let running = false;
+    let tickTimer = null;
+
+    const state = {
+      t: 0,
+      T: SCENARIOS[scenarioKey].init,
+      cumTop: 0, cumSide: 0, cumBase: 0,
+      timeAbove55: 0,
+      timeBelow10: 0,
+      timeTo55: null,
+      horizon: SCENARIOS[scenarioKey].horizon,
+      series: [],
+      finished: false,
+      lastQTop: 0, lastQSide: 0, lastQBase: 0
+    };
+
+    const runs = [];
+
+    // ========= DOM ===========
+    const scenarioSel = document.getElementById('scenarioSel');
+    const cupSel = document.getElementById('cupSel');
+    const overlayToggle = document.getElementById('overlayToggle');
+    const speedSel = document.getElementById('speedSel');
+    const metricRow = document.getElementById('metricRow');
+
+    const runBtn = document.getElementById('runBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const predictBtn = document.getElementById('predictBtn');
+    const compareBtn = document.getElementById('compareBtn');
+
+    const kpiTemp = document.getElementById('kpiTemp');
+    const kpiTime = document.getElementById('kpiTime');
+    const kpiHold = document.getElementById('kpiHold');
+    const kpiT55 = document.getElementById('kpiT55');
+    const kpiFinal = document.getElementById('kpiFinal');
+    const kpiSplit = document.getElementById('kpiSplit');
+    const scenarioHint = document.getElementById('scenarioHint');
+
+    const graph = document.getElementById('graph');
+    const gctx = graph.getContext('2d');
+    const legend = document.getElementById('legend');
+    const bars = document.getElementById('bars');
+    const bctx = bars.getContext('2d');
+    const compareResult = document.getElementById('compareResult');
+    const runNotes = document.getElementById('runNotes');
+
+    const cupCanvas = document.getElementById('cupCanvas');
+    const cctx = cupCanvas.getContext('2d');
+    const digitalRead = document.getElementById('digitalRead');
+
+    // ========= UI Helpers =========
+    function mmss(sec){
+      sec = Math.max(0, Math.round(sec));
+      const m = Math.floor(sec/60), s = sec%60;
+      return `${m}:${s.toString().padStart(2,'0')}`;
+    }
+
+    function setScenarioHint(){
+      const s = SCENARIOS[scenarioKey];
+      let txt = '';
+      if(s.goal==='holdHot') txt = 'Goal: Keep the drink hot (above 55°C) for as long as possible';
+      if(s.goal==='coolTo55') txt = 'Goal: Cool the drink down to 55°C as quickly as possible';
+      if(s.goal==='holdCold') txt = 'Goal: Keep the drink cold (below 10°C) for as long as possible';
+      scenarioHint.textContent = txt;
+
+      // Update KPI card label based on scenario
+      updateKPILabel();
+    }
+
+    function updateKPILabel(){
+      const kpiLabel = document.getElementById('kpiScenarioLabel');
+      const s = SCENARIOS[scenarioKey];
+      if(s.goal==='holdHot') kpiLabel.textContent = 'Time above 55°C';
+      if(s.goal==='coolTo55') kpiLabel.textContent = 'Time to reach 55°C';
+      if(s.goal==='holdCold') kpiLabel.textContent = 'Time below 10°C';
+    }
+
+    function buildMetricControls(){
+      metricRow.innerHTML = '';
+      const s = SCENARIOS[scenarioKey];
+      if(s.goal==='holdHot'){
+        metricRow.innerHTML = `
+          <label class="toggle"><input type="radio" name="metric" value="timeAbove55" checked> Decide by time ≥ 55 °C</label>
+          <label class="toggle"><input type="radio" name="metric" value="finalT"> Decide by final T</label>
+        `;
+      } else if (s.goal==='coolTo55'){
+        metricRow.textContent = 'Decide by: time to 55 °C';
+      } else if (s.goal==='holdCold'){
+        metricRow.textContent = 'Decide by: time ≤ 10 °C (also show final T)';
+      }
+    }
+
+    function chosenMetric(){
+      const s = SCENARIOS[scenarioKey];
+      if(s.goal==='holdHot'){
+        const r = document.querySelector('input[name="metric"]:checked');
+        return r? r.value : s.decide;
+      }
+      if(s.goal==='holdCold') return 'timeBelow10';
+      if(s.goal==='coolTo55') return 'timeTo55';
+      return 'finalT';
+    }
+
+    function redrawLegend(){
+      legend.innerHTML = '';
+      const items = overlayRuns ? runs : runs.slice(-1);
+      items.forEach(run => {
+        const div = document.createElement('div');
+        div.className = 'item';
+        const sw = document.createElement('span');
+        sw.className = 'swatch';
+        sw.style.borderColor = run.color;
+        sw.style.borderStyle = run.dash && run.dash.length? 'dashed':'solid';
+        div.appendChild(sw);
+        const txt = document.createElement('span');
+        txt.textContent = `${SCENARIOS[run.scenarioKey].label} • ${CUPS[run.cupKey].label}`;
+        div.appendChild(txt);
+        legend.appendChild(div);
+      });
+    }
+
+    // ========= Physics model =========
+    function CtoK(Tc){ return Tc + 273.15; }
+
+    function hRad(eps, TsurfC, TroomC){
+      const Tm = (CtoK(TsurfC) + CtoK(TroomC))/2;
+      return 4 * eps * SIGMA * Math.pow(Tm,3);
+    }
+
+    function stepPhysics(Tc, cup, dt){
+      const Troom = T_ROOM;
+      const T = Tc;
+      const k = cup.k;
+      const delta = cup.delta;
+      const epsOuter = cup.epsOuter;
+
+      const hradTop = hRad(EPS_TOP, T, Troom);
+      const Q_top = A_TOP * ( (H_TOP + hradTop) * (T - Troom) );
+
+      const hradSide = hRad(epsOuter, T, Troom);
+      const R_inner_side = 1 / (H_INNER * A_SIDE);
+      const R_cond_side  = delta / (k * A_SIDE);
+      const R_outer_side = 1 / ((H_SIDE_EXT + hradSide) * A_SIDE);
+      const Q_side = (T - Troom) / (R_inner_side + R_cond_side + R_outer_side);
+
+      const R_inner_base = 1 / (H_INNER * A_BASE);
+      const R_cond_base  = delta / (k * A_BASE);
+      const R_outer_base = 1 / ((H_BASE_EXT + hradSide) * A_BASE);
+      const Q_base = (T - Troom) / (R_inner_base + R_cond_base + R_outer_base);
+
+      const Q_total = Q_top + Q_side + Q_base;
+      const dTdt = - Q_total / (MASS * CP);
+
+      return { Tnext: clamp(T + dTdt * dt, 0, 100), Q_top, Q_side, Q_base };
+    }
+
+    function clamp(x, lo, hi){ return Math.max(lo, Math.min(hi, x)); }
+
+    // ========= Simulation control =========
+    function resetState(){
+      const s = SCENARIOS[scenarioKey];
+      Object.assign(state, {
+        t: 0, T: s.init, horizon: s.horizon,
+        cumTop:0, cumSide:0, cumBase:0,
+        timeAbove55:0, timeBelow10:0, timeTo55:null,
+        series:[], finished:false,
+        lastQTop:0, lastQSide:0, lastQBase:0,
+      });
+      updateKPIs();
+      drawCup();
+      drawGraph();
+      drawBars();
+      runNotes.textContent = '—';
+      compareResult.textContent = '';
+    }
+
+    function startRun(){
+      if(state.finished) resetState();
+      running = true;
+      runBtn.disabled = true;
+      pauseBtn.disabled = false;
+      scenarioSel.disabled = true;
+      cupSel.disabled = true;
+      tickTimer = setInterval(tick, 50);
+    }
+
+    function pauseRun(){
+      running = false;
+      runBtn.disabled = false;
+      pauseBtn.disabled = true;
+      clearInterval(tickTimer);
+      tickTimer=null;
+    }
+
+    function endRun(){
+      running = false;
+      runBtn.disabled = false;
+      pauseBtn.disabled = true;
+      scenarioSel.disabled = false;
+      cupSel.disabled = false;
+      clearInterval(tickTimer);
+      tickTimer=null;
+      state.finished = true;
+
+      const metrics = computeMetrics(state);
+      const cup = CUPS[cupKey];
+      runs.push({ scenarioKey, cupKey, data:[...state.series], metrics, color: cup.line, dash: cup.dash });
+      redrawLegend();
+      drawGraph();
+      drawBars();
+      annotateCompare();
+      updateKPIs();
+      showResultsCard();
+    }
+
+    function showResultsCard(){
+      const s = SCENARIOS[scenarioKey];
+      const cup = CUPS[cupKey];
+      const finalT = state.series.length ? state.series[state.series.length-1].T : state.T;
+
+      let resultMsg = '';
+      let emoji = '📊';
+
+      if(s.goal === 'holdHot'){
+        const mins = Math.floor(state.timeAbove55 / 60);
+        resultMsg = `This ${cup.label.toLowerCase()} kept the drink hot (above 55°C) for <strong>${mins} minutes</strong>! Final temperature: <strong>${finalT.toFixed(1)}°C</strong>`;
+        emoji = mins > 30 ? '🏆' : '📊';
+      } else if(s.goal === 'coolTo55'){
+        const mins = state.timeTo55 ? Math.floor(state.timeTo55 / 60) : '—';
+        const secs = state.timeTo55 ? Math.floor(state.timeTo55 % 60) : '';
+        resultMsg = `This ${cup.label.toLowerCase()} cooled to 55°C in <strong>${mins}:${secs.toString().padStart(2,'0')}</strong>`;
+        emoji = state.timeTo55 && state.timeTo55 < 600 ? '⚡' : '📊';
+      } else if(s.goal === 'holdCold'){
+        const mins = Math.floor(state.timeBelow10 / 60);
+        resultMsg = `This ${cup.label.toLowerCase()} kept the drink cold (below 10°C) for <strong>${mins} minutes</strong>! Final temperature: <strong>${finalT.toFixed(1)}°C</strong>`;
+        emoji = mins > 30 ? '❄️' : '📊';
+      }
+
+      const content = document.createElement('div');
+      content.innerHTML = `
+        <p style="font-size: 16px; line-height: 1.7;">${resultMsg}</p>
+        <p class="small" style="margin-top: 16px; color: var(--muted);">
+          Try another cup and use "Overlay runs" to compare, or click "Compare" to see which cup performs best!
+        </p>
+      `;
+
+      showModal(emoji + ' Results', content, [
+        { label: 'Try Another Cup', primary: false, onClick: () => {} },
+        { label: 'OK', primary: true, onClick: () => {} }
+      ]);
+    }
+
+    function tick(){
+      const steps = speed;
+      for(let i=0;i<steps;i++){
+        if(state.t >= state.horizon){ endRun(); return; }
+        const cup = CUPS[cupKey];
+        const {Tnext, Q_top, Q_side, Q_base} = stepPhysics(state.T, cup, dt);
+
+        state.t += dt;
+        state.T = Tnext;
+        state.series.push({t:state.t, T:state.T});
+        state.cumTop  += Q_top  * dt;
+        state.cumSide += Q_side * dt;
+        state.cumBase += Q_base * dt;
+        state.lastQTop = Q_top;
+        state.lastQSide = Q_side;
+        state.lastQBase = Q_base;
+
+        if(state.T >= 55) state.timeAbove55 += dt;
+        if(state.T <= 10) state.timeBelow10 += dt;
+        if(state.timeTo55===null && state.T <= 55 && SCENARIOS[scenarioKey].goal!=='holdCold'){
+          state.timeTo55 = state.t;
+        }
+      }
+      updateKPIs();
+      drawCup();
+      drawGraph();
+      drawBars();
+    }
+
+    function computeMetrics(s){
+      return {
+        finalT: s.series.length? s.series[s.series.length-1].T : s.T,
+        timeAbove55: s.timeAbove55,
+        timeBelow10: s.timeBelow10,
+        timeTo55: s.timeTo55,
+        cumTop: s.cumTop, cumSide: s.cumSide, cumBase: s.cumBase,
+      };
+    }
+
+    function annotateCompare(){
+      if(!runs.length) return;
+      const metric = chosenMetric();
+      const relevant = runs.filter(r=> r.scenarioKey===scenarioKey);
+      if(!relevant.length){ compareResult.textContent=''; return; }
+      let best = null;
+      let bestVal = null;
+      relevant.forEach(r=>{
+        const m = r.metrics;
+        let val = null;
+        let betterIsLower=false;
+        if(metric==='timeAbove55'){ val = m.timeAbove55; }
+        if(metric==='finalT'){ val = m.finalT; }
+        if(metric==='timeBelow10'){ val = m.timeBelow10; }
+        if(metric==='timeTo55'){ val = (m.timeTo55==null? Infinity : m.timeTo55); betterIsLower=true; }
+        if(best===null){ best=r; bestVal=val; }
+        else{
+          if(betterIsLower? (val<bestVal) : (val>bestVal)) { best=r; bestVal=val; }
+        }
+      });
+      if(best){
+        const cup = CUPS[best.cupKey];
+        compareResult.innerHTML = `<strong>Best now:</strong> ${cup.label} by <em>${metric}</em>.`;
+      }
+    }
+
+    // ========= Drawing: Cup & Thermometer =========
+    function drawCup(){
+      // *** FIX: Resize canvas to match display size ***
+      if (cupCanvas.width !== cupCanvas.clientWidth || cupCanvas.height !== cupCanvas.clientHeight) {
+        cupCanvas.width = cupCanvas.clientWidth;
+        cupCanvas.height = cupCanvas.clientHeight;
+      }
+      const w = cupCanvas.width, h = cupCanvas.height;
+      cctx.clearRect(0,0,w,h);
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const bg = cctx.createLinearGradient(0,0,0,h);
+      if(isDark) {
+        bg.addColorStop(0,'#2d3748');
+        bg.addColorStop(1,'#1a202c');
+      } else {
+        bg.addColorStop(0,'#fdfcf9');
+        bg.addColorStop(1,'#f2eee8');
+      }
+      cctx.fillStyle = bg;
+      cctx.fillRect(0,0,w,h);
+
+      const cup = CUPS[cupKey];
+      
+      // *** FIX: Responsive cup dimensions ***
+      const cupH = h * 0.63; // 240px on 380px height
+      const cupW = cupH * 0.54; // 130px on 240px height
+      const x = (w - cupW) * 0.5 + (w * 0.1); // Center + offset right
+      const y = h * 0.18; // 70px on 380px height
+      const rimH = cupH * 0.067; // 16 / 240
+      const baseH = cupH * 0.05; // 12 / 240
+      const ellipseHR = 10 / 130; // 10px radius on 130px width
+      const ellipseH = cupW * ellipseHR; 
+      const shadowEllipseW = cupW * 0.7;
+      const shadowEllipseH = shadowEllipseW * 0.1; // 14 / (130 * 0.7)
+
+
+      const col = (cup.color==='black')? '#191919' : '#f4f4f4';
+      const edge = (cup.color==='black')? '#3a3a3a' : '#cfcfcf';
+
+      cctx.fillStyle = isDark ? 'rgba(0,0,0,0.2)' : 'rgba(0,0,0,0.08)';
+      cctx.beginPath();
+      cctx.ellipse(x+cupW/2, y+cupH+shadowEllipseH*1.8, shadowEllipseW, shadowEllipseH, 0, 0, Math.PI*2);
+      cctx.fill();
+
+      const grad = cctx.createLinearGradient(x,0,x+cupW,0);
+      if(cup.material==='EPS'){
+        grad.addColorStop(0, col);
+        grad.addColorStop(0.5, (cup.color==='black')? '#222' : '#ededed');
+        grad.addColorStop(1, col);
+      } else {
+        grad.addColorStop(0, shade(col, -10));
+        grad.addColorStop(0.5, col);
+        grad.addColorStop(1, shade(col, -10));
+      }
+
+      cctx.fillStyle = edge;
+      roundedRect(cctx, x-2, y, cupW+4, rimH, rimH*0.5); // 8/16 = 0.5
+      cctx.fill();
+      cctx.fillStyle = grad;
+      roundedRect(cctx, x, y+rimH, cupW, cupH-rimH-baseH, cupW*0.077); // 10/130
+      cctx.fill();
+      cctx.fillStyle = edge;
+      roundedRect(cctx, x, y+cupH-baseH, cupW, baseH, baseH*0.5); // 6/12 = 0.5
+      cctx.fill();
+
+      const liquidY = y + rimH + (cupH * 0.1); // 24 / 240
+      cctx.fillStyle = (initialForScenario()>= 40)? '#b5742a' : '#a8d0ff';
+      cctx.beginPath();
+      cctx.ellipse(x+cupW/2, liquidY, cupW*0.45, ellipseH, 0, 0, Math.PI*2);
+      cctx.fill();
+
+      const stemX = x + cupW*0.75;
+      const stemTop = y - (h * 0.02); // 8 / 380
+      const stemBot = y + cupH - (h * 0.063); // 24 / 380
+      const bulbRadius = h * 0.018; // 7 / 380
+      cctx.lineWidth = h * 0.01; // 4
+      cctx.strokeStyle = '#bdbdbd';
+      cctx.beginPath();
+      cctx.moveTo(stemX, stemTop);
+      cctx.lineTo(stemX, stemBot);
+      cctx.stroke();
+      cctx.fillStyle = '#ef4444';
+      cctx.beginPath();
+      cctx.arc(stemX, stemBot, bulbRadius, 0, Math.PI*2);
+      cctx.fill();
+
+      const Tn = clamp(state.T, 0, 100)/100;
+      const mercuryY = stemBot - Tn * (stemBot - stemTop - bulbRadius * 2.3); // 16 / 7 ≈ 2.3
+      cctx.lineWidth = h * 0.016; // 6
+      cctx.strokeStyle = '#ef4444';
+      cctx.beginPath();
+      cctx.moveTo(stemX, stemBot-7);
+      cctx.lineTo(stemX, mercuryY);
+      cctx.stroke();
+
+      cctx.strokeStyle = '#999';
+      cctx.lineWidth = 1;
+      for(let i=0;i<=5;i++){
+        const yy = stemBot - i*(stemBot-stemTop)/5;
+        cctx.beginPath();
+        cctx.moveTo(stemX - bulbRadius * 1.1, yy); // 8
+        cctx.lineTo(stemX - bulbRadius * 0.3, yy); // 2
+        cctx.stroke();
+      }
+
+      if(state.T > 40){ drawSteam(x+cupW/2, y+rimH-2); }
+      if(state.T < 12){ drawCondensation(x, y+rimH, cupW, cupH-rimH-baseH); }
+
+      digitalRead.textContent = `${state.T.toFixed(1)} °C`;
+    }
+
+    function shade(hex, pct){
+      const c = hex.replace('#','');
+      const r = parseInt(c.substring(0,2),16), g=parseInt(c.substring(2,4),16), b=parseInt(c.substring(4,6),16);
+      const f = (x)=> clamp(Math.round(x*(100+pct)/100),0,255);
+      return `#${f(r).toString(16).padStart(2,'0')}${f(g).toString(16).padStart(2,'0')}${f(b).toString(16).padStart(2,'0')}`;
+    }
+
+    function roundedRect(ctx, x,y,w,h,r){
+      ctx.beginPath();
+      ctx.moveTo(x+r,y);
+      ctx.arcTo(x+w,y,x+w,y+h,r);
+      ctx.arcTo(x+w,y+h,x,y+h,r);
+      ctx.arcTo(x,y+h,x,y,r);
+      ctx.arcTo(x,y,x+w,y,r);
+      ctx.closePath();
+    }
+
+    function drawSteam(cx, cy){
+      cctx.globalAlpha = 0.2;
+      cctx.fillStyle = '#888';
+      // *** FIX: Responsive steam ***
+      const steamW = cupCanvas.width * 0.018; // 8
+      const steamH = cupCanvas.width * 0.027; // 12
+      const xOffset = cupCanvas.width * 0.022; // 10
+      for(let i=0;i<3;i++){
+        cctx.beginPath();
+        cctx.ellipse(cx-xOffset+i*xOffset, cy-xOffset- (state.t%60)/6 - i*6, steamW, steamH, 0, 0, Math.PI*2);
+        cctx.fill();
+      }
+      cctx.globalAlpha = 1;
+    }
+
+    function drawCondensation(x,y,w,h){
+      cctx.globalAlpha = 0.25;
+      cctx.fillStyle = '#77a7ff';
+      // *** FIX: Responsive condensation drops ***
+      const dropW = w * 0.023; // 3
+      const dropH = w * 0.038; // 5
+      const xStart = w * 0.046; // 6
+      const yStart = h * 0.08; // 20
+      const ySpacing = h * 0.075; // 18
+      for(let i=0;i<8;i++){
+        const rx = x+ xStart + (i* w/8) + Math.sin((state.t+i)*0.2)*3;
+        const ry = y + yStart + (i%3)*ySpacing;
+        cctx.beginPath(); cctx.ellipse(rx, ry, dropW, dropH, 0, 0, Math.PI*2); cctx.fill();
+      }
+      cctx.globalAlpha = 1;
+    }
+
+    // ========= Drawing: Graph =========
+    function drawGraph(){
+      // *** FIX: Resize canvas to match display size ***
+      if (graph.width !== graph.clientWidth || graph.height !== graph.clientHeight) {
+        graph.width = graph.clientWidth;
+        graph.height = graph.clientHeight;
+      }
+      const w = graph.width, h = graph.height;
+      gctx.clearRect(0,0,w,h);
+
+      const isDark = document.documentElement.classList.contains('dark');
+      gctx.fillStyle = isDark ? '#2d3748' : '#ffffff';
+      gctx.fillRect(0,0,w,h);
+
+      gctx.strokeStyle = isDark ? '#4a5568' : '#e2e8f0';
+      gctx.lineWidth = 1;
+      for(let i=0;i<=6;i++){
+        const y = 10 + i*(h-30)/6;
+        gctx.beginPath();
+        gctx.moveTo(40,y);
+        gctx.lineTo(w-10,y);
+        gctx.stroke();
+      }
+      for(let i=0;i<=6;i++){
+        const x = 40 + i*(w-60)/6;
+        gctx.beginPath();
+        gctx.moveTo(x,10);
+        gctx.lineTo(x,h-20);
+        gctx.stroke();
+      }
+
+      gctx.strokeStyle = isDark ? '#718096' : '#cbd5e0';
+      gctx.beginPath();
+      gctx.moveTo(40,10);
+      gctx.lineTo(40,h-20);
+      gctx.lineTo(w-10,h-20);
+      gctx.stroke();
+
+      gctx.fillStyle = isDark ? '#a0aec0' : '#4a5568';
+      gctx.font = '12px system-ui';
+      gctx.fillText('Temp (°C)', 5, 12);
+      gctx.fillText('Time (min)', w-90, h-4);
+
+      const tMax = SCENARIOS[scenarioKey].horizon;
+      const TMin = 0, TMax = 100;
+
+      function tx(t){ return 40 + (t/tMax)*(w-60); }
+      function ty(T){ return (h-20) - ((T-TMin)/(TMax-TMin))*(h-30); }
+
+      gctx.strokeStyle = '#ed8936';
+      gctx.setLineDash([4,4]);
+      gctx.beginPath();
+      gctx.moveTo(40, ty(55));
+      gctx.lineTo(w-10, ty(55));
+      gctx.stroke();
+      gctx.strokeStyle = '#4299e1';
+      gctx.beginPath();
+      gctx.moveTo(40, ty(10));
+      gctx.lineTo(w-10, ty(10));
+      gctx.stroke();
+      gctx.setLineDash([]);
+
+      const toDraw = overlayRuns ? runs : runs.slice(-1);
+
+      toDraw.forEach(run => drawSeries(run.data, run.color, run.dash, tx, ty));
+
+      if(!overlayRuns || !state.finished){
+        const liveColor = CUPS[cupKey].line;
+        const liveDash = CUPS[cupKey].dash;
+        drawSeries(state.series, liveColor, liveDash, tx, ty, true);
+      }
+
+      const last = state.series.length? state.series[state.series.length-1] : null;
+      if(last){
+        const px=tx(last.t), py=ty(last.T);
+        gctx.fillStyle = '#5D5CDE';
+        gctx.beginPath();
+        gctx.arc(px,py,4,0,Math.PI*2);
+        gctx.fill();
+        gctx.fillStyle = isDark ? '#e2e8f0' : '#2d3748';
+        gctx.font = 'bold 13px system-ui';
+        gctx.fillText(`${last.T.toFixed(1)} °C @ ${mmss(last.t)}`, Math.min(w-150, px+8), Math.max(22, py-8));
+      }
+    }
+
+    function drawSeries(series, color, dash, tx, ty){
+      if(!series || series.length<2) return;
+      gctx.save();
+      gctx.strokeStyle = color;
+      gctx.lineWidth = 3;
+      gctx.setLineDash(dash || []);
+      gctx.beginPath();
+      gctx.moveTo(tx(series[0].t), ty(series[0].T));
+      for(let i=1;i<series.length;i++) gctx.lineTo(tx(series[i].t), ty(series[i].T));
+      gctx.stroke();
+      gctx.restore();
+    }
+
+    // ========= Bars =========
+    function drawBars(){
+      // *** FIX: Resize canvas to match display size ***
+      if (bars.width !== bars.clientWidth || bars.height !== bars.clientHeight) {
+        bars.width = bars.clientWidth;
+        bars.height = bars.clientHeight;
+      }
+      const w = bars.width, h = bars.height;
+      bctx.clearRect(0,0,w,h);
+
+      const isDark = document.documentElement.classList.contains('dark');
+      bctx.strokeStyle = isDark ? '#4a5568' : '#e2e8f0';
+      bctx.beginPath();
+      bctx.moveTo(30,10);
+      bctx.lineTo(30,h-20);
+      bctx.lineTo(w-10,h-20);
+      bctx.stroke();
+      bctx.fillStyle = isDark ? '#a0aec0' : '#4a5568';
+      bctx.font = '11px system-ui';
+      bctx.fillText('Joules', 2, 10);
+
+      const vals = [state.cumTop, state.cumSide, state.cumBase];
+      const labels = ['Top', 'Side', 'Base'];
+      const maxAbs = Math.max(10, ...vals.map(v=>Math.abs(v)));
+
+      // *** FIX: Responsive bar width and gap ***
+      const barCount = 3;
+      const leftPadding = 35;
+      const rightPadding = 10;
+      const totalWidth = w - leftPadding - rightPadding;
+      const barW = totalWidth * 0.6 / barCount;
+      const gap = (barCount > 1) ? (totalWidth * 0.4 / (barCount - 1)) : 0;
+      let x = leftPadding;
+      
+      vals.forEach((v,i)=>{
+        const scale = (h-40)/(2*maxAbs); // 20px top, 20px bottom padding
+        const mid = 20 + (h-40)/2;
+
+        bctx.strokeStyle = isDark ? '#4a5568' : '#e2e8f0';
+        bctx.beginPath();
+        bctx.moveTo(30, mid);
+        bctx.lineTo(w-10, mid);
+        bctx.stroke();
+        const bh = v * scale;
+        bctx.fillStyle = v>=0? '#ed8936' : '#4299e1';
+        const y = mid - bh;
+        bctx.fillRect(x, Math.min(mid,y), barW, Math.abs(bh));
+        bctx.fillStyle = isDark ? '#e2e8f0' : '#4a5568';
+        bctx.font = '11px system-ui';
+        // Center text
+        const label = labels[i];
+        const valLabel = Math.round(v).toString();
+        bctx.fillText(label, x + barW / 2 - bctx.measureText(label).width / 2, h-6);
+        bctx.fillText(valLabel, x + barW / 2 - bctx.measureText(valLabel).width / 2, Math.min(mid,y)-4);
+        x += barW + gap;
+      });
+    }
+
+    // ========= KPIs =========
+    function updateKPIs(){
+      kpiTemp.textContent = state.T.toFixed(1);
+      kpiTime.textContent = mmss(state.t);
+
+      // Update scenario-specific KPI
+      const kpiValue = document.getElementById('kpiScenarioValue');
+      const s = SCENARIOS[scenarioKey];
+      if(s.goal==='holdHot') {
+        kpiValue.textContent = mmss(state.timeAbove55);
+      } else if(s.goal==='coolTo55') {
+        kpiValue.textContent = state.timeTo55==null? '—' : mmss(state.timeTo55);
+      } else if(s.goal==='holdCold') {
+        kpiValue.textContent = mmss(state.timeBelow10);
+      }
+
+      // Update status indicator
+      const statusText = document.getElementById('statusText');
+      if(!running && !state.finished) {
+        statusText.textContent = 'Ready to start';
+      } else if(running) {
+        const dT = state.T - T_ROOM;
+        if(Math.abs(dT) < 2) {
+          statusText.textContent = '≈ Stable (near room temp)';
+        } else if(dT > 0) {
+          statusText.textContent = '↓ Cooling';
+        } else {
+          statusText.textContent = '↑ Warming';
+        }
+      } else if(state.finished) {
+        statusText.textContent = '✓ Simulation complete';
+      }
+
+      const cup = CUPS[cupKey];
+      runNotes.innerHTML = `Cup: <strong>${cup.label}</strong><br/>` +
+        `Material: ${cup.material} (thickness: ${cup.delta*1000} mm, conductivity: ${cup.k} W/m·K)<br/>`+
+        `Surface emissivity: ${cup.epsOuter}<br/>`+
+        `Heat transfer coefficients — Top: ${H_TOP}, Inner: ${H_INNER}, Outer (side/base): ${H_SIDE_EXT}`;
+    }
+
+    function initialForScenario(){ return SCENARIOS[scenarioKey].init; }
+
+    // ========= Events =========
+    scenarioSel.addEventListener('change', ()=>{
+      scenarioKey = scenarioSel.value;
+      setScenarioHint();
+      buildMetricControls();
+      resetState();
+      redrawLegend();
+      drawGraph();
+    });
+
+    cupSel.addEventListener('change', ()=>{
+      cupKey = cupSel.value;
+      resetState();
+    });
+
+    overlayToggle.addEventListener('change', ()=>{
+      overlayRuns = overlayToggle.checked;
+      redrawLegend();
+      drawGraph();
+    });
+
+    speedSel.addEventListener('change', ()=>{
+      speed = parseInt(speedSel.value,10);
+    });
+
+    runBtn.addEventListener('click', startRun);
+    pauseBtn.addEventListener('click', pauseRun);
+    resetBtn.addEventListener('click', ()=>{
+      pauseRun();
+      resetState();
+      
+      // *** FIX: Manually re-enable controls on reset ***
+      scenarioSel.disabled = false;
+      cupSel.disabled = false;
+    });
+
+    predictBtn.addEventListener('click', ()=>{
+      const content = document.createElement('div');
+      content.innerHTML = `
+        <p>Before running the simulation, predict which cup will perform best:</p>
+        <ul>
+          <li><strong>Keep hot:</strong> Which cup stays ≥55 °C longest?</li>
+          <li><strong>Cool fast:</strong> Which cup reaches 55 °C quickest?</li>
+          <li><strong>Keep iced:</strong> Which cup stays ≤10 °C longest?</li>
+        </ul>
+        <p class="small" style="margin-top: 12px;">Consider the material properties and color when making your prediction!</p>
+      `;
+      showModal('🔮 Predict First!', content);
+    });
+
+    compareBtn.addEventListener('click', annotateCompare);
+
+    // *** FIX: Add resize listener ***
+    window.addEventListener('resize', () => {
+      // Redraw all canvases to fit new dimensions
+      drawCup();
+      drawGraph();
+      drawBars();
+    });
+
+    // ========= Init =========
+    function init(){
+      setScenarioHint();
+      buildMetricControls();
+      speed = parseInt(speedSel.value,10);
+      resetState();
+      redrawLegend();
+      drawGraph();
+    }
+
+    init();
+  </script>
+</body>
+</html>
+
+
+
+

@@ -1,0 +1,1094 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Energy Conservation in Projectile Motion</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --primary-color: #5D5CDE;
+      --secondary-color: #4A4A8F;
+      --ke-color: #FF6B6B;
+      --pe-color: #4ECDC4;
+      --total-energy-color: #7AE582;
+      --trail-color: rgba(93, 92, 222, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+      transition: all 0.2s ease;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-color: #181818;
+        --text-color: #E0E0E0;
+        --panel-bg: #242424;
+        --card-bg: #2A2A2A;
+        --border-color: #3A3A3A;
+        --slider-bg: #3A3A3A;
+      }
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg-color: #FFFFFF;
+        --text-color: #333333;
+        --panel-bg: #F5F5F5;
+        --card-bg: #FFFFFF;
+        --border-color: #E0E0E0;
+        --slider-bg: #E0E0E0;
+      }
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      margin: 0;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      background: var(--slider-bg);
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary-color);
+      cursor: pointer;
+    }
+
+    input[type="number"] {
+      background-color: var(--panel-bg);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 8px;
+      font-size: 16px;
+      width: 80px;
+    }
+
+    button {
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 10px 16px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    button:hover {
+      background-color: var(--secondary-color);
+    }
+
+    button:disabled {
+      background-color: var(--border-color);
+      cursor: not-allowed;
+    }
+
+    .card {
+      background-color: var(--card-bg);
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      border: 1px solid var(--border-color);
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    #canvasContainer {
+      width: 100%;
+      position: relative;
+      overflow: hidden;
+    }
+
+    canvas {
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background-color: var(--panel-bg);
+    }
+
+    .energy-bar {
+      border-radius: 4px;
+      transition: height 0.2s ease, width 0.2s ease;
+    }
+
+    .energy-bar-container {
+      height: 150px;
+      background: var(--panel-bg);
+      border-radius: 4px;
+    }
+
+    .question-card {
+      background-color: var(--primary-color);
+      color: white;
+      padding: 16px;
+      border-radius: 8px;
+      margin-top: 16px;
+      position: relative;
+      animation: slideIn 0.5s ease-out;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    #loadingIndicator {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: none;
+    }
+
+    .spinner {
+      border: 4px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      border-top: 4px solid var(--primary-color);
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Toggle switch styling */
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 24px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--slider-bg);
+      transition: .4s;
+      border-radius: 24px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 16px;
+      width: 16px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: .4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .slider {
+      background-color: var(--primary-color);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(26px);
+    }
+
+    /* Tab button styling */
+    .tab-btn {
+      padding: 8px 16px;
+      border: 1px solid var(--primary-color);
+      background-color: transparent;
+      color: var(--primary-color);
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    
+    .tab-btn.active {
+      background-color: var(--primary-color);
+      color: white;
+    }
+    
+    .hidden {
+      display: none;
+    }
+
+    /* Modal styling for enlarged graph */
+    #modalOverlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    
+    #modalOverlay.active {
+      display: flex;
+    }
+    
+    #modalContent {
+      background-color: var(--card-bg);
+      padding: 16px;
+      border-radius: 8px;
+      width: 90%;
+      max-width: 800px;
+      position: relative;
+    }
+    
+    #modalCloseBtn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background-color: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 4px 8px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <!-- Mode Selection -->
+  <div class="max-w-6xl mx-auto mb-4">
+    <div class="flex space-x-4">
+      <button id="idealModeBtn" class="tab-btn active">Ideal Simulation</button>
+      <button id="realModeBtn" class="tab-btn">Realistic Simulation</button>
+    </div>
+    <p id="modeDescription" class="mt-2 text-sm text-gray-500">
+      This simulation demonstrates ideal energy conservation with no energy losses.
+    </p>
+  </div>
+
+  <div class="max-w-6xl mx-auto">
+    <h1 class="text-3xl font-bold mb-4">Energy Conservation in Projectile Motion</h1>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Main Simulation -->
+      <div class="lg:col-span-2">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="card">
+            <div id="canvasContainer" class="relative">
+              <canvas id="simulationCanvas"></canvas>
+              <button id="canvasLaunchBtn" class="absolute bottom-10 left-1/2 transform -translate-x-1/2 bg-blue-600 hover:bg-blue-700 text-white font-bold py-2 px-8 rounded-full shadow-lg transition-transform hover:scale-105">Launch</button>
+              <div id="loadingIndicator">
+                <div class="spinner"></div>
+                <p class="text-center mt-2">Loading...</p>
+              </div>
+            </div>
+            <div class="mt-4 grid grid-cols-3 gap-3">
+              <div class="energy-bar-container flex flex-col items-center p-2">
+                <div id="keBar" class="energy-bar w-16" style="height: 0%; background-color: var(--ke-color);"></div>
+                <p class="mt-2 text-center">Kinetic</p>
+                <p id="keValue" class="font-mono">0 J</p>
+              </div>
+              <div class="energy-bar-container flex flex-col items-center p-2">
+                <div id="peBar" class="energy-bar w-16" style="height: 0%; background-color: var(--pe-color);"></div>
+                <p class="mt-2 text-center">Potential</p>
+                <p id="peValue" class="font-mono">0 J</p>
+              </div>
+              <div class="energy-bar-container flex flex-col items-center p-2">
+                <div id="totalEnergyBar" class="energy-bar w-16" style="height: 0%; background-color: var(--total-energy-color);"></div>
+                <p class="mt-2 text-center">Total</p>
+                <p id="totalEnergyValue" class="font-mono">0 J</p>
+              </div>
+            </div>
+          </div>
+          <div class="card h-full flex flex-col" id="graphCard">
+            <h2 class="text-xl font-bold mb-2">Energy-Time Graph</h2>
+            <div id="chartContainer" class="flex-grow">
+              <canvas id="energyChart"></canvas>
+            </div>
+            <div class="mt-2 flex justify-end items-center space-x-2">
+              <select id="chartHeightSelect" class="bg-inherit border border-gray-300 rounded p-1 text-sm">
+                <option value="small">Small Graph</option>
+                <option value="medium" selected>Medium Graph</option>
+                <option value="large">Large Graph</option>
+              </select>
+              <button id="enlargeGraphBtn" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1 rounded">Enlarge Graph</button>
+            </div>
+          </div>
+        </div>
+        <div id="questionContainer" class="mt-4"></div>
+      </div>
+      <!-- Controls -->
+      <div class="lg:col-span-1">
+        <div class="card sticky top-4">
+          <h2 class="text-xl font-bold mb-4">Simulation Controls</h2>
+          <div class="mb-4">
+            <label for="velocityInput" class="block mb-2">Initial Speed (m/s): <span id="velocityValue">10</span></label>
+            <div class="flex items-center">
+              <input type="range" id="velocitySlider" min="1" max="30" value="10" class="flex-grow mr-2">
+              <input type="number" id="velocityInput" min="1" max="30" value="10" class="w-20">
+            </div>
+          </div>
+          <div class="mb-4">
+            <label for="angleInput" class="block mb-2">Launch Angle (°): <span id="angleValue">45</span></label>
+            <div class="flex items-center">
+              <input type="range" id="angleSlider" min="0" max="90" value="45" class="flex-grow mr-2">
+              <input type="number" id="angleInput" min="0" max="90" value="45" class="w-20">
+            </div>
+          </div>
+          <div class="mb-4">
+            <label for="heightInput" class="block mb-2">Initial Height (m): <span id="heightValue">1</span></label>
+            <div class="flex items-center">
+              <input type="range" id="heightSlider" min="0" max="20" value="1" class="flex-grow mr-2">
+              <input type="number" id="heightInput" min="0" max="20" value="1" class="w-20">
+            </div>
+          </div>
+          <div class="mb-4">
+            <label for="massInput" class="block mb-2">Mass (kg): <span id="massValue">1</span></label>
+            <div class="flex items-center">
+              <input type="range" id="massSlider" min="0.1" max="10" step="0.1" value="1" class="flex-grow mr-2">
+              <input type="number" id="massInput" min="0.1" max="10" step="0.1" value="1" class="w-20">
+            </div>
+          </div>
+          <div class="mb-6">
+            <label class="block mb-2">Planet:</label>
+            <select id="planetSelect" class="w-full p-2 bg-inherit border border-gray-300 rounded-md">
+              <option value="earth">Earth (g = 9.81 m/s²)</option>
+              <option value="moon">Moon (g = 1.62 m/s²)</option>
+              <option value="mars">Mars (g = 3.72 m/s²)</option>
+            </select>
+          </div>
+          <div class="mb-4">
+            <h3 class="font-bold text-sm uppercase mb-2 text-gray-500">Physics Options</h3>
+            <div class="bg-opacity-10 bg-gray-500 p-3 rounded-md mb-3">
+              <div class="mb-3 flex justify-between items-center relative group">
+                <label for="airResistanceToggle" class="mr-2">Air Resistance:</label>
+                <div class="absolute -top-12 left-0 right-0 bg-gray-800 text-white text-xs rounded p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 pointer-events-none">
+                  When enabled, air resistance causes energy loss over time.
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="airResistanceToggle">
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="mb-3 flex justify-between items-center relative group">
+                <label for="enableReboundToggle" class="mr-2">Enable Rebound:</label>
+                <div class="absolute -top-12 left-0 right-0 bg-gray-800 text-white text-xs rounded p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 pointer-events-none">
+                  When enabled, the projectile bounces upon hitting the ground.
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="enableReboundToggle" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="flex justify-between items-center relative group">
+                <label for="conserveEnergyToggle" class="mr-2">Conserve Energy:</label>
+                <div class="absolute -top-12 left-0 right-0 bg-gray-800 text-white text-xs rounded p-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10 pointer-events-none">
+                  When enabled, energy is perfectly conserved at bounces.
+                </div>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="conserveEnergyToggle">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="mb-4">
+            <h3 class="font-bold text-sm uppercase mb-2 text-gray-500">Display Options</h3>
+            <div class="bg-opacity-10 bg-gray-500 p-3 rounded-md">
+              <div class="mb-3 flex justify-between items-center">
+                <label for="showTrailToggle" class="mr-2">Show Trajectory:</label>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="showTrailToggle" checked>
+                  <span class="slider"></span>
+                </label>
+              </div>
+              <div class="flex justify-between items-center">
+                <label for="slowMotionToggle" class="mr-2">Slow Motion:</label>
+                <label class="toggle-switch">
+                  <input type="checkbox" id="slowMotionToggle">
+                  <span class="slider"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+          <div class="mb-4">
+            <label for="speedInput" class="block mb-2">Simulation Speed: <span id="speedValue">1.0</span>x</label>
+            <div class="flex items-center">
+              <input type="range" id="speedSlider" min="0.1" max="2" step="0.1" value="1" class="flex-grow">
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="launchBtn" class="bg-blue-600 hover:bg-blue-700">Launch</button>
+            <button id="resetBtn" class="bg-gray-600 hover:bg-gray-700">Reset</button>
+            <button id="pauseBtn" class="bg-yellow-600 hover:bg-yellow-700" disabled>Pause</button>
+            <button id="stepBtn" class="bg-green-600 hover:bg-green-700" disabled>Step</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mt-8 text-sm text-gray-500">
+      <p class="mb-2">
+        Note: In an ideal system (left tab) total mechanical energy (KE + PE) is conserved. In real-life, some energy is lost as heat, sound, etc.
+      </p>
+      <p>
+        Developed for physics education to visualize energy transformations during projectile motion.
+      </p>
+    </div>
+  </div>
+
+  <!-- Modal for Enlarged Graph -->
+  <div id="modalOverlay">
+    <div id="modalContent">
+      <button id="modalCloseBtn">Close</button>
+      <canvas id="enlargedEnergyChart"></canvas>
+    </div>
+  </div>
+
+  <script>
+    // Global variable to track simulation mode ('ideal' or 'realistic')
+    let simulationMode = 'ideal';
+
+    document.addEventListener('DOMContentLoaded', function () {
+      // --- Mode Switch Controls ---
+      const idealModeBtn = document.getElementById('idealModeBtn');
+      const realModeBtn = document.getElementById('realModeBtn');
+      const modeDescription = document.getElementById('modeDescription');
+
+      function updateSimulationMode() {
+        if (simulationMode === 'ideal') {
+          airResistanceToggle.checked = false;
+          airResistanceToggle.disabled = true;
+          conserveEnergyToggle.checked = true;
+          conserveEnergyToggle.disabled = true;
+          modeDescription.textContent = "This simulation demonstrates ideal energy conservation with no energy losses.";
+        } else {
+          airResistanceToggle.checked = true;
+          airResistanceToggle.disabled = false;
+          conserveEnergyToggle.checked = false;
+          conserveEnergyToggle.disabled = false;
+          modeDescription.textContent = "This simulation includes real-world energy losses (e.g., as heat and sound).";
+        }
+        if (isRunning) {
+          resetBtn.click();
+        }
+      }
+
+      idealModeBtn.addEventListener('click', function () {
+        simulationMode = 'ideal';
+        idealModeBtn.classList.add('active');
+        realModeBtn.classList.remove('active');
+        updateSimulationMode();
+      });
+
+      realModeBtn.addEventListener('click', function () {
+        simulationMode = 'realistic';
+        realModeBtn.classList.add('active');
+        idealModeBtn.classList.remove('active');
+        updateSimulationMode();
+      });
+
+      // --- Simulation Code ---
+      const canvas = document.getElementById('simulationCanvas');
+      const ctx = canvas.getContext('2d');
+      const loadingIndicator = document.getElementById('loadingIndicator');
+
+      // Set up chart
+      const energyChartCtx = document.getElementById('energyChart').getContext('2d');
+      let energyChart;
+
+      // Control elements
+      const velocitySlider = document.getElementById('velocitySlider');
+      const velocityInput = document.getElementById('velocityInput');
+      const velocityValue = document.getElementById('velocityValue');
+
+      const angleSlider = document.getElementById('angleSlider');
+      const angleInput = document.getElementById('angleInput');
+      const angleValue = document.getElementById('angleValue');
+
+      const heightSlider = document.getElementById('heightSlider');
+      const heightInput = document.getElementById('heightInput');
+      const heightValue = document.getElementById('heightValue');
+
+      const massSlider = document.getElementById('massSlider');
+      const massInput = document.getElementById('massInput');
+      const massValue = document.getElementById('massValue');
+
+      const planetSelect = document.getElementById('planetSelect');
+      const airResistanceToggle = document.getElementById('airResistanceToggle');
+      const showTrailToggle = document.getElementById('showTrailToggle');
+      const conserveEnergyToggle = document.getElementById('conserveEnergyToggle');
+
+      const launchBtn = document.getElementById('launchBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const pauseBtn = document.getElementById('pauseBtn');
+      const stepBtn = document.getElementById('stepBtn');
+
+      // Energy display elements
+      const keBar = document.getElementById('keBar');
+      const peBar = document.getElementById('peBar');
+      const totalEnergyBar = document.getElementById('totalEnergyBar');
+      const keValueDisplay = document.getElementById('keValue');
+      const peValueDisplay = document.getElementById('peValue');
+      const totalEnergyValueDisplay = document.getElementById('totalEnergyValue');
+
+      // Simulation state
+      let isRunning = false;
+      let isPaused = false;
+      let animationId = null;
+      let time = 0;
+      let timeStep = 0.05;
+      let position = { x: 0, y: 0 };
+      let velocity = { x: 0, y: 0 };
+      let trail = [];
+      let timeData = [];
+      let keData = [];
+      let peData = [];
+      let totalEnergyData = [];
+      let maxEnergy = 0;
+      let initialTotalEnergy = 0;
+      let earthRadiusPixels = 0;
+      let pixelsPerMeter = 0;
+      let projectileRadius = 10;
+
+      // Planet gravities
+      const gravities = {
+        earth: 9.81,
+        moon: 1.62,
+        mars: 3.72
+      };
+
+      // Air resistance coefficient
+      const dragCoefficient = 0.05;
+
+      // Questions for post-simulation
+      const questions = [
+        "At what point is kinetic energy at its minimum?",
+        "Why does total energy remain constant in this system?",
+        "How would increasing the launch angle affect the maximum height?",
+        "What would happen to the energy graphs if air resistance was enabled?",
+        "Why doesn't changing the mass affect the trajectory of the projectile?",
+        "If the initial height was increased, how would the total energy change?",
+        "At what point along the trajectory is potential energy at its maximum?",
+        "How do different planets (gravity values) affect energy conservation?"
+      ];
+
+      // Resize canvas to fit container
+      function resizeCanvas() {
+        const container = document.getElementById('canvasContainer');
+        const containerWidth = container.clientWidth;
+        const containerHeight = Math.min(500, containerWidth * 0.6);
+        canvas.width = containerWidth;
+        canvas.height = containerHeight;
+        pixelsPerMeter = canvas.width / 50;
+        earthRadiusPixels = canvas.height * 0.05;
+        if (!isRunning) { drawBackground(); }
+      }
+
+      // Initialize energy-time chart
+      function initChart() {
+        if (energyChart) { energyChart.destroy(); }
+        energyChart = new Chart(energyChartCtx, {
+          type: 'line',
+          data: {
+            labels: timeData,
+            datasets: [
+              {
+                label: 'Kinetic Energy (J)',
+                data: keData,
+                borderColor: getComputedStyle(document.documentElement).getPropertyValue('--ke-color'),
+                backgroundColor: 'transparent',
+                tension: 0.1
+              },
+              {
+                label: 'Potential Energy (J)',
+                data: peData,
+                borderColor: getComputedStyle(document.documentElement).getPropertyValue('--pe-color'),
+                backgroundColor: 'transparent',
+                tension: 0.1
+              },
+              {
+                label: 'Total Energy (J)',
+                data: totalEnergyData,
+                borderColor: getComputedStyle(document.documentElement).getPropertyValue('--total-energy-color'),
+                backgroundColor: 'transparent',
+                tension: 0.1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              x: { title: { display: true, text: 'Time (s)' } },
+              y: { title: { display: true, text: 'Energy (J)' } }
+            },
+            animation: { duration: 0 }
+          }
+        });
+      }
+
+      // Update the chart with new data
+      function updateChart() {
+        energyChart.data.labels = timeData;
+        energyChart.data.datasets[0].data = keData;
+        energyChart.data.datasets[1].data = peData;
+        energyChart.data.datasets[2].data = totalEnergyData;
+        energyChart.update();
+      }
+
+      // Convert physical to screen coordinates
+      function toScreenCoords(physicalX, physicalY) {
+        return {
+          x: physicalX * pixelsPerMeter + projectileRadius,
+          y: canvas.height - (physicalY * pixelsPerMeter + projectileRadius)
+        };
+      }
+
+      // Draw background: sky, ground, platform
+      function drawBackground() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const skyGradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          skyGradient.addColorStop(0, '#0a1026');
+          skyGradient.addColorStop(1, '#1a2035');
+        } else {
+          skyGradient.addColorStop(0, '#87CEEB');
+          skyGradient.addColorStop(1, '#E0F7FA');
+        }
+        ctx.fillStyle = skyGradient;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        const groundY = canvas.height - 10;
+        ctx.fillStyle = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? '#2A3B4C' : '#8B4513';
+        ctx.fillRect(0, groundY, canvas.width, 10);
+        ctx.fillStyle = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? '#1E293B' : '#A0522D';
+        for (let i = 0; i < canvas.width; i += 20) {
+          ctx.fillRect(i, groundY, 10, 5);
+        }
+        const initialPos = toScreenCoords(0, parseFloat(heightInput.value));
+        const platformWidth = 40, platformHeight = 10;
+        ctx.fillStyle = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? '#4A5568' : '#A9A9A9';
+        ctx.fillRect(initialPos.x - platformWidth/2, initialPos.y, platformWidth, platformHeight);
+      }
+
+      // Draw projectile and trajectory
+      function drawProjectile() {
+        if (showTrailToggle.checked && trail.length > 0) {
+          ctx.beginPath();
+          const startPoint = trail[0];
+          ctx.moveTo(startPoint.x, startPoint.y);
+          for (let i = 1; i < trail.length; i++) { ctx.lineTo(trail[i].x, trail[i].y); }
+          ctx.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue('--trail-color');
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+        const screenPos = toScreenCoords(position.x, position.y);
+        const gradient = ctx.createRadialGradient(screenPos.x, screenPos.y, 0, screenPos.x, screenPos.y, projectileRadius);
+        const keFraction = calculateKineticEnergy() / maxEnergy;
+        const peFraction = calculatePotentialEnergy() / maxEnergy;
+        gradient.addColorStop(0, `rgba(255, ${Math.floor(107 + 148 * peFraction)}, ${Math.floor(107 + 148 * keFraction)}, 1)`);
+        gradient.addColorStop(1, `rgba(200, ${Math.floor(50 + 150 * peFraction)}, ${Math.floor(50 + 150 * keFraction)}, 1)`);
+        ctx.fillStyle = gradient;
+        ctx.beginPath();
+        ctx.arc(screenPos.x, screenPos.y, projectileRadius, 0, Math.PI * 2);
+        ctx.fill();
+        const speedScale = 2;
+        const velocityEndX = screenPos.x + velocity.x * speedScale;
+        const velocityEndY = screenPos.y - velocity.y * speedScale;
+        ctx.beginPath();
+        ctx.moveTo(screenPos.x, screenPos.y);
+        ctx.lineTo(velocityEndX, velocityEndY);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        const angle = Math.atan2(screenPos.y - velocityEndY, velocityEndX - screenPos.x);
+        const arrowSize = 8;
+        ctx.beginPath();
+        ctx.moveTo(velocityEndX, velocityEndY);
+        ctx.lineTo(velocityEndX - arrowSize * Math.cos(angle - Math.PI/6), velocityEndY + arrowSize * Math.sin(angle - Math.PI/6));
+        ctx.lineTo(velocityEndX - arrowSize * Math.cos(angle + Math.PI/6), velocityEndY + arrowSize * Math.sin(angle + Math.PI/6));
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.fill();
+      }
+
+      // Initialize simulation parameters
+      function initSimulation() {
+        const initialVelocity = parseFloat(velocityInput.value);
+        const angle = parseFloat(angleInput.value) * Math.PI / 180;
+        const initialHeight = parseFloat(heightInput.value);
+        const mass = parseFloat(massInput.value);
+        const gravity = gravities[planetSelect.value];
+        time = 0;
+        position = { x: 0, y: initialHeight };
+        velocity = { x: initialVelocity * Math.cos(angle), y: initialVelocity * Math.sin(angle) };
+        trail = [];
+        timeData = [];
+        keData = [];
+        peData = [];
+        totalEnergyData = [];
+        const screenPos = toScreenCoords(position.x, position.y);
+        trail.push({ x: screenPos.x, y: screenPos.y });
+        const initialKE = 0.5 * mass * initialVelocity * initialVelocity;
+        const initialPE = mass * gravity * initialHeight;
+        initialTotalEnergy = initialKE + initialPE;
+        maxEnergy = initialTotalEnergy;
+        if (conserveEnergyToggle.checked && airResistanceToggle.checked) {
+          airResistanceToggle.checked = false;
+          alert("Air resistance has been disabled to enable perfect energy conservation.");
+        }
+        updateEnergyDisplays();
+        initChart();
+      }
+
+      // Calculate kinetic energy
+      function calculateKineticEnergy() {
+        const mass = parseFloat(massInput.value);
+        return 0.5 * mass * (velocity.x ** 2 + velocity.y ** 2);
+      }
+
+      // Calculate potential energy
+      function calculatePotentialEnergy() {
+        const mass = parseFloat(massInput.value);
+        const gravity = gravities[planetSelect.value];
+        return mass * gravity * Math.max(0, position.y);
+      }
+
+      // Enforce energy conservation (if enabled)
+      function enforceEnergyConservation() {
+        if (!conserveEnergyToggle.checked || airResistanceToggle.checked) return;
+        const ke = calculateKineticEnergy();
+        const pe = calculatePotentialEnergy();
+        const currentEnergy = ke + pe;
+        if (Math.abs(currentEnergy - initialTotalEnergy) > 0.01) {
+          const targetKE = initialTotalEnergy - pe;
+          if (targetKE > 0 && ke > 0.001) {
+            const energyRatio = Math.sqrt(targetKE / ke);
+            velocity.x *= energyRatio;
+            velocity.y *= energyRatio;
+          }
+        }
+      }
+
+      // Update energy displays and chart data
+      function updateEnergyDisplays() {
+        enforceEnergyConservation();
+        const ke = calculateKineticEnergy();
+        const pe = calculatePotentialEnergy();
+        let totalEnergy = (conserveEnergyToggle.checked && !airResistanceToggle.checked) ? initialTotalEnergy : ke + pe;
+        const kePercent = (ke / maxEnergy) * 100;
+        const pePercent = (pe / maxEnergy) * 100;
+        const totalPercent = (totalEnergy / maxEnergy) * 100;
+        keBar.style.height = `${kePercent}%`;
+        peBar.style.height = `${pePercent}%`;
+        totalEnergyBar.style.height = `${totalPercent}%`;
+        keValueDisplay.textContent = `${ke.toFixed(1)} J`;
+        peValueDisplay.textContent = `${pe.toFixed(1)} J`;
+        totalEnergyValueDisplay.textContent = `${totalEnergy.toFixed(1)} J`;
+        timeData.push(time.toFixed(1));
+        keData.push(ke);
+        peData.push(pe);
+        totalEnergyData.push(totalEnergy);
+        // No slicing of the arrays: show the entire timeline.
+        updateChart();
+      }
+
+      // Update physics for each time step
+      function updatePhysics() {
+        const gravity = gravities[planetSelect.value];
+        const mass = parseFloat(massInput.value);
+        const speedFactor = getSimulationSpeedFactor();
+        const adjustedTimeStep = timeStep * speedFactor;
+        velocity.y -= gravity * adjustedTimeStep;
+        if (airResistanceToggle.checked) {
+          const speed = Math.sqrt(velocity.x * velocity.x + velocity.y * velocity.y);
+          if (speed > 0) {
+            const dragForce = dragCoefficient * speed * speed;
+            const unitX = velocity.x / speed;
+            const unitY = velocity.y / speed;
+            const dragAccelX = (dragForce * unitX) / mass;
+            const dragAccelY = (dragForce * unitY) / mass;
+            velocity.x -= dragAccelX * adjustedTimeStep;
+            velocity.y -= dragAccelY * adjustedTimeStep;
+          }
+        }
+        position.x += velocity.x * adjustedTimeStep;
+        position.y += velocity.y * adjustedTimeStep;
+        const screenPos = toScreenCoords(position.x, position.y);
+        trail.push({ x: screenPos.x, y: screenPos.y });
+        if (position.y <= 0) {
+          position.y = 0;
+          const enableRebound = document.getElementById('enableReboundToggle').checked;
+          const groundContactPos = toScreenCoords(position.x, position.y);
+          trail.push({ x: groundContactPos.x, y: groundContactPos.y });
+          if (enableRebound && Math.abs(velocity.y) > 0.5) {
+            if (conserveEnergyToggle.checked) {
+              velocity.y = -Math.abs(velocity.y);
+              enforceEnergyConservation();
+            } else {
+              velocity.y *= -0.6;
+              velocity.x *= 0.98;
+            }
+          } else {
+            velocity.y = 0;
+            if (!conserveEnergyToggle.checked) { velocity.x *= 0.95; }
+            if (Math.abs(velocity.x) < 0.1 || !enableRebound) {
+              velocity.x = 0;
+              isRunning = false;
+              pauseBtn.disabled = true;
+              launchBtn.disabled = false;
+              stepBtn.disabled = true;
+              canvasLaunchBtn.style.display = 'block';
+              showRandomQuestion();
+            }
+          }
+        }
+        enforceEnergyConservation();
+        time += adjustedTimeStep;
+      }
+
+      // Get simulation speed factor; if slow motion is on, multiply slider value by 0.2.
+      function getSimulationSpeedFactor() {
+        const sliderValue = parseFloat(document.getElementById('speedSlider').value);
+        const slowMotionEnabled = document.getElementById('slowMotionToggle').checked;
+        return slowMotionEnabled ? sliderValue * 0.2 : sliderValue;
+      }
+
+      // Main animation loop
+      function animate() {
+        if (!isRunning || isPaused) return;
+        updatePhysics();
+        drawBackground();
+        drawProjectile();
+        updateEnergyDisplays();
+        animationId = requestAnimationFrame(animate);
+      }
+
+      // Manual step for paused simulation
+      function step() {
+        if (!isRunning) return;
+        updatePhysics();
+        drawBackground();
+        drawProjectile();
+        updateEnergyDisplays();
+      }
+
+      // Show a random question after simulation completes
+      function showRandomQuestion() {
+        const questionContainer = document.getElementById('questionContainer');
+        const randomQuestion = questions[Math.floor(Math.random() * questions.length)];
+        questionContainer.innerHTML = `
+          <div class="question-card">
+            <h3 class="text-xl font-bold mb-2">Think About This:</h3>
+            <p>${randomQuestion}</p>
+          </div>
+        `;
+      }
+
+      // Sync slider and number input
+      function syncInputAndSlider(slider, input, valueDisplay) {
+        slider.addEventListener('input', function () {
+          input.value = this.value;
+          valueDisplay.textContent = this.value;
+          if (!isRunning) { drawBackground(); }
+        });
+        input.addEventListener('input', function () {
+          slider.value = this.value;
+          valueDisplay.textContent = this.value;
+          if (!isRunning) { drawBackground(); }
+        });
+      }
+
+      syncInputAndSlider(velocitySlider, velocityInput, velocityValue);
+      syncInputAndSlider(angleSlider, angleInput, angleValue);
+      syncInputAndSlider(heightSlider, heightInput, heightValue);
+      syncInputAndSlider(massSlider, massInput, massValue);
+
+      const speedSlider = document.getElementById('speedSlider');
+      const speedValueDisplay = document.getElementById('speedValue');
+
+      speedSlider.addEventListener('input', function () {
+        speedValueDisplay.textContent = document.getElementById('slowMotionToggle').checked ?
+          (parseFloat(this.value) * 0.2).toFixed(1) : parseFloat(this.value).toFixed(1);
+      });
+
+      // Slow motion toggle: do not disable slider, but update displayed speed.
+      const slowMotionToggle = document.getElementById('slowMotionToggle');
+      slowMotionToggle.addEventListener('change', function () {
+        speedValueDisplay.textContent = this.checked ?
+          (parseFloat(speedSlider.value) * 0.2).toFixed(1) : parseFloat(speedSlider.value).toFixed(1);
+      });
+
+      conserveEnergyToggle.addEventListener('change', function () {
+        if (this.checked && airResistanceToggle.checked) { airResistanceToggle.checked = false; }
+      });
+
+      airResistanceToggle.addEventListener('change', function () {
+        if (this.checked && conserveEnergyToggle.checked) { conserveEnergyToggle.checked = false; }
+      });
+
+      // Enlarge Graph Modal
+      const enlargeGraphBtn = document.getElementById('enlargeGraphBtn');
+      const modalOverlay = document.getElementById('modalOverlay');
+      const modalCloseBtn = document.getElementById('modalCloseBtn');
+
+      enlargeGraphBtn.addEventListener('click', function () {
+        modalOverlay.classList.add('active');
+        const enlargedCanvas = document.getElementById('enlargedEnergyChart');
+        // Set canvas size for modal (80% of window)
+        enlargedCanvas.width = window.innerWidth * 0.8;
+        enlargedCanvas.height = window.innerHeight * 0.8;
+        // Create a new chart instance for the enlarged graph.
+        if (window.enlargedChart) { window.enlargedChart.destroy(); }
+        window.enlargedChart = new Chart(enlargedCanvas.getContext('2d'), {
+          type: 'line',
+          data: {
+            labels: timeData,
+            datasets: [
+              {
+                label: 'Kinetic Energy (J)',
+                data: keData,
+                borderColor: getComputedStyle(document.documentElement).getPropertyValue('--ke-color'),
+                backgroundColor: 'transparent',
+                tension: 0.1
+              },
+              {
+                label: 'Potential Energy (J)',
+                data: peData,
+                borderColor: getComputedStyle(document.documentElement).getPropertyValue('--pe-color'),
+                backgroundColor: 'transparent',
+                tension: 0.1
+              },
+              {
+                label: 'Total Energy (J)',
+                data: totalEnergyData,
+                borderColor: getComputedStyle(document.documentElement).getPropertyValue('--total-energy-color'),
+                backgroundColor: 'transparent',
+                tension: 0.1
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            scales: {
+              x: { title: { display: true, text: 'Time (s)' } },
+              y: { title: { display: true, text: 'Energy (J)' } }
+            },
+            animation: { duration: 0 }
+          }
+        });
+      });
+
+      modalCloseBtn.addEventListener('click', function () {
+        modalOverlay.classList.remove('active');
+      });
+
+      // Button actions for simulation
+      function startSimulation() {
+        loadingIndicator.style.display = 'none';
+        initSimulation();
+        isRunning = true;
+        isPaused = false;
+        launchBtn.disabled = true;
+        canvasLaunchBtn.style.display = 'none';
+        pauseBtn.disabled = false;
+        pauseBtn.textContent = 'Pause';
+        stepBtn.disabled = true;
+        if (animationId) { cancelAnimationFrame(animationId); }
+        animate();
+        document.getElementById('questionContainer').innerHTML = '';
+      }
+
+      launchBtn.addEventListener('click', startSimulation);
+      const canvasLaunchBtn = document.getElementById('canvasLaunchBtn');
+      canvasLaunchBtn.addEventListener('click', startSimulation);
+
+      resetBtn.addEventListener('click', function () {
+        if (animationId) { cancelAnimationFrame(animationId); }
+        isRunning = false;
+        isPaused = false;
+        launchBtn.disabled = false;
+        canvasLaunchBtn.style.display = 'block';
+        pauseBtn.disabled = true;
+        pauseBtn.textContent = 'Pause';
+        stepBtn.disabled = true;
+        drawBackground();
+        trail = [];
+        keBar.style.height = '0%';
+        peBar.style.height = '0%';
+        totalEnergyBar.style.height = '0%';
+        keValueDisplay.textContent = '0 J';
+        peValueDisplay.textContent = '0 J';
+        totalEnergyValueDisplay.textContent = '0 J';
+        initChart();
+        document.getElementById('questionContainer').innerHTML = '';
+      });
+
+      pauseBtn.addEventListener('click', function () {
+        if (!isRunning) return;
+        isPaused = !isPaused;
+        this.textContent = isPaused ? 'Resume' : 'Pause';
+        stepBtn.disabled = !isPaused;
+        if (!isPaused) { animate(); }
+      });
+
+      stepBtn.addEventListener('click', function () {
+        if (isRunning && isPaused) { step(); }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+      planetSelect.addEventListener('change', function () { if (!isRunning) { drawBackground(); } });
+      
+      const chartHeightSelect = document.getElementById('chartHeightSelect');
+      const chartContainer = document.getElementById('chartContainer');
+      chartHeightSelect.addEventListener('change', function () {
+        let height;
+        switch (this.value) {
+          case 'small': height = '200px'; break;
+          case 'medium': height = '300px'; break;
+          case 'large': height = '450px'; break;
+          default: height = '300px';
+        }
+        chartContainer.style.height = height;
+        energyChart.resize();
+      });
+
+      resizeCanvas();
+      initChart();
+      drawBackground();
+
+      window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+        if (!isRunning) { drawBackground(); }
+        initChart();
+      });
+    });
+  </script>
+</body>
+</html>

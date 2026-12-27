@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cut the String — Circular Motion to Projectile Motion</title>
+<style>
+:root{--ink:#17232d;--muted:#60707b;--bg:#edf3f7;--panel:#fff;--line:#d7e1e8;--blue:#0b6fa4;--green:#0f8f74;--red:#b84a3a}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+.app{max-width:1500px;margin:auto;padding:14px}header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}
+h1{font-size:clamp(1.35rem,2.4vw,2.1rem);margin:0 0 4px}.sub{color:var(--muted);font-size:.95rem}.badge{white-space:nowrap;background:#e7f2f8;color:#075b88;border:1px solid #bdd9e9;border-radius:999px;padding:7px 11px;font-size:.8rem;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(320px,.8fr);gap:14px}.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:0 8px 24px rgba(20,39,55,.09)}
+.simcard{overflow:hidden}.canvasWrap{position:relative;height:min(67vh,680px);min-height:470px;background:linear-gradient(#f9fcfe,#edf5f9)}canvas{display:block;width:100%;height:100%;touch-action:none}
+.status{position:absolute;left:14px;top:14px;background:rgba(255,255,255,.93);border:1px solid var(--line);border-radius:12px;padding:9px 12px;max-width:min(400px,72%);box-shadow:0 5px 18px rgba(22,33,43,.08)}
+.status strong{display:block}.status span{color:var(--muted);font-size:.86rem;line-height:1.3}
+.controls{padding:14px}.section{padding:11px 0;border-bottom:1px solid var(--line)}.section:last-child{border-bottom:0}.section h2,.idea h2{font-size:1rem;margin:0 0 9px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.btn{border:1px solid #b7c5cf;background:#fff;color:var(--ink);border-radius:10px;padding:9px 11px;cursor:pointer;font-weight:700}.btn.small{padding:7px 9px;font-size:.85rem}.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.danger{background:var(--red);border-color:var(--red);color:#fff}.btn.active{outline:3px solid rgba(11,111,164,.16);border-color:var(--blue)}
+.sliderRow{display:grid;grid-template-columns:112px 1fr 82px;gap:9px;align-items:center;margin:8px 0}.sliderRow label{font-size:.87rem;color:var(--muted)}input[type=range]{width:100%}output{font-weight:700;font-size:.88rem;text-align:right;font-variant-numeric:tabular-nums}
+.readout{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.metric{border:1px solid var(--line);border-radius:10px;padding:8px;background:#fbfdfe}.metric .k{font-size:.74rem;color:var(--muted)}.metric .v{font-weight:800;font-variant-numeric:tabular-nums}
+.idea{padding:13px 14px;margin-bottom:12px}.idea p{font-size:.91rem;line-height:1.4;color:#36434e}.equation{font-family:"Times New Roman",serif;font-size:1.22rem;background:#f7fafc;border-left:4px solid var(--blue);padding:8px 11px;margin:8px 0}
+.callout{background:#fff8e8;border:1px solid #ead39a;border-radius:10px;padding:9px 10px;font-size:.87rem;line-height:1.35}.predict{display:grid;gap:7px}.predict button{text-align:left}.feedback{min-height:38px;margin-top:7px;color:#34444f;font-size:.86rem;line-height:1.3}
+.footer{margin-top:10px;color:#67747f;font-size:.78rem;line-height:1.35}
+@media(max-width:980px){.grid{grid-template-columns:1fr}.canvasWrap{height:58vh;min-height:430px}}@media(max-width:560px){.app{padding:8px}header{flex-direction:column}.canvasWrap{height:55vh;min-height:400px}.sliderRow{grid-template-columns:94px 1fr 72px}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div><h1>Cut the String: Circular Motion → Projectile Motion</h1><div class="sub">Tangential velocity, inertia and what happens when the inward constraint disappears.</div></div><div class="badge">Chapter 9 · UCM</div></header>
+<div class="grid">
+  <div class="card simcard">
+    <div class="canvasWrap" id="wrap">
+      <canvas id="c"></canvas>
+      <div class="status"><strong id="statusTitle">Circular motion</strong><span id="statusText">The ball is constrained to the circle. Its instantaneous velocity is tangent to the path.</span></div>
+    </div>
+    <div class="controls">
+      <div class="section">
+        <h2>1. Choose where the string is cut</h2>
+        <div class="row">
+          <button class="btn small" id="verticalPreset">Vertical launch · right side</button>
+          <button class="btn small" id="topPreset">Top release · horizontal launch</button>
+          <button class="btn small" id="leftPreset">Left side · downward launch</button>
+        </div>
+        <div class="sliderRow"><label for="angle">Cut angle θ</label><input id="angle" type="range" min="0" max="359" value="0"><output id="angleOut">0°</output></div>
+        <div class="row"><button class="btn primary" id="armBtn">Arm knife & auto-cut</button><button class="btn danger" id="cutBtn">Cut now</button><button class="btn" id="resetBtn">Reset</button></div>
+      </div>
+      <div class="section">
+        <h2>2. Change the motion</h2>
+        <div class="sliderRow"><label for="omega">Angular speed ω</label><input id="omega" type="range" min="0.6" max="4.5" step="0.1" value="2.2"><output id="omegaOut">2.2 rad s⁻¹</output></div>
+        <div class="sliderRow"><label for="radius">Radius r</label><input id="radius" type="range" min="0.65" max="1.45" step="0.05" value="1"><output id="radiusOut">1.00 m</output></div>
+        <div class="sliderRow"><label for="timescale">Time scale</label><input id="timescale" type="range" min="0.25" max="1" step="0.05" value="0.65"><output id="timescaleOut">0.65×</output></div>
+        <div class="row"><button class="btn small active" id="ccwBtn">↺ Anticlockwise</button><button class="btn small" id="cwBtn">↻ Clockwise</button><label style="font-size:.85rem;color:var(--muted)"><input type="checkbox" id="showPath"> show predicted path</label></div>
+        <div class="readout">
+          <div class="metric"><div class="k">Linear speed v = rω</div><div class="v" id="vRead">2.20 m s⁻¹</div></div>
+          <div class="metric"><div class="k">Release velocity</div><div class="v" id="velRead">vx 0.00, vy +2.20</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside>
+    <div class="card idea">
+      <h2>Prediction challenge</h2>
+      <p>When the string is cut, what should the ball do <strong>immediately</strong>?</p>
+      <div class="predict">
+        <button class="btn small pred" data-a="spiral">A · Spiral outward</button>
+        <button class="btn small pred" data-a="radial">B · Fly radially away from the centre</button>
+        <button class="btn small pred" data-a="tangent">C · Continue along the tangent, then curve under gravity</button>
+      </div>
+      <div class="feedback" id="feedback">Choose before you cut the string.</div>
+    </div>
+    <div class="card idea">
+      <h2>Physics shown</h2>
+      <div class="equation">v = rω</div>
+      <p><strong>Before the cut:</strong> the ball is constrained to a circular path. Its velocity is tangent to the circle.</p>
+      <p><strong>At the cut:</strong> the ball retains its instantaneous tangential velocity.</p>
+      <div class="equation">a<sub>x</sub> = 0, &nbsp; a<sub>y</sub> = −g</div>
+      <p><strong>After the cut:</strong> neglecting air resistance, the ball is in free projectile motion.</p>
+      <div class="callout"><strong>Key distinction:</strong> every release here is projectile motion. A cut at the right side (for anticlockwise rotation) produces a <em>vertical projectile</em>, so the ball goes straight up and back down. A cut at the top produces a <em>horizontal projectile</em>, so the path is parabolic.</div>
+    </div>
+    <div class="card idea">
+      <h2>Teacher prompts</h2>
+      <p>“Which way is the velocity pointing just before the cut?”</p>
+      <p>“Does the ball remember the circle after the string is gone?”</p>
+      <p>“Why is the path not a spiral?”</p>
+      <p>Compare the right-side cut with the top cut.</p>
+    </div>
+  </aside>
+</div>
+<div class="footer">Inspired by Walter Lewin’s circular-motion demonstration. Idealized driven circular motion before release; air resistance neglected after release. Tap the canvas to cut immediately.</div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), c=$('c'), wrap=$('wrap'), ctx=c.getContext('2d');
+const G=9.81, cyWorld=2.2;
+let W=1,H=1,dpr=1,scale=120,ox=0,gy=0,theta=-1.15,direction=1,state='circular',target=0,tCut=0,freeT=0,release=null,trail=[],last=performance.now();
+const angle=$('angle'),omega=$('omega'),radius=$('radius'),timescale=$('timescale');
+function mod(a,n){return((a%n)+n)%n} function norm(a){return mod(a,Math.PI*2)}
+function resize(){const r=wrap.getBoundingClientRect();dpr=Math.min(devicePixelRatio||1,2);c.width=Math.round(r.width*dpr);c.height=Math.round(r.height*dpr);c.style.width=r.width+'px';c.style.height=r.height+'px';ctx.setTransform(dpr,0,0,dpr,0,0);W=r.width;H=r.height;scale=Math.min(W/6.2,H/4.8);ox=W*.48;gy=H-52} addEventListener('resize',resize);resize();
+function P(){return{om:+omega.value,r:+radius.value,ts:+timescale.value,target:+angle.value*Math.PI/180}}
+function map(x,y){return[ox+x*scale,gy-y*scale]}
+function pos(th){let p=P();return{x:p.r*Math.cos(th),y:cyWorld+p.r*Math.sin(th)}}
+function vel(th){let p=P(),s=direction*p.om;return{vx:-p.r*s*Math.sin(th),vy:p.r*s*Math.cos(th)}}
+function labels(){let p=P(),vv=vel(p.target),sg=n=>(n>=0?'+':'')+n.toFixed(2);$('angleOut').textContent=Math.round(+angle.value)+'°';$('omegaOut').textContent=p.om.toFixed(1)+' rad s⁻¹';$('radiusOut').textContent=p.r.toFixed(2)+' m';$('timescaleOut').textContent=p.ts.toFixed(2)+'×';$('vRead').textContent=(p.r*p.om).toFixed(2)+' m s⁻¹';$('velRead').textContent='vx '+sg(vv.vx)+', vy '+sg(vv.vy)}
+[angle,omega,radius,timescale].forEach(x=>x.addEventListener('input',()=>{labels();if(state==='armed')arm()}));labels();
+function preset(deg){angle.value=deg;labels();if(state==='armed')arm()}
+$('verticalPreset').onclick=()=>preset(direction===1?0:180);$('topPreset').onclick=()=>preset(90);$('leftPreset').onclick=()=>preset(direction===1?180:0);
+function dir(d){direction=d;$('ccwBtn').classList.toggle('active',d===1);$('cwBtn').classList.toggle('active',d===-1);labels();if(state==='armed')arm()}
+$('ccwBtn').onclick=()=>dir(1);$('cwBtn').onclick=()=>dir(-1);
+function arm(){if(state==='free'||state==='landed')reset();state='armed';let p=P();target=p.target;let cur=norm(theta),dist=direction===1?mod(target-cur,Math.PI*2):mod(cur-target,Math.PI*2);tCut=dist/p.om;if(tCut<.05)tCut+=Math.PI*2/p.om;$('statusTitle').textContent='Knife armed';$('statusText').textContent='The ball will be cut when the rotating string reaches the selected knife position.';$('armBtn').textContent='Knife armed…'}
+$('armBtn').onclick=arm;
+function cut(th){let q=pos(th),v=vel(th);release={x:q.x,y:q.y,vx:v.vx,vy:v.vy,theta:th};freeT=0;trail=[{x:q.x,y:q.y}];state='free';$('armBtn').textContent='Arm knife & auto-cut';$('statusTitle').textContent='String cut — free flight';$('statusText').textContent='The inward constraint is gone. The ball keeps its tangential velocity; gravity bends the path downward.'}
+$('cutBtn').onclick=()=>{if(state==='circular'||state==='armed')cut(theta)};
+function reset(){state='circular';release=null;trail=[];freeT=0;theta=-1.15;$('armBtn').textContent='Arm knife & auto-cut';$('statusTitle').textContent='Circular motion';$('statusText').textContent='The ball is constrained to the circle. Its instantaneous velocity is tangent to the path.'}
+$('resetBtn').onclick=reset;
+function fpos(t){return{x:release.x+release.vx*t,y:release.y+release.vy*t-.5*G*t*t}}
+function arrow(x1,y1,x2,y2,col,lab){let a=Math.atan2(y2-y1,x2-x1);ctx.save();ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.beginPath();ctx.moveTo(x2,y2);ctx.lineTo(x2-9*Math.cos(a-.45),y2-9*Math.sin(a-.45));ctx.lineTo(x2-9*Math.cos(a+.45),y2-9*Math.sin(a+.45));ctx.closePath();ctx.fill();ctx.font='700 13px system-ui';ctx.fillText(lab,x2+5,y2-5);ctx.restore()}
+function knife(th){let p=P(),rr=p.r*.58,q={x:rr*Math.cos(th),y:cyWorld+rr*Math.sin(th)},m=map(q.x,q.y),t=th+Math.PI/2;ctx.save();ctx.translate(m[0],m[1]);ctx.rotate(-t);ctx.fillStyle='#cbd3d8';ctx.strokeStyle='#677781';ctx.beginPath();ctx.moveTo(-20,-5);ctx.lineTo(17,-3);ctx.lineTo(23,0);ctx.lineTo(17,3);ctx.lineTo(-20,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.fillStyle='#3d4b54';ctx.fillRect(-34,-6,14,12);ctx.restore()}
+function ghostPath(rel){let old=release;release=rel;let a=-.5*G,b=rel.vy,cc=rel.y,d=b*b-4*a*cc,tf=2.5;if(d>=0){let rs=[(-b+Math.sqrt(d))/(2*a),(-b-Math.sqrt(d))/(2*a)].filter(x=>x>0);if(rs.length)tf=Math.min(...rs)}tf=Math.min(tf,4.5);ctx.save();ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(15,143,116,.55)';ctx.lineWidth=2;ctx.beginPath();for(let i=0;i<=60;i++){let t=tf*i/60,q=fpos(t),m=map(q.x,q.y);i?ctx.lineTo(m[0],m[1]):ctx.moveTo(m[0],m[1])}ctx.stroke();ctx.restore();release=old}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#eef5f9';ctx.fillRect(0,0,W,gy);ctx.fillStyle='#f6f3ec';ctx.fillRect(0,gy,W,H-gy);ctx.strokeStyle='#9faeb8';ctx.beginPath();ctx.moveTo(0,gy);ctx.lineTo(W,gy);ctx.stroke();ctx.fillStyle='#667680';ctx.font='12px system-ui';ctx.fillText('ground',12,gy+18);
+let p=P(),ctr=map(0,cyWorld),rad=p.r*scale;ctx.save();ctx.setLineDash([7,6]);ctx.strokeStyle='#9bb2c0';ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(ctr[0],ctr[1],rad,0,Math.PI*2);ctx.stroke();ctx.restore();ctx.fillStyle='#263742';ctx.beginPath();ctx.arc(ctr[0],ctr[1],5,0,Math.PI*2);ctx.fill();ctx.font='700 13px system-ui';ctx.fillText('O',ctr[0]+8,ctr[1]-7);if(state==='armed')knife(target);
+let q,v;if(state==='free'||state==='landed'){q=state==='landed'?trail[trail.length-1]:fpos(freeT);v={vx:release.vx,vy:release.vy-G*freeT};if(trail.length>1){ctx.strokeStyle='#0f8f74';ctx.lineWidth=3;ctx.beginPath();trail.forEach((z,i)=>{let m=map(z.x,z.y);i?ctx.lineTo(m[0],m[1]):ctx.moveTo(m[0],m[1])});ctx.stroke()}}else{q=pos(theta);v=vel(theta);let b=map(q.x,q.y);ctx.strokeStyle='#596d7a';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(ctr[0],ctr[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+if($('showPath').checked){let rel=release;if(!rel){let th=state==='armed'?target:theta,pp=pos(th),vv=vel(th);rel={x:pp.x,y:pp.y,vx:vv.vx,vy:vv.vy,theta:th}}ghostPath(rel)}
+let b=map(q.x,Math.max(q.y,0));let s=map(q.x,0);ctx.fillStyle='rgba(0,0,0,.1)';ctx.beginPath();ctx.ellipse(s[0],s[1],16,5,0,0,Math.PI*2);ctx.fill();arrow(b[0],b[1],b[0]+v.vx*26,b[1]-v.vy*26,'#0b6fa4','v');if(state==='free'||state==='landed')arrow(b[0]+18,b[1],b[0]+18,b[1]+58,'#b84a3a','g');let gr=ctx.createRadialGradient(b[0]-7,b[1]-8,2,b[0],b[1],16);gr.addColorStop(0,'#ffe88d');gr.addColorStop(.45,'#e8b72f');gr.addColorStop(1,'#a86f05');ctx.fillStyle=gr;ctx.strokeStyle='#7e5a09';ctx.lineWidth=1.4;ctx.beginPath();ctx.arc(b[0],b[1],14,0,Math.PI*2);ctx.fill();ctx.stroke()}
+function update(dt){let p=P(),d=dt*p.ts;if(state==='circular'||state==='armed'){theta+=direction*p.om*d;if(state==='armed'){tCut-=d;if(tCut<=0){theta=target;cut(target)}}}else if(state==='free'){freeT+=d;let q=fpos(freeT);trail.push(q);if(q.y<=0&&freeT>.02){let prev=trail.length>1?trail[trail.length-2]:q,den=prev.y-q.y,f=den?prev.y/den:0,x=prev.x+(q.x-prev.x)*Math.max(0,Math.min(1,f));trail[trail.length-1]={x,y:0};state='landed';$('statusTitle').textContent='Ball reached the ground';$('statusText').textContent='Reset and compare a different cut position.'}}}
+function loop(now){let dt=Math.min((now-last)/1000,.035);last=now;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+document.querySelectorAll('.pred').forEach(b=>b.onclick=()=>{document.querySelectorAll('.pred').forEach(x=>x.classList.remove('active'));b.classList.add('active');$('feedback').innerHTML=b.dataset.a==='tangent'?'<strong>Yes.</strong> The release velocity is tangent to the circle. Gravity then curves the path.':b.dataset.a==='spiral'?'A spiral would require a continuing sideways change in velocity. The string no longer supplies the inward constraint.':'The instantaneous velocity is tangent to the circle, not radial.'});
+c.addEventListener('pointerdown',()=>{if(state==='circular'||state==='armed')cut(theta)});
+document.addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();if(state==='circular'||state==='armed')cut(theta)}if(e.key.toLowerCase()==='r')reset()});
+})();
+</script>
+</body>
+</html>

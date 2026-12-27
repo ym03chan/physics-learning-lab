@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>科學變量配對遊戲</title>
+
+<style>
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      "PingFang TC", "Microsoft JhengHei", sans-serif;
+    background: #f8fafc;
+    color: #1e293b;
+  }
+
+  .container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 16px;
+  }
+
+  h1 {
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .hint {
+    text-align: center;
+    color: #64748b;
+    margin-bottom: 24px;
+  }
+
+  .bank, .category {
+    background: white;
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 20px;
+    border: 2px solid transparent;
+  }
+
+  .bank.highlight {
+    border-color: #6366f1;
+    background: #eef2ff;
+  }
+
+  .bank-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-weight: bold;
+    margin-bottom: 8px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .item {
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    background: white;
+    transition: all 0.15s;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    user-select: none;
+  }
+
+  .item:hover {
+    border-color: #6366f1;
+  }
+
+  .item.selected {
+    border-color: #6366f1;
+    background: #eef2ff;
+    transform: scale(1.03);
+  }
+
+  .item.correct {
+    border-color: #16a34a;
+    background: #dcfce7;
+  }
+
+  .item.wrong {
+    border-color: #dc2626;
+    background: #fee2e2;
+  }
+
+  .placeholder {
+    border: 2px dashed #cbd5f5;
+    border-radius: 8px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    font-size: 14px;
+  }
+
+  .categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 16px;
+  }
+
+  .category-header {
+    text-align: center;
+    font-weight: bold;
+    padding-bottom: 6px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid #e5e7eb;
+  }
+
+  .independent { background: #ffedd5; border-color: #fdba74; }
+  .dependent { background: #dbeafe; border-color: #93c5fd; }
+  .controlled { background: #f1f5f9; border-color: #cbd5e1; }
+
+  .actions {
+    text-align: center;
+    margin-top: 20px;
+  }
+
+  button {
+    border: none;
+    border-radius: 999px;
+    padding: 12px 28px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    background: #6366f1;
+    color: white;
+  }
+
+  button:disabled {
+    background: #cbd5e1;
+    cursor: not-allowed;
+  }
+
+  .result {
+    margin-top: 16px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 18px;
+  }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+  <h1>科學變量配對遊戲</h1>
+  <div class="hint">點擊項目 → 點擊方框進行分類</div>
+
+  <!-- BANK -->
+  <div id="bank" class="bank">
+    <div class="bank-header">
+      <span>🔄 待分類項目</span>
+      <span id="remaining"></span>
+    </div>
+    <div id="bankItems" class="grid"></div>
+  </div>
+
+  <!-- CATEGORIES -->
+  <div class="categories">
+    <div class="category independent" data-cat="independent">
+      <div class="category-header">自變量<br><small>（我們改變的條件）</small></div>
+      <div class="items"></div>
+    </div>
+
+    <div class="category dependent" data-cat="dependent">
+      <div class="category-header">因變量<br><small>（我們測量的條件）</small></div>
+      <div class="items"></div>
+    </div>
+
+    <div class="category controlled" data-cat="controlled">
+      <div class="category-header">控制變量<br><small>（我們保持不變的條件）</small></div>
+      <div class="items"></div>
+    </div>
+  </div>
+
+  <!-- ACTIONS -->
+  <div class="actions">
+    <button id="checkBtn">✔ 檢查答案</button>
+    <button id="resetBtn" style="display:none;">🔄 重新開始</button>
+  </div>
+
+  <div id="result" class="result"></div>
+</div>
+
+<script>
+const itemsData = [
+  { id: 1, text: "曝曬區域的藍色深淺", correct: "dependent" },
+  { id: 2, text: "陽光曝曬時間", correct: "independent" },
+  { id: 3, text: "紙張類型", correct: "controlled" },
+  { id: 4, text: "藍曬紙的擺放位置和方向", correct: "controlled" },
+  { id: 5, text: "沖洗方法", correct: "controlled" },
+  { id: 6, text: "乾燥時間", correct: "controlled" }
+];
+
+let items = [];
+let selectedId = null;
+let checked = false;
+
+function shuffle(arr) {
+  return [...arr].sort(() => Math.random() - 0.5);
+}
+
+function resetGame() {
+  items = shuffle(itemsData).map(i => ({ ...i, current: null }));
+  selectedId = null;
+  checked = false;
+  document.getElementById("result").textContent = "";
+  document.getElementById("checkBtn").style.display = "inline-block";
+  document.getElementById("resetBtn").style.display = "none";
+  render();
+}
+
+function render() {
+  const bank = document.getElementById("bankItems");
+  bank.innerHTML = "";
+
+  const categories = document.querySelectorAll(".category");
+  categories.forEach(c => c.querySelector(".items").innerHTML = "");
+
+  items.forEach(item => {
+    const div = document.createElement("div");
+    div.className = "item";
+    div.textContent = item.text;
+
+    if (item.id === selectedId) div.classList.add("selected");
+
+    if (checked) {
+      if (item.current === item.correct) div.classList.add("correct");
+      else div.classList.add("wrong");
+    }
+
+    div.onclick = e => {
+      e.stopPropagation();
+      if (!checked) {
+        selectedId = selectedId === item.id ? null : item.id;
+        render();
+      }
+    };
+
+    if (item.current === null) {
+      bank.appendChild(div);
+    } else {
+      document
+        .querySelector(`.category[data-cat="${item.current}"] .items`)
+        .appendChild(div);
+    }
+  });
+
+  document.getElementById("remaining").textContent =
+    "剩餘: " + items.filter(i => i.current === null).length;
+}
+
+document.getElementById("bank").onclick = () => {
+  if (selectedId && !checked) {
+    items.find(i => i.id === selectedId).current = null;
+    selectedId = null;
+    render();
+  }
+};
+
+document.querySelectorAll(".category").forEach(cat => {
+  cat.onclick = () => {
+    if (selectedId && !checked) {
+      items.find(i => i.id === selectedId).current = cat.dataset.cat;
+      selectedId = null;
+      render();
+    }
+  };
+});
+
+document.getElementById("checkBtn").onclick = () => {
+  checked = true;
+  let score = items.filter(i => i.current === i.correct).length;
+  document.getElementById("result").textContent =
+    `你的得分: ${score} / ${items.length}`;
+  document.getElementById("checkBtn").style.display = "none";
+  document.getElementById("resetBtn").style.display = "inline-block";
+  render();
+};
+
+document.getElementById("resetBtn").onclick = resetGame;
+
+resetGame();
+</script>
+
+</body>
+</html>

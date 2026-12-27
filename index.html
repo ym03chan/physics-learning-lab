@@ -776,7 +776,30 @@
       }
     }
   </style>
-</head>
+<style>
+.catalog{padding:36px 0 60px;scroll-margin-top:86px;--accent:#185ab8;--tint:#eaf3ff}
+.games{--accent:#007264;--tint:#def6eb}
+.catalog h1,.catalog h2{font-size:clamp(2rem,5vw,3.5rem);letter-spacing:-.04em;line-height:1.13;margin:14px 0;color:var(--navy)}
+.catalog .intro{color:var(--muted);font-size:1.08rem;max-width:680px;margin:12px 0 24px}
+.catalog .jump{display:flex;gap:9px;flex-wrap:wrap;margin:24px 0}
+.jump a{padding:10px 15px;border-radius:24px;background:var(--tint);color:var(--accent);font-weight:700;font-size:.94rem;text-decoration:none}
+.jump a:hover{color:white;background:var(--accent)}
+.topic{scroll-margin-top:94px;padding:20px 0 14px}
+.topic h3{display:flex;align-items:center;gap:14px;letter-spacing:-.02em;color:var(--navy);font-size:1.5rem;margin:0 0 16px}
+.topic h3:after{content:"";flex:1;height:1px;background:var(--line)}
+.topic h3 b{font:600 15px monospace;color:var(--accent)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,305px),1fr));gap:14px}
+.tile{display:block;position:relative;text-decoration:none;background:white;border:1px solid var(--line);border-radius:18px;padding:22px 44px 22px 21px;transition:box-shadow .16s,border-color .16s}
+.tile strong{display:block;color:var(--navy);font-size:1.13rem;line-height:1.32}
+.tile p{font-size:.97rem;color:var(--muted);line-height:1.5;margin:8px 0 0}
+.tile i{font:normal 22px Arial;position:absolute;top:18px;right:17px;color:var(--accent)}
+.tile:hover,.tile:focus-visible{box-shadow:0 8px 20px #102d5012;border-color:var(--accent)}
+.games .topic:first-of-type .tile{background:linear-gradient(145deg,#edfcf6,white);border-color:#b5e2d6}
+.games svg{width:100%;height:104px;margin-bottom:12px}
+.nav a.current{color:#006e60}
+@media(max-width:900px){.nav a.switch{display:inline-flex;font-size:.88rem;padding:7px}.nav,.header-inner{gap:6px}.brand-text{font-size:.94rem}}
+@media(max-width:560px){.brand-text{display:none}.header-inner{justify-content:space-between}.catalog{padding-top:22px}.nav .language-button{padding:9px}.topic h3{font-size:1.26rem}}
+</style></head>
 
 <body>
   <a class="skip-link" href="#main">
@@ -786,7 +809,7 @@
 
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="#" aria-label="Physics Learning Lab home">
+      <a class="brand" href="index.html" aria-label="Physics Learning Lab home">
         <span class="brand-mark" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="24" height="24" fill="none">
             <circle cx="12" cy="12" r="2.2" fill="currentColor"/>
@@ -802,16 +825,7 @@
         </span>
       </a>
 
-      <nav class="nav" aria-label="Primary navigation">
-        <a href="#activities">
-          <span data-lang="en">Activities</span>
-          <span data-lang="zh">學習活動</span>
-        </a>
-        <a href="#about">
-          <span data-lang="en">About</span>
-          <span data-lang="zh">設計理念</span>
-        </a>
-        <button class="language-button" id="languageButton" type="button" aria-label="Switch language">
+      <nav class="nav" aria-label="Main"><a href="#activities"><span data-lang="en">Browse</span><span data-lang="zh">瀏覽</span></a><a class="switch current" href="science.html"><span data-lang="en">Science games</span><span data-lang="zh">科學遊戲</span></a><button class="language-button" id="languageButton" type="button" aria-label="Switch language">
           中文
         </button>
       </nav>
@@ -851,10 +865,7 @@
             <span data-lang="zh">瀏覽學習活動</span>
             <span aria-hidden="true">↓</span>
           </a>
-          <a class="button button-secondary" href="#about">
-            <span data-lang="en">See the design approach</span>
-            <span data-lang="zh">了解設計理念</span>
-          </a>
+          <a class="button button-secondary" href="science.html"><span data-lang="en">Science games</span><span data-lang="zh">科學遊戲</span> →</a>
         </div>
       </div>
 
@@ -881,470 +892,39 @@
       </div>
     </section>
 
-    <section class="section" id="activities">
-      <div class="section-heading">
-        <div>
-          <p class="section-kicker">
-            <span data-lang="en">Learning collection</span>
-            <span data-lang="zh">學習資源</span>
-          </p>
-          <h2>
-            <span data-lang="en">Interactive activities</span>
-            <span data-lang="zh">互動學習活動</span>
-          </h2>
-        </div>
-        <p class="section-intro">
-          <span data-lang="en">
-            New simulations and games will appear here as they are released.
-            Each activity is designed for direct use in a web browser.
-          </span>
-          <span data-lang="zh">
-            新的模擬器及課堂遊戲將陸續上載。所有活動均可直接在瀏覽器中使用。
-          </span>
-        </p>
-      </div>
-
-      <div class="activity-grid">
-
-        <!--
-          TO ACTIVATE A CARD LATER:
-          Replace its <button class="card-action">...</button> with an anchor, for example:
-
-          <a class="button button-primary" href="activities/length-measurement/index.html">
-            Launch activity
-          </a>
-        --> 
-  <!-- Length and Scale Challenge -->
-  <article class="activity-card">
-    <div class="card-visual" aria-hidden="true">
-      <svg viewBox="0 0 100 100" fill="none">
-        <rect
-          x="14" y="35" width="72" height="30" rx="5"
-          stroke="currentColor" stroke-width="5"
-        />
-        <path
-          d="M24 35V50M34 35V44M44 35V50M54 35V44M64 35V50M74 35V44"
-          stroke="currentColor" stroke-width="4" stroke-linecap="round"
-        />
-      </svg>
-    </div>
-
-    <div class="card-body">
-      <div class="card-meta">
-        <span class="subject-tag">
-          <span data-lang="en">Measurement</span>
-          <span data-lang="zh">測量</span>
-        </span>
-
-        <span class="status-tag available">
-          <span data-lang="en">Available</span>
-          <span data-lang="zh">可使用</span>
-        </span>
-      </div>
-
-      <h3>
-        <span data-lang="en">Length &amp; Scale Challenge</span>
-        <span data-lang="zh">長度與尺度挑戰</span>
-      </h3>
-
-      <p>
-        <span data-lang="en">
-          Estimate, compare, and sequence familiar objects across very
-          different physical scales.
-        </span>
-        <span data-lang="zh">
-          估算、比較並排列不同物件的尺度，建立對物理量級的直觀認識。
-        </span>
-      </p>
-
-      <a
-        class="card-action card-link"
-        href="./activities/lengthscale"
-      >
-        <span data-lang="en">Launch Scale Quest →</span>
-        <span data-lang="zh">開啟尺度實驗室 →</span>
-      </a>
-    </div>
-  </article>
-
-
-  <!-- Time Lab -->
-  <article class="activity-card">
-    <div class="card-visual" aria-hidden="true">
-      <svg viewBox="0 0 100 100" fill="none">
-        <circle
-          cx="50" cy="53" r="30"
-          stroke="currentColor" stroke-width="5"
-        />
-        <path
-          d="M50 53V34M50 53L66 62"
-          stroke="currentColor" stroke-width="5" stroke-linecap="round"
-        />
-        <path
-          d="M38 17H62M50 17V23"
-          stroke="currentColor" stroke-width="5" stroke-linecap="round"
-        />
-      </svg>
-    </div>
-
-    <div class="card-body">
-      <div class="card-meta">
-        <span class="subject-tag">
-          <span data-lang="en">Measurement</span>
-          <span data-lang="zh">測量</span>
-        </span>
-
-        <span class="status-tag available">
-          <span data-lang="en">Available</span>
-          <span data-lang="zh">可使用</span>
-        </span>
-      </div>
-
-      <h3>
-        <span data-lang="en">Time Lab</span>
-        <span data-lang="zh">時間實驗室</span>
-      </h3>
-
-      <p>
-        <span data-lang="en">
-          A short pair-work investigation built around timing,
-          estimation, repeated trials, and evidence.
-        </span>
-        <span data-lang="zh">
-          透過估算、計時、重複測量及證據分析進行的短時間二人探究活動。
-        </span>
-      </p>
-
-      <a
-        class="card-action card-link"
-        href="./activities/time-lab/index.html"
-      >
-        <span data-lang="en">Launch Time Lab →</span>
-        <span data-lang="zh">開啟時間實驗室 →</span>
-      </a>
-    </div>
-  </article>
-
-
-  <!-- Eddy Current Simulator -->
-  <article class="activity-card">
-    <div class="card-visual" aria-hidden="true">
-      <svg viewBox="0 0 100 100" fill="none">
-        <path
-          d="M27 25V56C27 70 37 79 50 79C63 79 73 70 73 56V25"
-          stroke="currentColor" stroke-width="8" stroke-linecap="round"
-        />
-        <path
-          d="M27 25H39M61 25H73"
-          stroke="#ef5d58" stroke-width="10" stroke-linecap="round"
-        />
-        <ellipse
-          cx="50" cy="52" rx="29" ry="10"
-          stroke="currentColor" stroke-width="4"
-        />
-      </svg>
-    </div>
-
-    <div class="card-body">
-      <div class="card-meta">
-        <span class="subject-tag">
-          <span data-lang="en">Electromagnetism</span>
-          <span data-lang="zh">電磁學</span>
-        </span>
-
-        <span class="status-tag available">
-          <span data-lang="en">Available</span>
-          <span data-lang="zh">可使用</span>
-        </span>
-      </div>
-
-      <h3>
-        <span data-lang="en">Eddy Current Simulator</span>
-        <span data-lang="zh">渦電流模擬器</span>
-      </h3>
-
-      <p>
-        <span data-lang="en">
-          Investigate magnetic flux, induced current, and the motion of a
-          conducting ring.
-        </span>
-        <span data-lang="zh">
-          探究磁通量、感應電流及導電環運動之間的關係。
-        </span>
-      </p>
-
-      <a
-        class="card-action card-link"
-        href="./activities/eddy-current/eddy-current.html"
-      >
-        <span data-lang="en">Launch simulator →</span>
-        <span data-lang="zh">開啟模擬器 →</span>
-      </a>
-    </div>
-  </article>
-
-
-  <!-- Household Appliances Power Matching Game -->
-  <article class="activity-card">
-    <div class="card-visual" aria-hidden="true">
-      <svg viewBox="0 0 100 100" fill="none">
-        <rect
-          x="24" y="18" width="52" height="58" rx="8"
-          stroke="currentColor" stroke-width="5"
-        />
-        <path
-          d="M40 32V45M60 32V45"
-          stroke="currentColor" stroke-width="5" stroke-linecap="round"
-        />
-        <path
-          d="M50 45V57C50 67 43 75 34 75"
-          stroke="currentColor" stroke-width="5" stroke-linecap="round"
-        />
-        <path
-          d="M60 53L52 66H61L54 81"
-          stroke="#ef5d58" stroke-width="5"
-          stroke-linecap="round" stroke-linejoin="round"
-        />
-      </svg>
-    </div>
-
-    <div class="card-body">
-      <div class="card-meta">
-        <span class="subject-tag">
-          <span data-lang="en">Electricity</span>
-          <span data-lang="zh">電學</span>
-        </span>
-
-        <span class="status-tag available">
-          <span data-lang="en">Available</span>
-          <span data-lang="zh">可使用</span>
-        </span>
-      </div>
-
-      <h3>
-        <span data-lang="en">Household Power Challenge</span>
-        <span data-lang="zh">家居電器功率挑戰</span>
-      </h3>
-
-      <p>
-        <span data-lang="en">
-          Match household appliances with realistic power ratings and
-          compare how everyday choices affect energy use.
-        </span>
-        <span data-lang="zh">
-          將家居電器與合理的功率配對，並比較日常選擇對能源消耗的影響。
-        </span>
-      </p>
-
-      <a
-        class="card-action card-link"
-        href="./activities/household-power/power-consumption.html"
-      >
-        <span data-lang="en">Launch challenge →</span>
-        <span data-lang="zh">開始挑戰 →</span>
-      </a>
-    </div>
-  </article>
-
-
-  <!-- Wave Interference Lab -->
-  <article class="activity-card">
-    <div class="card-visual" aria-hidden="true">
-      <svg viewBox="0 0 100 100" fill="none">
-        <path
-          d="M8 50C18 50 18 29 28 29S38 71 48 71S58 29 68 29S78 50 92 50"
-          stroke="currentColor" stroke-width="5" stroke-linecap="round"
-        />
-        <path
-          d="M8 63C20 63 20 45 32 45S44 63 56 63S68 45 80 45S88 55 94 55"
-          stroke="#ef5d58" stroke-width="4" stroke-linecap="round"
-        />
-      </svg>
-    </div>
-
-    <div class="card-body">
-      <div class="card-meta">
-        <span class="subject-tag">
-          <span data-lang="en">Waves</span>
-          <span data-lang="zh">波動</span>
-        </span>
-
-        <span class="status-tag available">
-          <span data-lang="en">Available</span>
-          <span data-lang="zh">可使用</span>
-        </span>
-      </div>
-
-      <h3>
-        <span data-lang="en">Wave Interference Lab</span>
-        <span data-lang="zh">波的干涉實驗室</span>
-      </h3>
-
-      <p>
-        <span data-lang="en">
-          Explore superposition, path difference, and constructive and
-          destructive interference through animated wave models.
-        </span>
-        <span data-lang="zh">
-          透過動態波形探索疊加原理、程差，以及相長和相消干涉。
-        </span>
-      </p>
-
-      <a
-        class="card-action card-link"
-        href="./activities/interference/interference.html"
-      >
-        <span data-lang="en">Launch wave lab →</span>
-        <span data-lang="zh">開啟波動實驗室 →</span>
-      </a>
-    </div>
-  </article>
-
-
-  <!-- Momentum Cart Collision Lab -->
-  <article class="activity-card">
-    <div class="card-visual" aria-hidden="true">
-      <svg viewBox="0 0 100 100" fill="none">
-        <rect
-          x="10" y="37" width="32" height="22" rx="5"
-          stroke="currentColor" stroke-width="5"
-        />
-        <rect
-          x="58" y="37" width="32" height="22" rx="5"
-          stroke="currentColor" stroke-width="5"
-        />
-        <circle
-          cx="20" cy="67" r="6"
-          stroke="currentColor" stroke-width="4"
-        />
-        <circle
-          cx="34" cy="67" r="6"
-          stroke="currentColor" stroke-width="4"
-        />
-        <circle
-          cx="66" cy="67" r="6"
-          stroke="currentColor" stroke-width="4"
-        />
-        <circle
-          cx="80" cy="67" r="6"
-          stroke="currentColor" stroke-width="4"
-        />
-        <path
-          d="M23 25H43M43 25L36 18M43 25L36 32"
-          stroke="#ef5d58" stroke-width="4"
-          stroke-linecap="round" stroke-linejoin="round"
-        />
-        <path
-          d="M77 25H57M57 25L64 18M57 25L64 32"
-          stroke="#ef5d58" stroke-width="4"
-          stroke-linecap="round" stroke-linejoin="round"
-        />
-      </svg>
-    </div>
-
-    <div class="card-body">
-      <div class="card-meta">
-        <span class="subject-tag">
-          <span data-lang="en">Mechanics</span>
-          <span data-lang="zh">力學</span>
-        </span>
-
-        <span class="status-tag available">
-          <span data-lang="en">Available</span>
-          <span data-lang="zh">可使用</span>
-        </span>
-      </div>
-
-      <h3>
-        <span data-lang="en">Momentum Cart Collision Lab</span>
-        <span data-lang="zh">動量小車碰撞實驗室</span>
-      </h3>
-
-      <p>
-        <span data-lang="en">
-          Investigate momentum conservation and use kinetic-energy
-          evidence to classify different types of collisions.
-        </span>
-        <span data-lang="zh">
-          探究動量守恆，並利用動能證據判斷不同類型的碰撞。
-        </span>
-      </p>
-
-      <a
-        class="card-action card-link"
-        href="./activities/momentum/momentum_index.html"
-      >
-        <span data-lang="en">Launch collision lab →</span>
-        <span data-lang="zh">開啟碰撞實驗室 →</span>
-      </a>
-    </div>
-  </article>
-
-
-  <!-- Projectile Motion Lab -->
-  <article class="activity-card">
-    <div class="card-visual" aria-hidden="true">
-      <svg viewBox="0 0 100 100" fill="none">
-        <path
-          d="M14 78H88"
-          stroke="currentColor" stroke-width="5" stroke-linecap="round"
-        />
-        <path
-          d="M17 73C30 30 55 19 84 68"
-          stroke="currentColor" stroke-width="5"
-          stroke-linecap="round" stroke-dasharray="5 7"
-        />
-        <circle cx="17" cy="73" r="7" fill="#ef5d58"/>
-        <path
-          d="M18 72L33 60M33 60L24 60M33 60L31 69"
-          stroke="#ef5d58" stroke-width="4"
-          stroke-linecap="round" stroke-linejoin="round"
-        />
-      </svg>
-    </div>
-
-    <div class="card-body">
-      <div class="card-meta">
-        <span class="subject-tag">
-          <span data-lang="en">Mechanics</span>
-          <span data-lang="zh">力學</span>
-        </span>
-
-        <span class="status-tag available">
-          <span data-lang="en">Available</span>
-          <span data-lang="zh">可使用</span>
-        </span>
-      </div>
-
-      <h3>
-        <span data-lang="en">Projectile Motion Lab</span>
-        <span data-lang="zh">拋體運動實驗室</span>
-      </h3>
-
-      <p>
-        <span data-lang="en">
-          Change launch conditions and examine how horizontal and
-          vertical motion combine to produce a projectile path.
-        </span>
-        <span data-lang="zh">
-          改變發射條件，探究水平及垂直運動如何共同形成拋體軌跡。
-        </span>
-      </p>
-
-      <a
-        class="card-action card-link"
-        href="./activities/projectile/projectile_index.html"
-      >
-        <span data-lang="en">Launch projectile lab →</span>
-        <span data-lang="zh">開啟拋體實驗室 →</span>
-      </a>
-    </div>
-  </article>
-
-</div>
-    </section>
-
-    <section class="section" id="about">
+    <section class="catalog " id="activities"><p class="section-kicker"><span data-lang="en">Learning collection</span><span data-lang="zh">學習資源</span></p><h2><span data-lang="en">Physics simulations</span><span data-lang="zh">物理模擬實驗</span></h2><p class="intro"><span data-lang="en">Choose a topic. Before you change a variable, predict what will happen.</span><span data-lang="zh">選擇課題。改變變量前，先預測實驗結果。</span></p><div class="jump"><a href="#topic-0"><span data-lang="en">Measurement</span><span data-lang="zh">量度</span></a><a href="#topic-1"><span data-lang="en">Mechanics</span><span data-lang="zh">力學</span></a><a href="#topic-2"><span data-lang="en">Heat &amp; gases</span><span data-lang="zh">熱學與氣體</span></a><a href="#topic-3"><span data-lang="en">Waves &amp; light</span><span data-lang="zh">波動與光學</span></a><a href="#topic-4"><span data-lang="en">Electricity &amp; magnetism</span><span data-lang="zh">電與磁</span></a></div><section class="topic" id="topic-0"><h3><b>01</b><span data-lang="en">Measurement</span><span data-lang="zh">量度</span></h3><div class="tiles">
+<a class="tile" href="activities/lengthscale/index.html"><strong><span data-lang="en">Length &amp; scale</span><span data-lang="zh">長度與尺度</span></strong><p><span data-lang="en">Order objects from microscopic to astronomical scales.</span><span data-lang="zh">把微觀至天文尺度的物件按大小排序。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="activities/time-lab/index.html"><strong><span data-lang="en">Time lab</span><span data-lang="zh">時間實驗室</span></strong><p><span data-lang="en">Choose a timing method and compare measurements.</span><span data-lang="zh">選擇計時方法，比較量度結果。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-bbed5264-simulation.html"><strong><span data-lang="en">Ruler drop</span><span data-lang="zh">跌尺實驗</span></strong><p><span data-lang="en">Estimate reaction time from the distance a ruler falls.</span><span data-lang="zh">利用尺下跌的距離估算反應時間。</span></p><i aria-hidden="true">→</i></a></div></section>
+<section class="topic" id="topic-1"><h3><b>02</b><span data-lang="en">Mechanics</span><span data-lang="zh">力學</span></h3><div class="tiles">
+<a class="tile" href="activities/projectile/projectile_index.html"><strong><span data-lang="en">Projectile motion</span><span data-lang="zh">拋體運動</span></strong><p><span data-lang="en">Compare a free launch, a moving cart and the monkey experiment.</span><span data-lang="zh">比較拋射、移動小車與猴子實驗。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-projectile-motion-4.html"><strong><span data-lang="en">Energy in flight</span><span data-lang="zh">飛行中的能量</span></strong><p><span data-lang="en">Track kinetic and potential energy along a trajectory.</span><span data-lang="zh">追蹤拋體的動能和勢能。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="activities/momentum/momentum_index.html"><strong><span data-lang="en">Cart collisions</span><span data-lang="zh">小車碰撞</span></strong><p><span data-lang="en">Change cart masses and compare momentum before and after impact.</span><span data-lang="zh">改變小車質量，比較碰撞前後的動量。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-elastic-or-inelastic.html"><strong><span data-lang="en">Collision sorter</span><span data-lang="zh">碰撞分類</span></strong><p><span data-lang="en">Use velocity–time graphs to classify collisions.</span><span data-lang="zh">利用速度–時間圖判斷碰撞類型。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-momentum-02.html"><strong><span data-lang="en">Impulse &amp; impact force</span><span data-lang="zh">衝量與撞擊力</span></strong><p><span data-lang="en">Compare stopping times on hard and soft surfaces.</span><span data-lang="zh">比較硬地和軟墊上的停止時間。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-ucm-1.html"><strong><span data-lang="en">Circular motion</span><span data-lang="zh">圓周運動</span></strong><p><span data-lang="en">Link angular speed, radius and linear speed.</span><span data-lang="zh">探究角速率、半徑與線速率的關係。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-ucm-2.html"><strong><span data-lang="en">Cut the string</span><span data-lang="zh">剪斷繩子</span></strong><p><span data-lang="en">Predict the path when the string breaks.</span><span data-lang="zh">預測繩子斷開後物體的路徑。</span></p><i aria-hidden="true">→</i></a></div></section>
+<section class="topic" id="topic-2"><h3><b>03</b><span data-lang="en">Heat &amp; gases</span><span data-lang="zh">熱學與氣體</span></h3><div class="tiles">
+<a class="tile" href="lab-thermodynamics-sim.html"><strong><span data-lang="en">Particle motion</span><span data-lang="zh">粒子運動</span></strong><p><span data-lang="en">Watch how heating changes average kinetic energy.</span><span data-lang="zh">觀察加熱如何改變平均動能。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-heat-sim-1.html"><strong><span data-lang="en">Specific heat capacity</span><span data-lang="zh">比熱容量</span></strong><p><span data-lang="en">Compare temperature rises for different materials.</span><span data-lang="zh">比較不同物料的溫度升幅。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-heat-sim-4.html"><strong><span data-lang="en">Thermal equilibrium</span><span data-lang="zh">熱平衡</span></strong><p><span data-lang="en">Predict the final temperature when two bodies exchange energy.</span><span data-lang="zh">預測兩物體交換能量後的終溫。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-heat-sim-5.html"><strong><span data-lang="en">Where does the energy go?</span><span data-lang="zh">能量去了哪裏？</span></strong><p><span data-lang="en">Follow the energy supplied during changes of state.</span><span data-lang="zh">追蹤物態轉變時輸入的能量。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-conduction-lab.html"><strong><span data-lang="en">Conduction</span><span data-lang="zh">熱傳導</span></strong><p><span data-lang="en">Compare energy transfer in solids, liquids and gases.</span><span data-lang="zh">比較固體、液體和氣體中的能量傳遞。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-convection-sim.html"><strong><span data-lang="en">Convection</span><span data-lang="zh">對流</span></strong><p><span data-lang="en">Trace the movement of warmer and cooler fluid.</span><span data-lang="zh">追蹤冷熱流體的運動。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-heat-sim-3.html"><strong><span data-lang="en">Cooling &amp; insulation</span><span data-lang="zh">冷卻與隔熱</span></strong><p><span data-lang="en">Compare cooling curves to test heat retention.</span><span data-lang="zh">比較冷卻曲線，測試保溫效果。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-heat-transfer-sim.html"><strong><span data-lang="en">Milk tea challenge</span><span data-lang="zh">奶茶挑戰</span></strong><p><span data-lang="en">Investigate heat transfer in a cup of milk tea.</span><span data-lang="zh">探究一杯奶茶中的熱傳遞。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-pv-nrt-sim.html"><strong><span data-lang="en">Gas laws</span><span data-lang="zh">氣體定律</span></strong><p><span data-lang="en">Hold one variable constant and test the others.</span><span data-lang="zh">固定一個變量，探究其他變量的關係。</span></p><i aria-hidden="true">→</i></a></div></section>
+<section class="topic" id="topic-3"><h3><b>04</b><span data-lang="en">Waves &amp; light</span><span data-lang="zh">波動與光學</span></h3><div class="tiles">
+<a class="tile" href="lab-superposition-sim.html"><strong><span data-lang="en">Superposition</span><span data-lang="zh">波的疊加</span></strong><p><span data-lang="en">Combine pulses and continuous waves.</span><span data-lang="zh">觀察脈衝和連續波的疊加。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="activities/interference/interference.html"><strong><span data-lang="en">Wave interference</span><span data-lang="zh">波的干涉</span></strong><p><span data-lang="en">Explore how path difference affects interference.</span><span data-lang="zh">探究程差如何影響干涉。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-bbed5264-radar-sim.html"><strong><span data-lang="en">Satellite radar</span><span data-lang="zh">衞星雷達</span></strong><p><span data-lang="en">Measure distance using a pulse and its echo.</span><span data-lang="zh">利用脈衝和回波量度距離。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-optics-sim1.html"><strong><span data-lang="en">Water sphere lens</span><span data-lang="zh">水球透鏡</span></strong><p><span data-lang="en">Trace light through a sphere of water.</span><span data-lang="zh">追蹤光線穿過水球的路徑。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-thin-lens-deriv.html"><strong><span data-lang="en">Thin lens formula</span><span data-lang="zh">薄透鏡公式</span></strong><p><span data-lang="en">Derive the lens equation step by step.</span><span data-lang="zh">逐步推導薄透鏡公式。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="lab-phy-ce-84-doublelens.html"><strong><span data-lang="en">Beam expander</span><span data-lang="zh">擴束器</span></strong><p><span data-lang="en">Explore how two lenses change the width of a beam.</span><span data-lang="zh">探究兩塊透鏡如何改變光束寬度。</span></p><i aria-hidden="true">→</i></a></div></section>
+<section class="topic" id="topic-4"><h3><b>05</b><span data-lang="en">Electricity &amp; magnetism</span><span data-lang="zh">電與磁</span></h3><div class="tiles">
+<a class="tile" href="activities/household-power/power-consumption.html"><strong><span data-lang="en">Household power</span><span data-lang="zh">家用電器功率</span></strong><p><span data-lang="en">Match appliances to their typical power ratings.</span><span data-lang="zh">把家用電器與常見額定功率配對。</span></p><i aria-hidden="true">→</i></a>
+<a class="tile" href="activities/eddy-current/eddy-current.html"><strong><span data-lang="en">Eddy currents</span><span data-lang="zh">渦電流</span></strong><p><span data-lang="en">Investigate magnetic braking in a conductor.</span><span data-lang="zh">探究導體中的磁力制動。</span></p><i aria-hidden="true">→</i></a></div></section>
+</section><section class="section" id="about">
       <div class="section-heading">
         <div>
           <p class="section-kicker">
@@ -1453,7 +1033,7 @@
           採用 CC BY-SA 4.0。
         </span>
       </p>
-      <span class="footer-badge">GitHub Pages ready</span>
+      <span class="footer-badge"><a href="science.html"><span data-lang="en">Science games</span><span data-lang="zh">科學遊戲</span> →</a></span>
     </div>
   </footer>
 
@@ -1462,7 +1042,7 @@
     const body = document.body;
 
     languageButton.addEventListener("click", () => {
-      const isChinese = body.classList.toggle("zh");
+      const isChinese = body.classList.toggle("zh");try{localStorage.setItem("lab-lang",isChinese?"zh":"en")}catch{}
       document.documentElement.lang = isChinese ? "zh-Hant" : "en";
       languageButton.textContent = isChinese ? "English" : "中文";
       languageButton.setAttribute(
@@ -1470,6 +1050,7 @@
         isChinese ? "Switch to English" : "切換至中文"
       );
     });
-  </script>
+  try{if(localStorage.getItem("lab-lang")==="zh") languageButton.click()}catch{}
+</script>
 </body>
 </html>

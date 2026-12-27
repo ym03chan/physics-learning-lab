@@ -1,0 +1,1079 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exploratorium: Water Sphere Lens Simulation</title>
+    <!-- Tailwind CSS for modern glassmorphism UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Inter Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Three.js and OrbitControls -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background-color: #0b0f17;
+            color: #f3f4f6;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom scrollbar for control panels */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.6);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(56, 189, 248, 0.3);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(56, 189, 248, 0.6);
+        }
+        /* Custom styled range slider */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            background: #1e293b;
+            border-radius: 4px;
+            outline: none;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: #38bdf8;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(56, 189, 248, 0.5);
+            transition: all 0.15s ease-in-out;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #00f0ff;
+            box-shadow: 0 0 15px rgba(0, 240, 255, 0.8);
+        }
+        /* Glassmorphism styling */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.75);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glass-card {
+            background: rgba(30, 41, 59, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+        /* Focus Toast Animation */
+        #focus-toast {
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        #focus-toast.hidden-toast {
+            opacity: 0;
+            transform: translate(-50%, 20px) scale(0.95);
+            pointer-events: none;
+        }
+        #focus-toast.visible-toast {
+            opacity: 1;
+            transform: translate(-50%, 0) scale(1);
+        }
+    </style>
+</head>
+<body class="relative min-h-screen w-full overflow-hidden bg-slate-950 text-slate-100">
+
+    <!-- 3D Canvas Container -->
+    <div id="canvas-container" class="absolute inset-0 w-full h-full z-0"></div>
+
+    <!-- Header Overlay -->
+    <header class="absolute top-4 left-4 z-10 flex items-center gap-3">
+        <div class="glass-panel px-4 py-3 rounded-2xl flex items-center gap-3 shadow-2xl">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500 to-blue-600 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+                <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="9" stroke-width="2" stroke-dasharray="2 2"/>
+                    <circle cx="12" cy="12" r="5" stroke-width="2"/>
+                    <path stroke-linecap="round" stroke-width="2" d="M12 3v3m0 12v3M3 12h3m12 0h3"/>
+                </svg>
+            </div>
+            <div>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-bold text-base tracking-wide bg-gradient-to-r from-white via-slate-200 to-slate-400 bg-clip-text text-transparent">Water Sphere Lens</h1>
+                    <span class="px-2 py-0.5 text-[10px] font-semibold bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 rounded-full uppercase tracking-wider">Exploratorium Exhibit</span>
+                </div>
+                <p class="text-xs text-slate-400">Interactive Refraction & Optics Bench</p>
+            </div>
+        </div>
+    </header>
+
+    <!-- Camera Navigation Toolbar -->
+    <div class="absolute top-4 right-4 z-10 flex items-center gap-1.5 glass-panel p-1.5 rounded-xl shadow-xl">
+        <button id="btn-cam-iso" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-colors bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:bg-cyan-500/30">Isometric</button>
+        <button id="btn-cam-side" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-colors text-slate-300 hover:text-white hover:bg-slate-800/60">2D Side View</button>
+        <button id="btn-cam-top" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-colors text-slate-300 hover:text-white hover:bg-slate-800/60">Top View</button>
+        <button id="btn-cam-screen" class="px-3 py-1.5 text-xs font-medium rounded-lg transition-colors text-slate-300 hover:text-white hover:bg-slate-800/60">Target Screen</button>
+    </div>
+
+    <!-- Main Control Panel (Sidebar) -->
+    <aside class="absolute top-20 left-4 z-10 w-80 max-h-[calc(100vh-100px)] glass-panel rounded-2xl p-4 shadow-2xl flex flex-col gap-4 overflow-y-auto">
+        
+        <!-- Quick Presets -->
+        <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-2">Preset Configurations</span>
+            <div class="grid grid-cols-2 gap-1.5">
+                <button id="preset-focus" class="px-2.5 py-1.5 text-xs rounded-lg glass-card hover:bg-cyan-500/20 hover:border-cyan-500/40 text-slate-200 transition text-left flex items-center justify-between">
+                    <span>Sharp Focus</span>
+                    <span class="text-[10px] text-cyan-400">🎯</span>
+                </button>
+                <button id="preset-2f" class="px-2.5 py-1.5 text-xs rounded-lg glass-card hover:bg-cyan-500/20 hover:border-cyan-500/40 text-slate-200 transition text-left flex items-center justify-between">
+                    <span>1:1 Size (2f)</span>
+                    <span class="text-[10px] text-cyan-400">⚖️</span>
+                </button>
+                <button id="preset-parallel" class="px-2.5 py-1.5 text-xs rounded-lg glass-card hover:bg-cyan-500/20 hover:border-cyan-500/40 text-slate-200 transition text-left flex items-center justify-between">
+                    <span>Collimated Rays</span>
+                    <span class="text-[10px] text-cyan-400">☀️</span>
+                </button>
+                <button id="preset-empty" class="px-2.5 py-1.5 text-xs rounded-lg glass-card hover:bg-cyan-500/20 hover:border-cyan-500/40 text-slate-200 transition text-left flex items-center justify-between">
+                    <span>Empty Sphere</span>
+                    <span class="text-[10px] text-cyan-400">💨</span>
+                </button>
+            </div>
+        </div>
+
+        <hr class="border-slate-800">
+
+        <!-- Bench Controls -->
+        <div class="flex flex-col gap-3.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Bench Controls</span>
+            
+            <!-- Object Distance do -->
+            <div class="space-y-1">
+                <div class="flex justify-between items-center text-xs">
+                    <label class="text-slate-300 font-medium flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-rose-500 inline-block"></span>
+                        Light 'F' Distance (<span class="mono italic">d<sub>o</sub></span>)
+                    </label>
+                    <span id="val-f-dist" class="mono text-rose-400 font-semibold bg-rose-500/10 px-1.5 py-0.5 rounded border border-rose-500/20">5.00 m</span>
+                </div>
+                <input type="range" id="slider-f-dist" min="2.0" max="9.0" step="0.05" value="5.00" class="w-full">
+            </div>
+
+            <!-- Light Height offset -->
+            <div class="space-y-1">
+                <div class="flex justify-between items-center text-xs">
+                    <label class="text-slate-300 font-medium flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 inline-block"></span>
+                        Light Height Offset (<span class="mono italic">y</span>)
+                    </label>
+                    <span id="val-f-height" class="mono text-amber-300 font-semibold bg-amber-400/10 px-1.5 py-0.5 rounded border border-amber-400/20">0.00 m</span>
+                </div>
+                <input type="range" id="slider-f-height" min="-1.2" max="1.2" step="0.02" value="0.00" class="w-full">
+            </div>
+
+            <!-- Target Screen Distance ds -->
+            <div class="space-y-1">
+                <div class="flex justify-between items-center text-xs">
+                    <label class="text-slate-300 font-medium flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-cyan-400 inline-block"></span>
+                        Screen Distance (<span class="mono italic">d<sub>s</sub></span>)
+                    </label>
+                    <span id="val-screen-dist" class="mono text-cyan-300 font-semibold bg-cyan-400/10 px-1.5 py-0.5 rounded border border-cyan-400/20">7.50 m</span>
+                </div>
+                <input type="range" id="slider-screen-dist" min="2.0" max="10.0" step="0.05" value="7.50" class="w-full">
+            </div>
+        </div>
+
+        <hr class="border-slate-800">
+
+        <!-- Display Toggles -->
+        <div class="space-y-2.5">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block">Optics & Display Options</span>
+            
+            <label class="flex items-center justify-between cursor-pointer p-2 rounded-xl glass-card hover:bg-slate-800/50 transition">
+                <span class="text-xs font-medium text-slate-300">Fill Sphere with Water (n=1.333)</span>
+                <input type="checkbox" id="toggle-water" checked class="sr-only peer">
+                <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500 relative"></div>
+            </label>
+
+            <label class="flex items-center justify-between cursor-pointer p-2 rounded-xl glass-card hover:bg-slate-800/50 transition">
+                <span class="text-xs font-medium text-slate-300">Show Light Ray Paths</span>
+                <input type="checkbox" id="toggle-rays" checked class="sr-only peer">
+                <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500 relative"></div>
+            </label>
+
+            <label class="flex items-center justify-between cursor-pointer p-2 rounded-xl glass-card hover:bg-slate-800/50 transition">
+                <span class="text-xs font-medium text-slate-300">Dense Ray Bundle (13 Rays)</span>
+                <input type="checkbox" id="toggle-dense-rays" class="sr-only peer">
+                <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500 relative"></div>
+            </label>
+
+            <label class="flex items-center justify-between cursor-pointer p-2 rounded-xl glass-card hover:bg-slate-800/50 transition">
+                <span class="text-xs font-medium text-slate-300">Show Focal Point Markers</span>
+                <input type="checkbox" id="toggle-focal-points" checked class="sr-only peer">
+                <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-cyan-500 relative"></div>
+            </label>
+        </div>
+
+        <hr class="border-slate-800">
+
+        <!-- Live Optical Readout Dashboard -->
+        <div>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-2">Live Physics Metrics</span>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="glass-card p-2 rounded-xl border border-slate-700/50">
+                    <div class="text-[10px] text-slate-400 uppercase">Effective Focal Length (<span class="italic">f</span>)</div>
+                    <div id="metric-focal-length" class="mono text-sm font-bold text-cyan-300 mt-0.5">3.00 m</div>
+                </div>
+                <div class="glass-card p-2 rounded-xl border border-slate-700/50">
+                    <div class="text-[10px] text-slate-400 uppercase">Theoretical Focus (<span class="italic">d<sub>i</sub></span>)</div>
+                    <div id="metric-image-dist" class="mono text-sm font-bold text-emerald-400 mt-0.5">7.50 m</div>
+                </div>
+                <div class="glass-card p-2 rounded-xl border border-slate-700/50">
+                    <div class="text-[10px] text-slate-400 uppercase">Magnification (<span class="italic">M</span>)</div>
+                    <div id="metric-magnification" class="mono text-sm font-bold text-amber-300 mt-0.5">-1.50x</div>
+                </div>
+                <div class="glass-card p-2 rounded-xl border border-slate-700/50">
+                    <div class="text-[10px] text-slate-400 uppercase">Image Status</div>
+                    <div id="metric-image-type" class="mono text-xs font-bold text-purple-300 mt-0.5">Inverted Real</div>
+                </div>
+            </div>
+        </div>
+
+    </aside>
+
+    <!-- Bottom Status & Focus Meter Dock -->
+    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2">
+        
+        <!-- Focus Alert Banner -->
+        <div id="focus-toast" class="hidden-toast glass-panel px-5 py-2.5 rounded-full border border-emerald-500/40 bg-emerald-950/80 shadow-2xl flex items-center gap-3">
+            <span class="flex h-3 w-3 relative">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+            </span>
+            <span class="text-xs font-semibold text-emerald-200 tracking-wide">
+                🎯 Sharp Focus Achieved! Target Screen aligns with Image Plane (<span id="toast-dist" class="mono">d<sub>s</sub> = 7.5m</span>).
+            </span>
+        </div>
+
+        <!-- Interactive Help Pill -->
+        <div class="glass-panel px-4 py-1.5 rounded-full text-[11px] text-slate-400 flex items-center gap-4 shadow-xl border border-slate-800">
+            <span>🖱️ Left Click + Drag to Orbit</span>
+            <span class="text-slate-600">|</span>
+            <span>✋ Right Click + Drag to Pan</span>
+            <span class="text-slate-600">|</span>
+            <span>📜 Scroll to Zoom</span>
+        </div>
+    </div>
+
+    <!-- Optics Formula Modal / Physics Drawer Toggle Button -->
+    <button id="btn-toggle-info" class="absolute bottom-4 right-4 z-10 glass-panel p-3 rounded-2xl hover:bg-slate-800/80 transition text-slate-300 hover:text-white flex items-center gap-2 text-xs font-medium shadow-xl">
+        <svg class="w-4 h-4 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <span>Physics Info</span>
+    </button>
+
+    <!-- Optics Info Modal -->
+    <div id="info-modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="glass-panel max-w-lg w-full rounded-2xl p-6 shadow-2xl border border-slate-700/60 relative">
+            <button id="btn-close-info" class="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800">
+                ✕
+            </button>
+            <h3 class="text-lg font-bold text-cyan-400 mb-1">Exploratorium Exhibit: Thick Water Lens</h3>
+            <p class="text-xs text-slate-300 mb-4">How light bends through a spherical water flask</p>
+            
+            <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+                <div class="glass-card p-3 rounded-xl border border-slate-800">
+                    <span class="font-semibold text-slate-100 block mb-1">1. Thick Lens Formula (Spherical Lens)</span>
+                    For a uniform sphere of radius <span class="mono text-cyan-300">R = 1.5m</span> and index of refraction <span class="mono text-cyan-300">n = 1.333</span> (water), the focal length measured from the sphere's center is:
+                    <div class="mono bg-slate-900/80 p-2 rounded-lg text-cyan-300 text-center my-2 border border-slate-800">
+                        f = (n × R) / [ 2 × (n - 1) ] ≈ 3.00 m
+                    </div>
+                </div>
+
+                <div class="glass-card p-3 rounded-xl border border-slate-800">
+                    <span class="font-semibold text-slate-100 block mb-1">2. Image Formation & Inversion</span>
+                    When object distance <span class="mono text-rose-300">d<sub>o</sub> > f</span>, light rays refracted by the water sphere converge on the opposite side, producing an <strong class="text-purple-300">inverted real image</strong>. 
+                    <div class="mono bg-slate-900/80 p-2 rounded-lg text-emerald-300 text-center my-2 border border-slate-800">
+                        1 / d<sub>o</sub> + 1 / d<sub>i</sub> = 1 / f
+                    </div>
+                </div>
+
+                <div class="glass-card p-3 rounded-xl border border-slate-800">
+                    <span class="font-semibold text-slate-100 block mb-1">3. Spherical Aberration</span>
+                    Light rays striking the outer perimeter of the sphere refract more sharply than rays passing near the center (paraxial rays). This causes slight soft-focus blur near the edges.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN THREE.JS SCRIPT -->
+    <script>
+        // --- 1. THREE.JS SCENE SETUP ---
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.fog = new THREE.FogExp2(0x0b0f17, 0.025);
+
+        const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+        // Default isometric studio camera angle
+        camera.position.set(11, 6, 12);
+
+        const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.shadowMap.enabled = true;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.1;
+        container.appendChild(renderer.domElement);
+
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.maxPolarAngle = Math.PI / 2 + 0.05; // Slightly below desk level
+        controls.target.set(0, 0, 0);
+
+        // --- 2. PROCEDURAL CUBEMAP / ENVIRONMENT LIGHTING ---
+        // Generates realistic environment reflections so the water glass sphere is glossy & transparent
+        function createProceduralEnvMap() {
+            const pmremGenerator = new THREE.PMREMGenerator(renderer);
+            pmremGenerator.compileEquirectangularShader();
+
+            const envScene = new THREE.Scene();
+            envScene.background = new THREE.Color(0x0a0e17);
+
+            // Add bright warm & cool studio softboxes inside envScene
+            const light1 = new THREE.Mesh(
+                new THREE.PlaneGeometry(10, 10),
+                new THREE.MeshBasicMaterial({ color: 0xffffff })
+            );
+            light1.position.set(0, 10, 0);
+            light1.rotation.x = Math.PI / 2;
+            envScene.add(light1);
+
+            const light2 = new THREE.Mesh(
+                new THREE.PlaneGeometry(8, 8),
+                new THREE.MeshBasicMaterial({ color: 0x38bdf8 })
+            );
+            light2.position.set(-10, 5, 5);
+            light2.lookAt(0, 0, 0);
+            envScene.add(light2);
+
+            const light3 = new THREE.Mesh(
+                new THREE.PlaneGeometry(8, 8),
+                new THREE.MeshBasicMaterial({ color: 0xf43f5e })
+            );
+            light3.position.set(10, 5, -5);
+            light3.lookAt(0, 0, 0);
+            envScene.add(light3);
+
+            const renderTarget = pmremGenerator.fromScene(envScene);
+            scene.environment = renderTarget.texture;
+        }
+        createProceduralEnvMap();
+
+        // Key Studio Lights
+        const ambientLight = new THREE.AmbientLight(0x94a3b8, 0.6);
+        scene.add(ambientLight);
+
+        const dirLight = new THREE.DirectionalLight(0xffffff, 1.2);
+        dirLight.position.set(8, 12, 6);
+        dirLight.castShadow = true;
+        dirLight.shadow.mapSize.width = 2048;
+        dirLight.shadow.mapSize.height = 2048;
+        dirLight.shadow.bias = -0.0001;
+        scene.add(dirLight);
+
+        const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.8);
+        rimLight.position.set(-8, 6, -10);
+        scene.add(rimLight);
+
+        // --- 3. OPTICAL BENCH & DUAL RAILS ALONG Z-AXIS ---
+        const benchGroup = new THREE.Group();
+        scene.add(benchGroup);
+
+        // Dark anodized floor desk surface
+        const tableGeo = new THREE.BoxGeometry(10, 0.3, 24);
+        const tableMat = new THREE.MeshStandardMaterial({ 
+            color: 0x0f172a, 
+            roughness: 0.4, 
+            metalness: 0.8 
+        });
+        const table = new THREE.Mesh(tableGeo, tableMat);
+        table.position.y = -1.65;
+        table.receiveShadow = true;
+        benchGroup.add(table);
+
+        // Stainless steel dual rails running along Z-axis
+        const RAIL_LENGTH = 22;
+        const RAIL_X_OFFSET = 0.75;
+        const railGeo = new THREE.CylinderGeometry(0.06, 0.06, RAIL_LENGTH, 32);
+        const railMat = new THREE.MeshStandardMaterial({ 
+            color: 0xc0c6d0, 
+            metalness: 0.95, 
+            roughness: 0.1 
+        });
+
+        // Rotate along X so rails lie along Z-axis
+        const railLeft = new THREE.Mesh(railGeo, railMat);
+        railLeft.rotation.x = Math.PI / 2;
+        railLeft.position.set(-RAIL_X_OFFSET, -1.25, 0);
+        railLeft.castShadow = true;
+        benchGroup.add(railLeft);
+
+        const railRight = railLeft.clone();
+        railRight.position.set(RAIL_X_OFFSET, -1.25, 0);
+        benchGroup.add(railRight);
+
+        // Metric Ruler Strip along the center rail axis
+        const rulerCanvas = document.createElement('canvas');
+        rulerCanvas.width = 1024; rulerCanvas.height = 64;
+        const rCtx = rulerCanvas.getContext('2d');
+        rCtx.fillStyle = '#1e293b';
+        rCtx.fillRect(0, 0, 1024, 64);
+        rCtx.fillStyle = '#38bdf8';
+        rCtx.font = 'bold 20px JetBrains Mono, sans-serif';
+        rCtx.textAlign = 'center';
+        
+        // Draw meter hatch marks along length
+        for(let i = -10; i <= 10; i++) {
+            const x = ((i + 10) / 20) * 1024;
+            rCtx.fillRect(x - 2, 0, 4, 30);
+            if(i !== 0) rCtx.fillText(`${i > 0 ? '+' : ''}${i}m`, x, 54);
+            else rCtx.fillText(`0 (Lens)`, x, 54);
+        }
+        const rulerTexture = new THREE.CanvasTexture(rulerCanvas);
+        rulerTexture.wrapS = THREE.ClampToEdgeWrapping;
+        const rulerMat = new THREE.MeshBasicMaterial({ map: rulerTexture });
+        const rulerMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 21.5), rulerMat);
+        rulerMesh.rotation.x = -Math.PI / 2;
+        rulerMesh.position.set(0, -1.23, 0);
+        benchGroup.add(rulerMesh);
+
+        // --- 4. THE WATER SPHERE LENS ASSEMBLY ---
+        const SPHERE_RADIUS = 1.5;
+        const sphereGroup = new THREE.Group();
+        scene.add(sphereGroup);
+
+        // Sphere Materials
+        const waterMat = new THREE.MeshPhysicalMaterial({
+            color: 0xe0f2fe,
+            transmission: 0.96,
+            opacity: 1,
+            transparent: true,
+            roughness: 0.02,
+            ior: 1.333, // Water refractive index
+            reflectivity: 0.6,
+            thickness: 2.8,
+            specularIntensity: 1.0,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.05
+        });
+
+        const airMat = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            transmission: 0.98,
+            opacity: 0.25,
+            transparent: true,
+            roughness: 0.1,
+            ior: 1.0,
+            thickness: 0.1
+        });
+
+        const sphereGeo = new THREE.SphereGeometry(SPHERE_RADIUS, 64, 64);
+        const sphereMesh = new THREE.Mesh(sphereGeo, waterMat);
+        sphereMesh.position.set(0, 0, 0);
+        sphereMesh.castShadow = true;
+        sphereGroup.add(sphereMesh);
+
+        // Glass Outer Highlight Shell (enhances glass rim visibility)
+        const outerShellGeo = new THREE.SphereGeometry(SPHERE_RADIUS + 0.01, 32, 32);
+        const outerShellMat = new THREE.MeshPhysicalMaterial({
+            color: 0x38bdf8,
+            transmission: 0.9,
+            transparent: true,
+            opacity: 0.15,
+            roughness: 0.0,
+            ior: 1.52
+        });
+        const outerShell = new THREE.Mesh(outerShellGeo, outerShellMat);
+        sphereGroup.add(outerShell);
+
+        // Heavy Metallic Mounting Collar resting on rails
+        const collarRingGeo = new THREE.TorusGeometry(SPHERE_RADIUS + 0.04, 0.08, 16, 64);
+        const collarMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.9, roughness: 0.2 });
+        const collarRing = new THREE.Mesh(collarRingGeo, collarMat);
+        collarRing.rotation.x = Math.PI / 2;
+        collarRing.position.y = -SPHERE_RADIUS + 0.15;
+        collarRing.castShadow = true;
+        sphereGroup.add(collarRing);
+
+        // Heavy Base Stand attaching collar to rails
+        const baseLegGeo = new THREE.BoxGeometry(1.8, 0.3, 0.8);
+        const baseLeg = new THREE.Mesh(baseLegGeo, collarMat);
+        baseLeg.position.y = -1.35;
+        baseLeg.castShadow = true;
+        sphereGroup.add(baseLeg);
+
+        // --- FOCAL POINT MARKERS (F1, F2) ---
+        const focalPointGroup = new THREE.Group();
+        scene.add(focalPointGroup);
+
+        // Sleek optical bench focal marker (replaces floating planet-like geometry)
+        function createFocalMarker(label, colorHex) {
+            const group = new THREE.Group();
+            
+            // Thin vertical metallic pin indicator
+            const pinGeo = new THREE.CylinderGeometry(0.015, 0.015, 1.1, 16);
+            const pinMat = new THREE.MeshStandardMaterial({ color: colorHex, metalness: 0.9, roughness: 0.2 });
+            const pin = new THREE.Mesh(pinGeo, pinMat);
+            pin.position.y = -0.65;
+            group.add(pin);
+
+            // Sleek glowing diamond focal head
+            const headGeo = new THREE.OctahedronGeometry(0.12);
+            const headMat = new THREE.MeshStandardMaterial({ 
+                color: colorHex, 
+                metalness: 0.5, 
+                roughness: 0.2, 
+                emissive: colorHex, 
+                emissiveIntensity: 0.6 
+            });
+            const head = new THREE.Mesh(headGeo, headMat);
+            head.position.y = -0.1;
+            group.add(head);
+
+            // Tick mark ring on the rail bed floor
+            const diskGeo = new THREE.RingGeometry(0.06, 0.22, 32);
+            const diskMat = new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide, transparent: true, opacity: 0.7 });
+            const disk = new THREE.Mesh(diskGeo, diskMat);
+            disk.rotation.x = Math.PI / 2;
+            disk.position.y = -1.22;
+            group.add(disk);
+
+            // Sleek floating label sprite
+            const canvas = document.createElement('canvas');
+            canvas.width = 256; canvas.height = 128;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.strokeStyle = '#38bdf8';
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.roundRect(12, 12, 232, 104, 16);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#38bdf8';
+            ctx.font = 'bold 44px JetBrains Mono, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, 128, 64);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            const spriteMat = new THREE.SpriteMaterial({ map: texture, transparent: true });
+            const sprite = new THREE.Sprite(spriteMat);
+            sprite.scale.set(0.7, 0.35, 1);
+            sprite.position.set(0, 0.3, 0);
+            group.add(sprite);
+
+            return group;
+        }
+
+        const focalFront = createFocalMarker('F₁ (3.0m)', 0x38bdf8); // Front focal point (+3.0m)
+        const focalBack = createFocalMarker('F₂ (-3.0m)', 0x38bdf8);  // Back focal point (-3.0m)
+        focalFront.position.set(0, 0, 3.0);
+        focalBack.position.set(0, 0, -3.0);
+        focalPointGroup.add(focalFront);
+        focalPointGroup.add(focalBack);
+
+        // --- 5. LIGHT SOURCE ('F' RIG) & TARGET SCREEN ALONG Z-AXIS ---
+        
+        // --- A. LIGHT SOURCE RIG (POSITIONED AT Z > 0) ---
+        const lightRigGroup = new THREE.Group();
+        scene.add(lightRigGroup);
+
+        // Slider Base resting on dual rails
+        const sliderBaseGeo = new THREE.BoxGeometry(1.8, 0.25, 1.2);
+        const sliderMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.3 });
+        const lightBase = new THREE.Mesh(sliderBaseGeo, sliderMat);
+        lightBase.position.y = -1.35;
+        lightBase.castShadow = true;
+        lightRigGroup.add(lightBase);
+
+        // Light Box Housing
+        const boxGeo = new THREE.BoxGeometry(1.5, 1.5, 0.8);
+        const boxMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, metalness: 0.5, roughness: 0.5 });
+        const lightBox = new THREE.Mesh(boxGeo, boxMat);
+        lightBox.position.set(0, 0, 0.4);
+        lightBox.castShadow = true;
+        lightRigGroup.add(lightBox);
+
+        // Bright Red Glowing 'F' Aperture Plate (facing towards -Z)
+        const fCanvas = document.createElement('canvas');
+        fCanvas.width = 512; fCanvas.height = 512;
+        const fCtx = fCanvas.getContext('2d');
+        fCtx.fillStyle = '#050508';
+        fCtx.fillRect(0, 0, 512, 512);
+        fCtx.fillStyle = '#f43f5e';
+        fCtx.shadowColor = '#f43f5e';
+        fCtx.shadowBlur = 20;
+        fCtx.font = '900 340px sans-serif';
+        fCtx.textAlign = 'center';
+        fCtx.textBaseline = 'middle';
+        fCtx.fillText('F', 256, 256);
+
+        const fTexture = new THREE.CanvasTexture(fCanvas);
+        const fPlateMat = new THREE.MeshBasicMaterial({ map: fTexture });
+        const fPlate = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 1.3), fPlateMat);
+        fPlate.position.set(0, 0, 0); // Front face of box (z=0, facing sphere)
+        fPlate.rotation.y = Math.PI;   // Rotate so plane faces -Z (towards sphere)
+        lightRigGroup.add(fPlate);
+
+        // Spotlight inside light box pointing towards lens
+        const fSpotLight = new THREE.SpotLight(0xf43f5e, 3.0, 15, Math.PI / 4, 0.5);
+        fSpotLight.position.set(0, 0, 0);
+        fSpotLight.target.position.set(0, 0, -5);
+        lightRigGroup.add(fSpotLight);
+        lightRigGroup.add(fSpotLight.target);
+
+        // --- B. TARGET SCREEN RIG (POSITIONED AT Z < 0) ---
+        const screenGroup = new THREE.Group();
+        scene.add(screenGroup);
+
+        const screenBase = lightBase.clone();
+        screenGroup.add(screenBase);
+
+        // Dynamic Offscreen Canvas Texture for Projected Image
+        const projCanvas = document.createElement('canvas');
+        projCanvas.width = 512; projCanvas.height = 512;
+        const projCtx = projCanvas.getContext('2d');
+        const projTexture = new THREE.CanvasTexture(projCanvas);
+
+        // Translucent Frosted Ground Glass Target Screen
+        const screenMat = new THREE.MeshPhysicalMaterial({
+            map: projTexture,
+            transparent: true,
+            opacity: 0.85,
+            roughness: 0.3,
+            transmission: 0.45, // Physical glass translucency for rear projection
+            ior: 1.45,
+            side: THREE.DoubleSide,
+            depthWrite: false
+        });
+
+        const screenBoard = new THREE.Mesh(
+            new THREE.PlaneGeometry(2.2, 2.2),
+            screenMat
+        );
+        screenBoard.position.set(0, 0, 0);
+        screenBoard.rotation.y = 0; // Facing +Z (towards sphere)
+        screenGroup.add(screenBoard);
+
+        // Open Bezel Mounting Frame (Hollow center allowing light & line-of-sight transmission)
+        const frameMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.85, roughness: 0.2 });
+        const frameGroup = new THREE.Group();
+
+        const topBar = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 0.08), frameMat);
+        topBar.position.y = 1.15;
+        const bottomBar = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.1, 0.08), frameMat);
+        bottomBar.position.y = -1.15;
+        const leftBar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.2, 0.08), frameMat);
+        leftBar.position.x = -1.15;
+        const rightBar = new THREE.Mesh(new THREE.BoxGeometry(0.1, 2.2, 0.08), frameMat);
+        rightBar.position.x = 1.15;
+
+        frameGroup.add(topBar, bottomBar, leftBar, rightBar);
+        frameGroup.position.set(0, 0, 0);
+        screenGroup.add(frameGroup);
+
+        // --- 6. RAY TRACING VISUALIZER ---
+        const rayGroup = new THREE.Group();
+        scene.add(rayGroup);
+
+        const MAX_RAYS = 13;
+        const rayLines = [];
+        const rayGlowNodes = [];
+
+        const rayLineMat = new THREE.LineBasicMaterial({ 
+            color: 0xf43f5e, 
+            linewidth: 2, 
+            transparent: true, 
+            opacity: 0.75 
+        });
+
+        // Create initial ray lines and entry/exit glow nodes
+        for (let i = 0; i < MAX_RAYS; i++) {
+            const geo = new THREE.BufferGeometry().setFromPoints([
+                new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()
+            ]);
+            const line = new THREE.Line(geo, rayLineMat);
+            rayGroup.add(line);
+            rayLines.push(line);
+
+            // Glowing dot node at sphere intersection
+            const nodeGeo = new THREE.SphereGeometry(0.04, 8, 8);
+            const nodeMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+            const node = new THREE.Mesh(nodeGeo, nodeMat);
+            rayGroup.add(node);
+            rayGlowNodes.push(node);
+        }
+
+        // --- 7. OPTICAL PHYSICS ENGINE ---
+        const params = {
+            fDist: 5.0,       // Object distance do (z > 0)
+            fHeight: 0.0,     // Object height offset y
+            screenDist: 7.5,  // Screen distance ds (z < 0)
+            hasWater: true,
+            showRays: true,
+            denseRays: false,
+            showFocalPoints: true
+        };
+
+        function calculateOptics() {
+            const do_val = params.fDist;
+            const R = SPHERE_RADIUS;
+            const n = params.hasWater ? 1.333 : 1.0;
+
+            // Thick lens focal length from sphere center: f = (n * R) / (2 * (n - 1))
+            let f = Infinity;
+            if (n > 1.001) {
+                f = (n * R) / (2 * (n - 1)); // ~3.0m for water (R=1.5m)
+            }
+
+            // Lens equation: 1/do + 1/di = 1/f => di = (f * do) / (do - f)
+            let di = Infinity;
+            if (isFinite(f) && do_val > f) {
+                di = (f * do_val) / (do_val - f);
+            }
+
+            // Magnification: M = -di / do (negative means inverted)
+            let M = isFinite(di) ? -(di / do_val) : -1.0;
+
+            return { f, di, M, isRealImage: isFinite(di) };
+        }
+
+        // Render dynamic projected 'F' image on target screen
+        function updateScreenTexture(optics) {
+            // Translucent ground glass canvas background
+            projCtx.clearRect(0, 0, 512, 512);
+            projCtx.fillStyle = 'rgba(15, 23, 42, 0.45)'; // Semi-transparent frosted glass tint
+            projCtx.fillRect(0, 0, 512, 512);
+
+            // Target alignment crosshairs & translucent grid rings
+            projCtx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+            projCtx.lineWidth = 2;
+            projCtx.beginPath();
+            projCtx.moveTo(256, 0); projCtx.lineTo(256, 512);
+            projCtx.moveTo(0, 256); projCtx.lineTo(512, 256);
+            projCtx.stroke();
+            
+            projCtx.beginPath();
+            projCtx.arc(256, 256, 120, 0, Math.PI * 2);
+            projCtx.arc(256, 256, 200, 0, Math.PI * 2);
+            projCtx.stroke();
+
+            const screenOffset = Math.abs(params.screenDist - optics.di);
+
+            if (!params.hasWater || !optics.isRealImage) {
+                // Diffuse unfocused light blur on translucent screen
+                projCtx.fillStyle = 'rgba(244, 63, 94, 0.2)';
+                projCtx.beginPath();
+                projCtx.arc(256, 256, 180, 0, Math.PI * 2);
+                projCtx.fill();
+            } else {
+                // Calculate Focus Gaussian Blur based on distance from exact image plane
+                const blurAmount = Math.min(screenOffset * 16, 35); // blur radius px
+
+                projCtx.save();
+                projCtx.filter = `blur(${blurAmount}px)`;
+                projCtx.translate(256, 256);
+
+                // Magnification scaling
+                const scale = optics.M * 0.7; // Standard display scale
+
+                // Vertical & horizontal image inversion shift
+                const yShift = -params.fHeight * 110 * (optics.di / params.fDist);
+
+                projCtx.scale(scale, scale);
+                projCtx.fillStyle = '#f43f5e';
+                projCtx.shadowColor = '#f43f5e';
+                projCtx.shadowBlur = Math.max(2, 20 - blurAmount);
+                projCtx.font = '900 280px sans-serif';
+                projCtx.textAlign = 'center';
+                projCtx.textBaseline = 'middle';
+                projCtx.fillText('F', 0, yShift);
+                projCtx.restore();
+            }
+
+            projTexture.needsUpdate = true;
+        }
+
+        // Trace and render light rays through water sphere
+        function updateRays(optics) {
+            if (!params.showRays) {
+                rayGroup.visible = false;
+                return;
+            }
+            rayGroup.visible = true;
+
+            const activeRayCount = params.denseRays ? 13 : 5;
+            const objectZ = params.fDist;
+            const objectY = params.fHeight;
+            const screenZ = -params.screenDist;
+
+            // Generate circular sampling pattern around sphere face
+            const rayTargets = [];
+            if (activeRayCount === 5) {
+                rayTargets.push({ x: 0, y: 0.95 });
+                rayTargets.push({ x: 0, y: -0.95 });
+                rayTargets.push({ x: 0.95, y: 0 });
+                rayTargets.push({ x: -0.95, y: 0 });
+                rayTargets.push({ x: 0, y: 0 });
+            } else {
+                for (let i = 0; i < 12; i++) {
+                    const angle = (i / 12) * Math.PI * 2;
+                    const r = 0.95;
+                    rayTargets.push({ x: Math.cos(angle) * r, y: Math.sin(angle) * r });
+                }
+                rayTargets.push({ x: 0, y: 0 }); // Center paraxial ray
+            }
+
+            rayLines.forEach((line, index) => {
+                const node = rayGlowNodes[index];
+                if (index >= activeRayCount) {
+                    line.visible = false;
+                    node.visible = false;
+                    return;
+                }
+                line.visible = true;
+
+                const target = rayTargets[index];
+                
+                // Point 1: Source at Light 'F' aperture (Z = objectZ)
+                const p1 = new THREE.Vector3(target.x * 0.4, objectY + target.y * 0.4, objectZ);
+                
+                // Point 2: Front surface of sphere (Z ≈ +SPHERE_RADIUS)
+                const p2 = new THREE.Vector3(target.x, objectY + target.y, SPHERE_RADIUS * 0.95);
+
+                let p3, p4;
+                if (params.hasWater && optics.isRealImage) {
+                    // Rays refract and converge toward calculated real image point (Z = -optics.di)
+                    const focusY = -objectY * (optics.di / params.fDist);
+                    const focusPoint = new THREE.Vector3(0, focusY, -optics.di);
+
+                    // Point 3: Back surface of sphere (Z ≈ -SPHERE_RADIUS)
+                    p3 = new THREE.Vector3(-target.x * 0.7, focusY + (target.y * -0.7), -SPHERE_RADIUS * 0.95);
+
+                    // Point 4: Intersection with Target Screen plane (Z = -screenDist)
+                    const dir = new THREE.Vector3().subVectors(focusPoint, p3).normalize();
+                    const distToScreen = Math.abs(screenZ - p3.z) / Math.abs(dir.z);
+                    p4 = new THREE.Vector3().addVectors(p3, dir.clone().multiplyScalar(distToScreen));
+                } else {
+                    // Unrefracted parallel rays (Empty sphere)
+                    p3 = new THREE.Vector3(target.x, objectY + target.y, -SPHERE_RADIUS * 0.95);
+                    p4 = new THREE.Vector3(target.x, objectY + target.y, screenZ);
+                }
+
+                // Update geometry buffer
+                const positions = line.geometry.attributes.position.array;
+                positions[0] = p1.x; positions[1] = p1.y; positions[2] = p1.z;
+                positions[2*3] = p2.x; positions[2*3+1] = p2.y; positions[2*3+2] = p2.z;
+                positions[3*3] = p3.x; positions[3*3+1] = p3.y; positions[3*3+2] = p3.z;
+                positions[1*3] = p4.x; positions[1*3+1] = p4.y; positions[1*3+2] = p4.z;
+                line.geometry.attributes.position.needsUpdate = true;
+
+                // Position glowing node at front lens entry
+                node.visible = true;
+                node.position.copy(p2);
+            });
+        }
+
+        // Update physics dashboard metrics and focus check toast
+        const focusToast = document.getElementById('focus-toast');
+        const toastDist = document.getElementById('toast-dist');
+
+        function updateMetrics(optics) {
+            document.getElementById('metric-focal-length').innerText = isFinite(optics.f) ? `${optics.f.toFixed(2)} m` : '∞ (Air)';
+            document.getElementById('metric-image-dist').innerText = isFinite(optics.di) ? `${optics.di.toFixed(2)} m` : 'None';
+            document.getElementById('metric-magnification').innerText = isFinite(optics.M) ? `${optics.M.toFixed(2)}x` : 'N/A';
+            document.getElementById('metric-image-type').innerText = (!params.hasWater || !optics.isRealImage) ? 'Diffuse Light' : (optics.M < 0 ? 'Inverted Real' : 'Upright Virtual');
+
+            // Check if screen is positioned at sharp focus plane
+            if (params.hasWater && optics.isRealImage) {
+                const delta = Math.abs(params.screenDist - optics.di);
+                if (delta < 0.25) {
+                    toastDist.innerHTML = `d<sub>s</sub> = ${params.screenDist.toFixed(2)}m`;
+                    focusToast.classList.remove('hidden-toast');
+                    focusToast.classList.add('visible-toast');
+                    return;
+                }
+            }
+            focusToast.classList.remove('visible-toast');
+            focusToast.classList.add('hidden-toast');
+        }
+
+        // --- 8. UI EVENT LISTENERS ---
+        document.getElementById('slider-f-dist').addEventListener('input', (e) => {
+            params.fDist = parseFloat(e.target.value);
+            document.getElementById('val-f-dist').innerText = `${params.fDist.toFixed(2)} m`;
+        });
+
+        document.getElementById('slider-f-height').addEventListener('input', (e) => {
+            params.fHeight = parseFloat(e.target.value);
+            document.getElementById('val-f-height').innerText = `${params.fHeight.toFixed(2)} m`;
+        });
+
+        document.getElementById('slider-screen-dist').addEventListener('input', (e) => {
+            params.screenDist = parseFloat(e.target.value);
+            document.getElementById('val-screen-dist').innerText = `${params.screenDist.toFixed(2)} m`;
+        });
+
+        document.getElementById('toggle-water').addEventListener('change', (e) => {
+            params.hasWater = e.target.checked;
+            sphereMesh.material = params.hasWater ? waterMat : airMat;
+        });
+
+        document.getElementById('toggle-rays').addEventListener('change', (e) => {
+            params.showRays = e.target.checked;
+        });
+
+        document.getElementById('toggle-dense-rays').addEventListener('change', (e) => {
+            params.denseRays = e.target.checked;
+        });
+
+        document.getElementById('toggle-focal-points').addEventListener('change', (e) => {
+            params.showFocalPoints = e.target.checked;
+            focalPointGroup.visible = params.showFocalPoints;
+        });
+
+        // Preset Button Event Handlers
+        document.getElementById('preset-focus').addEventListener('click', () => {
+            setSliderValues(5.00, 0.00, 7.50, true);
+        });
+
+        document.getElementById('preset-2f').addEventListener('click', () => {
+            setSliderValues(6.00, 0.00, 6.00, true);
+        });
+
+        document.getElementById('preset-parallel').addEventListener('click', () => {
+            setSliderValues(9.00, 0.00, 3.00, true);
+        });
+
+        document.getElementById('preset-empty').addEventListener('click', () => {
+            document.getElementById('toggle-water').checked = false;
+            params.hasWater = false;
+            sphereMesh.material = airMat;
+        });
+
+        function setSliderValues(do_val, y_val, ds_val, water) {
+            params.fDist = do_val;
+            params.fHeight = y_val;
+            params.screenDist = ds_val;
+            params.hasWater = water;
+
+            document.getElementById('slider-f-dist').value = do_val;
+            document.getElementById('val-f-dist').innerText = `${do_val.toFixed(2)} m`;
+
+            document.getElementById('slider-f-height').value = y_val;
+            document.getElementById('val-f-height').innerText = `${y_val.toFixed(2)} m`;
+
+            document.getElementById('slider-screen-dist').value = ds_val;
+            document.getElementById('val-screen-dist').innerText = `${ds_val.toFixed(2)} m`;
+
+            document.getElementById('toggle-water').checked = water;
+            sphereMesh.material = water ? waterMat : airMat;
+        }
+
+        // Camera Presets
+        document.getElementById('btn-cam-iso').addEventListener('click', () => {
+            animateCamera(new THREE.Vector3(11, 6, 12), new THREE.Vector3(0, 0, 0));
+        });
+
+        document.getElementById('btn-cam-side').addEventListener('click', () => {
+            animateCamera(new THREE.Vector3(16, 0, 0), new THREE.Vector3(0, 0, 0));
+        });
+
+        document.getElementById('btn-cam-top').addEventListener('click', () => {
+            animateCamera(new THREE.Vector3(0, 18, 0.01), new THREE.Vector3(0, 0, 0));
+        });
+
+        document.getElementById('btn-cam-screen').addEventListener('click', () => {
+            // Angled rear-perspective view showing translucent screen, projected image, and incoming rays
+            animateCamera(new THREE.Vector3(2.4, 1.4, -params.screenDist - 3.8), new THREE.Vector3(0, 0, -params.screenDist));
+        });
+
+        function animateCamera(targetPos, targetLookAt) {
+            const startPos = camera.position.clone();
+            const startLook = controls.target.clone();
+            let progress = 0;
+
+            function step() {
+                progress += 0.05;
+                camera.position.lerpVectors(startPos, targetPos, progress);
+                controls.target.lerpVectors(startLook, targetLookAt, progress);
+                controls.update();
+
+                if (progress < 1.0) {
+                    requestAnimationFrame(step);
+                }
+            }
+            step();
+        }
+
+        // Physics Info Modal Toggle
+        const infoModal = document.getElementById('info-modal');
+        document.getElementById('btn-toggle-info').addEventListener('click', () => {
+            infoModal.classList.remove('hidden');
+        });
+        document.getElementById('btn-close-info').addEventListener('click', () => {
+            infoModal.classList.add('hidden');
+        });
+
+        // Window resize listener
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // --- 9. ANIMATION & RENDER LOOP ---
+        function animate() {
+            requestAnimationFrame(animate);
+
+            // Synchronize 3D object positions along Z-axis
+            lightRigGroup.position.set(0, params.fHeight, params.fDist);
+            screenGroup.position.set(0, 0, -params.screenDist);
+
+            // Calculate optical physics
+            const optics = calculateOptics();
+
+            // Render projected image texture & ray trace paths
+            updateScreenTexture(optics);
+            updateRays(optics);
+            updateMetrics(optics);
+
+            // Subtle idle breathing float for water sphere shell
+            outerShell.rotation.y += 0.002;
+
+            controls.update();
+            renderer.render(scene, camera);
+        }
+
+        // Start animation loop on window load
+        window.onload = function() {
+            animate();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>S2 Science Ch 1 pp.7-8 | Classification of Elements</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#111a2e;
+      --panel2:#15233d;
+      --ink:#eef4ff;
+      --muted:#b8c7e6;
+      --accent:#7cc7ff;
+      --accent2:#ffd166;
+      --accent3:#8ce99a;
+      --danger:#ff8787;
+      --line:rgba(255,255,255,.12);
+      --shadow:0 18px 48px rgba(0,0,0,.28);
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;height:100%;font-family:Inter,Segoe UI,Arial,sans-serif;background:radial-gradient(circle at top right,#17315e 0,#0b1220 48%,#08101b 100%);color:var(--ink)}
+    body{display:flex;flex-direction:column}
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+      padding:12px 18px;border-bottom:1px solid var(--line);background:rgba(5,10,20,.45);backdrop-filter:blur(10px)
+    }
+    .title-wrap{display:flex;flex-direction:column;gap:4px}
+    .kicker{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+    .title{font-size:18px;font-weight:800}
+    .sub{font-size:13px;color:var(--muted)}
+    .controls{display:flex;gap:10px;flex-wrap:wrap}
+    button{
+      border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px 14px;border-radius:999px;
+      font-weight:700;cursor:pointer;box-shadow:var(--shadow)
+    }
+    button:hover{transform:translateY(-1px)}
+    .deck{flex:1;display:grid;place-items:center;padding:18px}
+    .slide{
+      display:none;width:min(1180px,96vw);height:min(700px,84vh);border:1px solid var(--line);border-radius:28px;
+      background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.02));box-shadow:var(--shadow);overflow:hidden;
+    }
+    .slide.active{display:grid}
+    .slide-inner{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+    .slide-head{padding:24px 30px 8px}
+    .slide-head .num{font-size:13px;font-weight:800;color:var(--accent);letter-spacing:.08em;text-transform:uppercase}
+    .slide-head h1,.slide-head h2{margin:8px 0 10px;line-height:1.05;letter-spacing:-.03em}
+    .slide-head h1{font-size:clamp(2rem,4vw,3.7rem)}
+    .slide-head h2{font-size:clamp(1.7rem,3.4vw,3rem)}
+    .slide-head p{margin:0;color:var(--muted);font-size:1.05rem;max-width:900px}
+    .slide-body{padding:8px 30px 18px;overflow:auto}
+    .slide-foot{padding:12px 30px 22px;color:var(--muted);font-size:14px;border-top:1px solid var(--line)}
+    .grid-2{display:grid;grid-template-columns:1.15fr .85fr;gap:22px}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+    .card{
+      background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.03));border:1px solid var(--line);
+      border-radius:22px;padding:18px 18px 16px
+    }
+    .card h3{margin:0 0 10px;font-size:1.1rem}
+    .card p,.card li{color:var(--muted);font-size:1rem;line-height:1.55}
+    .big-prompt{font-size:clamp(1.8rem,3vw,2.9rem);font-weight:900;line-height:1.15;margin:0 0 14px}
+    .tag{display:inline-block;padding:6px 10px;border-radius:999px;background:#14304e;color:#a8ddff;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+    .state-row,.choice-row,.dot-row{display:flex;gap:12px;flex-wrap:wrap}
+    .pill{padding:14px 18px;border-radius:18px;background:var(--panel2);border:1px solid var(--line);font-weight:800;font-size:1.05rem}
+    .pill.good{background:rgba(83,214,123,.12);border-color:rgba(83,214,123,.35)}
+    .pill.warn{background:rgba(255,209,102,.12);border-color:rgba(255,209,102,.35)}
+    .pill.bad{background:rgba(255,135,135,.12);border-color:rgba(255,135,135,.35)}
+    .table{width:100%;border-collapse:collapse;margin-top:10px}
+    .table th,.table td{border:1px solid var(--line);padding:12px 10px;text-align:left;vertical-align:top}
+    .table th{background:rgba(124,199,255,.12)}
+    .flash{font-size:1.1rem;padding:14px 16px;border-radius:18px;background:rgba(124,199,255,.08);border:1px solid rgba(124,199,255,.25)}
+    .reveal{display:none;margin-top:14px}
+    .reveal.show{display:block}
+    .center{display:grid;place-items:center;text-align:center}
+    .huge{font-size:clamp(2.3rem,7vw,5rem);font-weight:900;line-height:1}
+    .vs{font-size:clamp(1.2rem,3vw,2rem);font-weight:800;color:var(--muted)}
+    .metal{color:#ffd166}
+    .nonmetal{color:#8ce99a}
+    .semi{color:#d0bfff}
+    .two-col-list{columns:2;column-gap:24px}
+    .two-col-list li{margin:8px 0}
+    .nav-hint{display:flex;justify-content:space-between;align-items:center;gap:12px}
+    .progress{display:flex;gap:8px;flex-wrap:wrap}
+    .dot{width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.2)}
+    .dot.active{background:var(--accent)}
+    .teacher{padding:12px 14px;border-left:4px solid var(--accent2);background:rgba(255,209,102,.08);border-radius:12px;color:#ffe7ad}
+    .checklist li{margin:10px 0}
+    .big-center-list{font-size:1.2rem;line-height:1.7;list-style:none;padding:0;margin:0}
+    .big-center-list li{padding:8px 0;border-bottom:1px dashed var(--line)}
+    .dual{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+    @media (max-width:900px){
+      .slide{height:auto;min-height:82vh}
+      .grid-2,.grid-3,.dual{grid-template-columns:1fr}
+      .two-col-list{columns:1}
+      .controls{display:none}
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="title-wrap">
+      <div class="kicker">S2 Science • Chapter 1 • Pages 7-8</div>
+      <div class="title">Classification of Elements</div>
+      <div class="sub">Attention-friendly slide deck for classroom teaching</div>
+    </div>
+    <div class="controls">
+      <button onclick="prevSlide()">◀ Prev</button>
+      <button onclick="nextSlide()">Next ▶</button>
+      <button onclick="toggleFullscreen()">⛶ Full screen</button>
+    </div>
+  </div>
+
+  <main class="deck">
+    <section class="slide active">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="num">Slide 1</div>
+          <h1>From atoms to <span class="metal">metals</span>, <span class="nonmetal">non-metals</span>, and <span class="semi">semi-metals</span></h1>
+          <p>Today’s big question: <b>How can we classify an unknown element?</b></p>
+        </div>
+        <div class="slide-body grid-2">
+          <div class="card center">
+            <div>
+              <div class="tag">Warm-up challenge</div>
+              <p class="big-prompt" style="margin-top:16px">If I give you an unknown element X,<br>how can you decide whether it is a metal or a non-metal?</p>
+              <div class="teacher">Teacher move: let students answer first. Do not give the method immediately.</div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Lesson focus</h3>
+            <ul class="checklist">
+              <li>Classify elements by <b>physical state</b>.</li>
+              <li>Classify elements into <b>metals, non-metals and semi-metals</b>.</li>
+              <li>Use <b>electrical conductivity</b> and other properties as evidence.</li>
+              <li>Remember important <b>exceptions</b>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="slide-foot nav-hint"><span>Use ← / → keys to move slides.</span><div class="progress" id="progress"></div></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="num">Slide 2</div>
+          <h2>First way to classify elements: <span style="color:var(--accent2)">physical state</span></h2>
+          <p>At room temperature and pressure, elements can be solids, liquids or gases.</p>
+        </div>
+        <div class="slide-body grid-3">
+          <div class="card center"><div><div class="huge">11</div><p>gases</p><div class="pill">e.g. oxygen</div></div></div>
+          <div class="card center"><div><div class="huge">2</div><p>liquids</p><div class="pill warn">bromine and mercury</div></div></div>
+          <div class="card center"><div><div class="huge">the rest</div><p>solids</p><div class="pill">many metals</div></div></div>
+        </div>
+        <div class="slide-foot">Quick question: If an element is a gas at room conditions, is it a metal or non-metal?</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="num">Slide 3</div>
+          <h2>What do we usually see at room conditions?</h2>
+          <p>These are <b>typical</b> patterns, not universal rules.</p>
+        </div>
+        <div class="slide-body dual">
+          <div class="card">
+            <h3 class="metal">Metals</h3>
+            <ul>
+              <li>Most metals are <b>solids</b>.</li>
+              <li><b>Exception:</b> mercury is a <b>liquid</b>.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="nonmetal">Non-metals</h3>
+            <ul>
+              <li>Most non-metals are <b>gases</b>.</li>
+              <li>Some are not gases: <b>bromine</b> is liquid; <b>carbon, phosphorus, sulphur and iodine</b> are solids.</li>
+            </ul>
+          </div>
+          <div class="card" style="grid-column:1/-1">
+            <h3 class="semi">Semi-metals</h3>
+            <ul>
+              <li>All semi-metals are <b>solids</b>.</li>
+              <li>They have <b>high melting points</b> and <b>high boiling points</b>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="slide-foot">Teacher emphasis: say “most” and “typical” clearly.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="num">Slide 4</div>
+          <h2>Main test for today: <span style="color:var(--accent)">electrical conductivity</span></h2>
+          <p>A simple way to test whether an element is a metal or non-metal is to test whether it conducts electricity.</p>
+        </div>
+        <div class="slide-body grid-2">
+          <div class="card">
+            <h3>If the bulb lights up...</h3>
+            <div class="pill good">The sample conducts electricity.</div>
+            <p style="margin-top:14px">That suggests it may be a <b>metal</b>.</p>
+          </div>
+          <div class="card">
+            <h3>If the bulb does not light up...</h3>
+            <div class="pill bad">The sample does not conduct electricity.</div>
+            <p style="margin-top:14px">That suggests it may be a <b>non-metal</b>.</p>
+          </div>
+          <div class="card" style="grid-column:1/-1">
+            <div class="flash"><b>Important exception:</b> graphite is a non-metal, but it <b>can conduct electricity</b>.</div>
+          </div>
+        </div>
+        <div class="slide-foot">Student prompt: Why does graphite make this rule tricky?</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="num">Slide 5</div>
+          <h2>Fast decision tree</h2>
+          <p>Use the clues one by one.</p>
+        </div>
+        <div class="slide-body">
+          <div class="card center">
+            <ul class="big-center-list" style="max-width:760px;width:100%">
+              <li><b>If the element is a gas</b> → it must be a <span class="nonmetal">non-metal</span>.</li>
+              <li><b>If the element is a liquid and silvery</b> → it is <span class="metal">mercury</span>.</li>
+              <li><b>If the element is a liquid and dark red</b> → it is <span class="nonmetal">bromine</span>.</li>
+              <li><b>If a solid conducts electricity</b> → it is either a <span class="metal">metal</span> or <span class="nonmetal">graphite</span>.</li>
+              <li><b>If a solid does not conduct electricity</b> → it is usually a <span class="nonmetal">non-metal</span>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="slide-foot">Teacher move: pause after each line and ask students to supply the answer.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="num">Slide 6</div>
+          <h2>Typical properties of <span class="metal">metals</span></h2>
+          <p>These help us describe and identify metals.</p>
+        </div>
+        <div class="slide-body grid-3">
+          <div class="card"><h3>Conductivity</h3><p>Good conductors of <b>electricity</b> and <b>heat</b>.</p></div>
+          <div class="card"><h3>Appearance</h3><p>Usually <b>shiny</b>.</p></div>
+          <div class="card"><h3>Shape</h3><p><b>Malleable</b> — can be beaten into shape.</p></div>
+          <div class="card"><h3>Wire-making</h3><p><b>Ductile</b> — can be drawn into wires.</p></div>
+          <div class="card"><h3>Sound</h3><p><b>Sonorous</b> — ring when struck.</p></div>
+          <div class="card"><h3>Temperature</h3><p>Usually <b>high melting points</b>.</p></div>
+        </div>
+        <div class="slide-foot">Exceptions mentioned in notes: alkali metals have low melting points; mercury has low melting point and is not sonorous.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="num">Slide 7</div>
+          <h2>Typical properties of <span class="nonmetal">non-metals</span></h2>
+          <p>Compare them with metals.</p>
+        </div>
+        <div class="slide-body grid-3">
+          <div class="card"><h3>Conductivity</h3><p>Poor conductors of <b>electricity</b>.</p></div>
+          <div class="card"><h3>Heat</h3><p>Poor conductors of <b>heat</b>.</p></div>
+          <div class="card"><h3>Appearance</h3><p>Usually <b>dull</b>.</p></div>
+          <div class="card"><h3>Strength</h3><p>Usually <b>brittle</b>.</p></div>
+          <div class="card"><h3>Temperature</h3><p>Usually <b>low melting points</b>.</p></div>
+          <div class="card"><h3>Watch out</h3><p><b>Graphite</b> conducts electricity. <b>Carbon</b> and <b>silicon</b> can have high melting points.</p></div>
+        </div>
+        <div class="slide-foot">Key language: “typical properties” ≠ “always true”.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="num">Slide 8</div>
+          <h2>Examples to remember</h2>
+          <p>You do not need to memorize every element today, but know some examples.</p>
+        </div>
+        <div class="slide-body dual">
+          <div class="card">
+            <h3 class="metal">Metals</h3>
+            <ul class="two-col-list">
+              <li>Aluminium (Al)</li><li>Copper (Cu)</li><li>Gold (Au)</li><li>Iron (Fe)</li><li>Mercury (Hg)</li><li>Silver (Ag)</li><li>Sodium (Na)</li><li>Zinc (Zn)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3 class="nonmetal">Non-metals</h3>
+            <ul class="two-col-list">
+              <li>Bromine (Br)</li><li>Carbon (C)</li><li>Chlorine (Cl)</li><li>Hydrogen (H)</li><li>Nitrogen (N)</li><li>Oxygen (O)</li><li>Phosphorus (P)</li><li>Sulphur (S)</li>
+            </ul>
+          </div>
+          <div class="card" style="grid-column:1/-1">
+            <h3 class="semi">Semi-metals</h3>
+            <div class="state-row">
+              <div class="pill">Boron (B)</div>
+              <div class="pill">Silicon (Si)</div>
+              <div class="pill">Noble gases are non-metals: Argon (Ar), Helium (He), Neon (Ne)</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">Good quick retrieval: ask students to name one metal and one non-metal.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="num">Slide 9</div>
+          <h2>Exception trap!</h2>
+          <p>Can you catch the wrong statements?</p>
+        </div>
+        <div class="slide-body grid-2">
+          <div class="card">
+            <h3>Statement A</h3>
+            <p class="big-prompt" style="font-size:2rem">All non-metals do not conduct electricity.</p>
+            <button onclick="toggleReveal(0)">Reveal</button>
+            <div class="reveal" data-reveal>
+              <div class="flash"><b>False.</b> Graphite is a non-metal that conducts electricity.</div>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Statement B</h3>
+            <p class="big-prompt" style="font-size:2rem">All metals are solids.</p>
+            <button onclick="toggleReveal(1)">Reveal</button>
+            <div class="reveal" data-reveal>
+              <div class="flash"><b>False.</b> Mercury is a metal, but it is liquid at room conditions.</div>
+            </div>
+          </div>
+          <div class="card" style="grid-column:1/-1">
+            <h3>Statement C</h3>
+            <p class="big-prompt" style="font-size:2rem">All non-metals are gases.</p>
+            <button onclick="toggleReveal(2)">Reveal</button>
+            <div class="reveal" data-reveal>
+              <div class="flash"><b>False.</b> Bromine is liquid. Carbon, phosphorus, sulphur and iodine are solids.</div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">These are perfect oral questions before students copy notes.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="num">Slide 10</div>
+          <h2>Mini practice</h2>
+          <p>Use the clues to classify the unknown elements.</p>
+        </div>
+        <div class="slide-body">
+          <table class="table">
+            <thead>
+              <tr><th>Unknown element</th><th>Clues</th><th>Your classification</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>A</td><td>Gas at room temperature</td><td>?</td></tr>
+              <tr><td>B</td><td>Liquid, shiny, conducts electricity</td><td>?</td></tr>
+              <tr><td>C</td><td>Black solid, conducts electricity</td><td>?</td></tr>
+              <tr><td>D</td><td>Solid, dull, does not conduct electricity</td><td>?</td></tr>
+            </tbody>
+          </table>
+          <div style="margin-top:18px">
+            <button onclick="toggleReveal(3)">Show suggested answers</button>
+            <div class="reveal" data-reveal>
+              <div class="flash">
+                A: non-metal &nbsp; | &nbsp; B: mercury, so metal &nbsp; | &nbsp; C: graphite, non-metal &nbsp; | &nbsp; D: non-metal
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">Teacher move: let students explain the evidence, not just the answer.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <div class="slide-inner">
+        <div class="slide-head">
+          <div class="num">Slide 11</div>
+          <h2>Summary</h2>
+          <p>What should you remember from pp. 7-8?</p>
+        </div>
+        <div class="slide-body center">
+          <div style="max-width:880px;width:100%">
+            <ul class="big-center-list">
+              <li>Elements can be classified by <b>physical state</b>.</li>
+              <li>Elements can also be classified into <b>metals, non-metals and semi-metals</b>.</li>
+              <li>A simple test is <b>electrical conductivity</b>.</li>
+              <li>Metals and non-metals have different <b>typical properties</b>.</li>
+              <li>Always remember the important <b>exceptions</b>: <b>mercury</b>, <b>bromine</b> and <b>graphite</b>.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="slide-foot">Exit check: “Name one exception and explain why it is an exception.”</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let current = 0;
+
+    function renderProgress(){
+      const wrap = document.getElementById('progress');
+      if(!wrap) return;
+      wrap.innerHTML = '';
+      slides.forEach((_,i)=>{
+        const d = document.createElement('div');
+        d.className = 'dot' + (i===current ? ' active' : '');
+        wrap.appendChild(d);
+      });
+    }
+
+    function showSlide(index){
+      if(index < 0) index = 0;
+      if(index >= slides.length) index = slides.length - 1;
+      slides[current].classList.remove('active');
+      current = index;
+      slides[current].classList.add('active');
+      renderProgress();
+    }
+    function nextSlide(){ showSlide(current + 1); }
+    function prevSlide(){ showSlide(current - 1); }
+    function toggleFullscreen(){
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+    function toggleReveal(i){
+      const reveals = document.querySelectorAll('[data-reveal]');
+      if(reveals[i]) reveals[i].classList.toggle('show');
+    }
+
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); nextSlide(); }
+      if(e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+      if(e.key.toLowerCase() === 'f') { toggleFullscreen(); }
+    });
+
+    renderProgress();
+  </script>
+</body>
+</html>

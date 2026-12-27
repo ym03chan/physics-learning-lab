@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Specific Heat Capacity Simulation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @keyframes heatWave {
+            0% { transform: translateY(0); opacity: 0.7; }
+            100% { transform: translateY(-20px); opacity: 0; }
+        }
+        
+        .heat-wave {
+            animation: heatWave 1.5s infinite;
+        }
+        
+        .thermometer-fill {
+            transition: height 0.5s ease;
+        }
+        
+        .container-content {
+            transition: background-color 0.5s ease;
+        }
+        
+        /* Dark mode styles */
+        .dark .bg-white {
+            background-color: #181818;
+            color: #ffffff;
+        }
+        
+        .dark .bg-gray-100 {
+            background-color: #222222;
+        }
+        
+        .dark .bg-gray-200 {
+            background-color: #333333;
+        }
+        
+        .dark .border-gray-300 {
+            border-color: #444444;
+        }
+        
+        .dark .text-gray-700 {
+            color: #dddddd;
+        }
+        
+        .dark .shadow-md {
+            box-shadow: 0 4px 6px -1px rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-700 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold text-center mb-8">Specific Heat Capacity Simulation</h1>
+        
+        <!-- Control Panel -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Material Selection -->
+            <div class="bg-white rounded-lg shadow-md p-4">
+                <h2 class="text-xl font-semibold mb-4">Material Selection</h2>
+                <div class="grid grid-cols-2 gap-2">
+                    <button id="water" class="material-btn bg-blue-500 hover:bg-blue-600 text-white py-2 px-4 rounded-md transition">Water</button>
+                    <button id="iron" class="material-btn bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 rounded-md transition">Iron</button>
+                    <button id="aluminum" class="material-btn bg-gray-300 hover:bg-gray-400 text-gray-800 py-2 px-4 rounded-md transition">Aluminum</button>
+                    <button id="sand" class="material-btn bg-yellow-500 hover:bg-yellow-600 text-white py-2 px-4 rounded-md transition">Sand</button>
+                </div>
+                <div class="mt-4">
+                    <p class="text-sm">Current Material: <span id="current-material" class="font-semibold">None</span></p>
+                    <p class="text-sm">Specific Heat: <span id="specific-heat" class="font-semibold">None</span> J/kg·°C</p>
+                </div>
+            </div>
+            
+            <!-- Heat Control -->
+            <div class="bg-white rounded-lg shadow-md p-4">
+                <h2 class="text-xl font-semibold mb-4">Heat Control</h2>
+                <div class="mb-4">
+                    <label for="power-slider" class="block text-sm mb-1">Heater Power: <span id="power-value">1000</span> Watts</label>
+                    <input type="range" id="power-slider" min="500" max="2000" step="100" value="1000" class="w-full">
+                </div>
+                <div class="flex space-x-2">
+                    <button id="heat-button" class="bg-red-500 hover:bg-red-600 text-white py-2 px-4 rounded-md transition flex-1 disabled:opacity-50 disabled:cursor-not-allowed">Start Heating</button>
+                    <button id="reset-button" class="bg-gray-500 hover:bg-gray-600 text-white py-2 px-4 rounded-md transition flex-1">Reset</button>
+                </div>
+            </div>
+            
+            <!-- Temperature Display -->
+            <div class="bg-white rounded-lg shadow-md p-4">
+                <h2 class="text-xl font-semibold mb-4">Temperature</h2>
+                <div class="flex items-center justify-between">
+                    <div class="text-center">
+                        <p class="text-4xl font-bold" id="temperature-display">25.0</p>
+                        <p class="text-sm">°C</p>
+                    </div>
+                    <div class="thermometer h-32 w-8 bg-gray-200 rounded-full relative overflow-hidden flex justify-center">
+                        <div id="thermometer-fill" class="thermometer-fill absolute bottom-0 w-6 bg-red-500 rounded-full" style="height: 20%;"></div>
+                    </div>
+                </div>
+                <div class="mt-4">
+                    <p class="text-sm">Time: <span id="time-display" class="font-semibold">0</span> seconds</p>
+                    <p class="text-sm">Energy Added: <span id="energy-display" class="font-semibold">0</span> Joules</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Visualization and Graph -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Visualization -->
+            <div class="bg-white rounded-lg shadow-md p-4 aspect-video relative">
+                <h2 class="text-xl font-semibold mb-4">Visualization</h2>
+                <div class="flex flex-col items-center justify-center h-64">
+                    <!-- Container -->
+                    <div class="relative w-32 h-40 border-2 border-gray-300 rounded-md overflow-hidden">
+                        <div id="container-content" class="container-content absolute inset-0 bg-gray-100"></div>
+                    </div>
+                    
+                    <!-- Heater -->
+                    <div class="mt-4 relative">
+                        <div class="w-40 h-6 bg-gray-400 rounded-md flex justify-center">
+                            <div class="w-20 h-2 bg-red-500 mt-2"></div>
+                        </div>
+                        <div id="heat-waves" class="hidden">
+                            <div class="heat-wave absolute left-12 bottom-6 w-4 h-4 bg-red-500 opacity-70 rounded-full" style="animation-delay: 0s;"></div>
+                            <div class="heat-wave absolute left-16 bottom-6 w-4 h-4 bg-red-500 opacity-70 rounded-full" style="animation-delay: 0.5s;"></div>
+                            <div class="heat-wave absolute left-20 bottom-6 w-4 h-4 bg-red-500 opacity-70 rounded-full" style="animation-delay: 1s;"></div>
+                            <div class="heat-wave absolute left-24 bottom-6 w-4 h-4 bg-red-500 opacity-70 rounded-full" style="animation-delay: 0.25s;"></div>
+                            <div class="heat-wave absolute left-28 bottom-6 w-4 h-4 bg-red-500 opacity-70 rounded-full" style="animation-delay: 0.75s;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Graph -->
+            <div class="bg-white rounded-lg shadow-md p-4">
+                <h2 class="text-xl font-semibold mb-4">Temperature vs. Time</h2>
+                <div class="h-64">
+                    <canvas id="temperature-chart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Educational Information -->
+        <div class="mt-8 bg-white rounded-lg shadow-md p-6">
+            <h2 class="text-xl font-semibold mb-4">Understanding Specific Heat Capacity</h2>
+            <p class="mb-4">Specific heat capacity (c) is the amount of heat energy required to raise the temperature of 1kg of a substance by 1°C.</p>
+            <div class="bg-gray-100 p-4 rounded-md">
+                <p class="font-semibold">The temperature change is calculated using:</p>
+                <p class="font-mono my-2">ΔT = (P × t) / (m × c)</p>
+                <p>Where:</p>
+                <ul class="list-disc list-inside ml-4">
+                    <li>P = power of the heater (Watts)</li>
+                    <li>t = time (seconds)</li>
+                    <li>m = mass (kg)</li>
+                    <li>c = specific heat capacity (J/kg·°C)</li>
+                </ul>
+            </div>
+            <div class="mt-4">
+                <p class="mb-2">Materials with lower specific heat capacity heat up faster with the same energy input.</p>
+                <p>Examples:</p>
+                <ul class="list-disc list-inside ml-4">
+                    <li>Water (4184 J/kg·°C): Heats up slowly, which is why lakes take a long time to warm up in summer.</li>
+                    <li>Iron (450 J/kg·°C): Heats up quickly, which is why metal objects become hot to touch in sunlight.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Check for dark mode preference
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+        
+        // Simulation parameters
+        const materials = {
+            water: { name: "Water", specificHeat: 4184, color: "rgb(173, 216, 230)", hoverColor: "rgb(143, 186, 200)" },
+            iron: { name: "Iron", specificHeat: 450, color: "rgb(160, 160, 160)", hoverColor: "rgb(130, 130, 130)" },
+            aluminum: { name: "Aluminum", specificHeat: 900, color: "rgb(211, 211, 211)", hoverColor: "rgb(181, 181, 181)" },
+            sand: { name: "Sand", specificHeat: 830, color: "rgb(240, 230, 140)", hoverColor: "rgb(210, 200, 110)" }
+        };
+        
+        let selectedMaterial = null;
+        let mass = 1; // kg (fixed for simplicity)
+        let power = 1000; // Watts
+        let temperature = 25; // Starting temperature (°C)
+        let time = 0; // seconds
+        let heaterOn = false;
+        let simulationInterval;
+        let energyAdded = 0; // Joules
+        
+        // DOM elements
+        const currentMaterialElement = document.getElementById('current-material');
+        const specificHeatElement = document.getElementById('specific-heat');
+        const powerSlider = document.getElementById('power-slider');
+        const powerValueElement = document.getElementById('power-value');
+        const heatButton = document.getElementById('heat-button');
+        const resetButton = document.getElementById('reset-button');
+        const temperatureDisplay = document.getElementById('temperature-display');
+        const timeDisplay = document.getElementById('time-display');
+        const energyDisplay = document.getElementById('energy-display');
+        const thermometerFill = document.getElementById('thermometer-fill');
+        const containerContent = document.getElementById('container-content');
+        const heatWaves = document.getElementById('heat-waves');
+        
+        // Initialize Chart.js
+        const ctx = document.getElementById('temperature-chart').getContext('2d');
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [],
+                datasets: [{
+                    label: 'Temperature (°C)',
+                    backgroundColor: 'rgba(93, 92, 222, 0.2)',
+                    borderColor: 'rgba(93, 92, 222, 1)',
+                    data: [],
+                    fill: true,
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Time (seconds)'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Temperature (°C)'
+                        },
+                        min: 20,
+                        max: 100
+                    }
+                }
+            }
+        });
+        
+        // Event listeners for material buttons
+        document.querySelectorAll('.material-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                selectMaterial(button.id);
+            });
+        });
+        
+        // Power slider event listener
+        powerSlider.addEventListener('input', () => {
+            power = parseInt(powerSlider.value);
+            powerValueElement.textContent = power;
+        });
+        
+        // Heat button event listener
+        heatButton.addEventListener('click', toggleHeating);
+        
+        // Reset button event listener
+        resetButton.addEventListener('click', resetSimulation);
+        
+        // Disable heat button initially
+        heatButton.disabled = true;
+        
+        // Functions
+        function selectMaterial(materialId) {
+            selectedMaterial = materials[materialId];
+            currentMaterialElement.textContent = selectedMaterial.name;
+            specificHeatElement.textContent = selectedMaterial.specificHeat;
+            
+            // Update container color
+            containerContent.style.backgroundColor = selectedMaterial.color;
+            
+            // Enable heat button
+            heatButton.disabled = false;
+            
+            // Update chart label
+            chart.data.datasets[0].label = `${selectedMaterial.name} Temperature (°C)`;
+            chart.update();
+        }
+        
+        function toggleHeating() {
+            if (heaterOn) {
+                // Stop heating
+                clearInterval(simulationInterval);
+                heaterOn = false;
+                heatButton.textContent = "Start Heating";
+                heatButton.classList.remove("bg-green-500", "hover:bg-green-600");
+                heatButton.classList.add("bg-red-500", "hover:bg-red-600");
+                
+                // Hide heat waves
+                heatWaves.classList.add("hidden");
+            } else {
+                // Start heating
+                heaterOn = true;
+                heatButton.textContent = "Stop Heating";
+                heatButton.classList.remove("bg-red-500", "hover:bg-red-600");
+                heatButton.classList.add("bg-green-500", "hover:bg-green-600");
+                
+                // Show heat waves
+                heatWaves.classList.remove("hidden");
+                
+                // Start simulation interval
+                simulationInterval = setInterval(updateSimulation, 1000);
+            }
+        }
+        
+        function updateSimulation() {
+            // Increment time
+            time++;
+            
+            // Calculate energy added this interval (J = W * s)
+            const energyThisInterval = power; // Energy in joules for 1 second
+            energyAdded += energyThisInterval;
+            
+            // Calculate temperature change using the formula: ΔT = Q/(m*c)
+            const deltaT = energyThisInterval / (mass * selectedMaterial.specificHeat);
+            temperature += deltaT;
+            
+            // Update displays
+            updateDisplays();
+            
+            // Add data to chart
+            addDataPoint(time, temperature);
+            
+            // Visual effects based on temperature
+            updateVisualEffects();
+        }
+        
+        function updateDisplays() {
+            temperatureDisplay.textContent = temperature.toFixed(1);
+            timeDisplay.textContent = time;
+            energyDisplay.textContent = energyAdded.toFixed(0);
+            
+            // Update thermometer fill
+            const fillPercentage = ((temperature - 25) / 75) * 100;
+            thermometerFill.style.height = `${Math.min(Math.max(fillPercentage, 0), 100)}%`;
+            
+            // Adjust thermometer color based on temperature
+            if (temperature > 75) {
+                thermometerFill.style.backgroundColor = "rgb(220, 38, 38)"; // Bright red for hot
+            } else if (temperature > 50) {
+                thermometerFill.style.backgroundColor = "rgb(239, 68, 68)"; // Red
+            } else {
+                thermometerFill.style.backgroundColor = "rgb(252, 165, 165)"; // Light red for cooler
+            }
+        }
+        
+        function addDataPoint(time, temp) {
+            chart.data.labels.push(time);
+            chart.data.datasets[0].data.push(temp);
+            
+            // Only show last 30 data points for better visualization
+            if (chart.data.labels.length > 30) {
+                chart.data.labels.shift();
+                chart.data.datasets[0].data.shift();
+            }
+            
+            // Adjust y-axis if needed
+            if (temp > chart.options.scales.y.max - 10) {
+                chart.options.scales.y.max = Math.ceil(temp / 10) * 10 + 20;
+            }
+            
+            chart.update();
+        }
+        
+        function updateVisualEffects() {
+            // Change material appearance based on temperature
+            const heatIntensity = (temperature - 25) / 75; // 0 to 1 scale
+            
+            if (selectedMaterial.name === "Water") {
+                // Water starts to look like it's bubbling at higher temperatures
+                if (temperature > 70) {
+                    containerContent.innerHTML = Array(Math.floor((temperature - 70) / 5) + 1)
+                        .fill('•')
+                        .map(() => `<div class="absolute rounded-full bg-white w-2 h-2" 
+                                      style="left: ${Math.random() * 100}%; bottom: ${Math.random() * 100}%; 
+                                      animation: heatWave ${Math.random() * 1 + 0.5}s infinite;"></div>`)
+                        .join('');
+                } else {
+                    containerContent.innerHTML = '';
+                }
+            } else {
+                // Other materials just change color intensity
+                const baseColor = selectedMaterial.color.match(/\d+/g).map(Number);
+                const redTint = Math.min(255, baseColor[0] + (heatIntensity * 100));
+                containerContent.style.backgroundColor = 
+                    `rgb(${redTint}, ${Math.max(0, baseColor[1] - (heatIntensity * 50))}, ${Math.max(0, baseColor[2] - (heatIntensity * 50))})`;
+            }
+        }
+        
+        function resetSimulation() {
+            // Stop heating if active
+            if (heaterOn) {
+                clearInterval(simulationInterval);
+                heaterOn = false;
+                heatButton.textContent = "Start Heating";
+                heatButton.classList.remove("bg-green-500", "hover:bg-green-600");
+                heatButton.classList.add("bg-red-500", "hover:bg-red-600");
+                heatWaves.classList.add("hidden");
+            }
+            
+            // Reset values
+            temperature = 25;
+            time = 0;
+            energyAdded = 0;
+            
+            // Reset displays
+            updateDisplays();
+            
+            // Reset container appearance
+            containerContent.innerHTML = '';
+            if (selectedMaterial) {
+                containerContent.style.backgroundColor = selectedMaterial.color;
+            }
+            
+            // Reset chart
+            chart.data.labels = [];
+            chart.data.datasets[0].data = [];
+            chart.options.scales.y.max = 100;
+            chart.update();
+        }
+    </script>
+</body>
+</html>

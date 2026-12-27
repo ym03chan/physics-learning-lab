@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Uniform Circular Motion Explorer</title>
+<style>
+  :root{
+    --bg:#f6f8fb; --card:#ffffff; --ink:#1f2937; --muted:#6b7280; --accent:#2563eb;
+    --accent2:#0f766e; --line:#d1d5db; --soft:#eef2ff; --warn:#fff7ed;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:var(--bg);}
+  .app{max-width:1200px;margin:0 auto;padding:16px;}
+  .screen{display:none}.screen.active{display:block}
+  .hero{background:linear-gradient(135deg,#eff6ff,#ecfeff);border:1px solid var(--line);border-radius:20px;padding:24px;box-shadow:0 4px 18px rgba(0,0,0,.05);}
+  h1,h2,h3{margin:0 0 10px}
+  h1{font-size:clamp(28px,4vw,42px)} h2{font-size:clamp(22px,3vw,30px)} h3{font-size:clamp(18px,2vw,22px)}
+  p{line-height:1.5}.muted{color:var(--muted)}
+  .grid{display:grid;gap:16px}.home-grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr));margin-top:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 4px 16px rgba(0,0,0,.04);}
+  .two-col{grid-template-columns:minmax(280px,390px) 1fr;align-items:start}
+  @media(max-width:900px){.two-col{grid-template-columns:1fr}}
+  .btn{border:none;border-radius:14px;padding:12px 16px;font-size:16px;font-weight:700;cursor:pointer;background:var(--accent);color:#fff;box-shadow:0 4px 10px rgba(37,99,235,.2)}
+  .btn.soft{background:#e0e7ff;color:#1e3a8a;box-shadow:none}
+  .btn.green{background:#0f766e;box-shadow:0 4px 10px rgba(15,118,110,.18)}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+  .pill{display:inline-block;background:#eef2ff;color:#312e81;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:700;margin:3px 6px 0 0}
+  .control{margin:14px 0}
+  .control label{display:flex;justify-content:space-between;gap:10px;font-weight:700;margin-bottom:6px}
+  input[type=range]{width:100%;height:34px}
+  .readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin-top:12px}
+  .mini{background:#f9fafb;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .value{font-size:24px;font-weight:800;margin-top:4px}
+  .formula{background:var(--soft);border-left:5px solid var(--accent);padding:12px 14px;border-radius:12px;margin-top:12px;font-size:18px;overflow:auto}
+  .tip{background:var(--warn);border:1px solid #fed7aa;border-radius:14px;padding:12px 14px;margin-top:12px}
+  svg{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--line);border-radius:16px}
+  .backbar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+  .quiz{margin-top:12px;display:grid;gap:10px}
+  .quiz button{text-align:left;width:100%;background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  .ok{color:#166534;font-weight:700}.bad{color:#b91c1c;font-weight:700}
+  .footer-note{text-align:center;color:var(--muted);font-size:13px;padding:16px 0 10px}
+  .small{font-size:14px}
+</style>
+</head>
+<body>
+<div class="app">
+
+<section id="home" class="screen active">
+  <div class="hero">
+    <h1>Uniform Circular Motion Explorer</h1>
+    <p><strong>Designed for your first lesson on Chapter 9:</strong> radians, angular displacement, angular speed, linear speed, and the link <strong>v = rω</strong>.</p>
+    <p class="muted">Touch-friendly, projector-friendly, and self-contained. Start from the home page, then jump to either module.</p>
+    <div class="btn-row">
+      <button class="btn" onclick="showScreen('module1')">1. Radians &amp; θ = s / r</button>
+      <button class="btn green" onclick="showScreen('module2')">2. Angular vs Linear (ω and v = rω)</button>
+    </div>
+  </div>
+
+  <div class="grid home-grid">
+    <div class="card">
+      <h3>Module 1</h3>
+      <p><strong>Radians &amp; arc length</strong></p>
+      <p>Students can see how arc length <strong>s</strong>, radius <strong>r</strong>, and angular displacement <strong>θ</strong> are related.</p>
+      <div><span class="pill">θ = s / r</span><span class="pill">1 rad when s = r</span><span class="pill">1 revolution = 2π rad</span></div>
+    </div>
+    <div class="card">
+      <h3>Module 2</h3>
+      <p><strong>Angular vs linear quantities</strong></p>
+      <p>Two riders move on the same rotating platform. Students compare <strong>same θ</strong>, <strong>same ω</strong>, but <strong>different v</strong>.</p>
+      <div><span class="pill">ω = θ / t</span><span class="pill">v = rω</span><span class="pill">outer rider is faster</span></div>
+    </div>
+    <div class="card">
+      <h3>Suggested teaching route</h3>
+      <p class="small">Start with Module 1 to build radians from geometry. Then move to Module 2 to show how the same circular motion can be described using angular and linear quantities.</p>
+    </div>
+    <div class="card">
+      <h3>Quick class prompts</h3>
+      <ul class="small">
+        <li>If the arc length equals the radius, what is θ?</li>
+        <li>Who has the same angular displacement?</li>
+        <li>Who travels farther in the same time?</li>
+        <li>Why does the outer rider have a greater linear speed?</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="module1" class="screen">
+  <div class="backbar">
+    <h2>1. Radians &amp; θ = s / r</h2>
+    <div class="btn-row">
+      <button class="btn soft" onclick="showScreen('home')">← Home</button>
+      <button class="btn soft" onclick="setPreset('oneRad')">Set s = r</button>
+      <button class="btn soft" onclick="setPreset('quarter')">Quarter turn</button>
+      <button class="btn soft" onclick="setPreset('half')">Half turn</button>
+      <button class="btn soft" onclick="setPreset('full')">Full turn</button>
+    </div>
+  </div>
+
+  <div class="grid two-col">
+    <div class="card">
+      <h3>Controls</h3>
+      <div class="control">
+        <label><span>Radius r (m)</span><span id="rVal">2.0 m</span></label>
+        <input id="radiusSlider" type="range" min="0.5" max="5.0" step="0.1" value="2.0" oninput="updateModule1()">
+      </div>
+      <div class="control">
+        <label><span>Angle θ (degrees)</span><span id="degVal">57.3°</span></label>
+        <input id="angleSlider" type="range" min="0" max="360" step="1" value="57.3" oninput="updateModule1()">
+      </div>
+
+      <div class="readout">
+        <div class="mini"><div class="muted">θ (radians)</div><div class="value" id="thetaRad">1.000</div></div>
+        <div class="mini"><div class="muted">Arc length s</div><div class="value" id="arcLen">2.00 m</div></div>
+        <div class="mini"><div class="muted">s / r</div><div class="value" id="srRatio">1.000</div></div>
+        <div class="mini"><div class="muted">Revolutions</div><div class="value" id="revVal">0.159</div></div>
+      </div>
+
+      <div class="formula">θ = s / r &nbsp;&nbsp;&nbsp; ⇔ &nbsp;&nbsp;&nbsp; s = rθ</div>
+      <div class="tip" id="oneRadTip"><strong>Teaching note:</strong> When <strong>s = r</strong>, the angle is <strong>1 rad</strong>.</div>
+
+      <div class="quiz">
+        <h3>Mini check</h3>
+        <button class="btn quiz-btn" onclick="checkM1(1)">If θ = 2π rad, the object has completed one revolution.</button>
+        <button class="btn quiz-btn" onclick="checkM1(2)">If two objects turn through the same angle, they must travel the same distance.</button>
+        <div id="m1Feedback" class="small"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <svg id="svg1" viewBox="0 0 720 520" aria-label="Radian diagram">
+        <rect x="0" y="0" width="720" height="520" fill="#ffffff"></rect>
+        <circle cx="360" cy="270" r="170" fill="#f9fafb" stroke="#d1d5db" stroke-width="2"></circle>
+        <path id="arcPath" d="" fill="none" stroke="#2563eb" stroke-width="8" stroke-linecap="round"></path>
+        <path id="innerThetaArc1" d="" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round"></path>
+        <line id="radius1" x1="360" y1="270" x2="530" y2="270" stroke="#0f172a" stroke-width="3"></line>
+        <line id="radius2" x1="360" y1="270" x2="451" y2="130" stroke="#0f172a" stroke-width="3"></line>
+        <circle id="pointStart" cx="530" cy="270" r="6" fill="#0f172a"></circle>
+        <circle id="pointEnd" cx="451" cy="130" r="6" fill="#0f172a"></circle>
+        <text x="345" y="258" font-size="22" fill="#111827">O</text>
+        <text id="labelTheta" x="412" y="245" font-size="28" fill="#2563eb">θ</text>
+        <text id="labelS" x="500" y="184" font-size="22" fill="#2563eb">s</text>
+        <text x="50" y="60" font-size="28" fill="#111827" font-weight="700">Radian Builder</text>
+        <text x="50" y="90" font-size="18" fill="#4b5563">Blue arc = distance travelled along the circle</text>
+        <text x="50" y="116" font-size="18" fill="#4b5563">Black lines = radii</text>
+        <text x="45" y="430" font-size="24" fill="#111827" font-weight="700">Key idea:</text>
+        <text x="45" y="462" font-size="22" fill="#111827">The angle in radians tells us how many</text>
+        <text x="45" y="490" font-size="22" fill="#111827">radius-lengths of arc have been swept out.</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section id="module2" class="screen">
+  <div class="backbar">
+    <h2>2. Angular vs Linear: ω and v = rω</h2>
+    <div class="btn-row">
+      <button class="btn soft" onclick="showScreen('home')">← Home</button>
+      <button id="playBtn" class="btn soft" onclick="togglePlay()">Pause</button>
+      <button class="btn soft" onclick="resetModule2()">Reset</button>
+    </div>
+  </div>
+
+  <div class="grid two-col">
+    <div class="card">
+      <h3>Controls</h3>
+      <div class="control">
+        <label><span>Angular speed ω (rad s⁻¹)</span><span id="omegaVal">0.80 rad s⁻¹</span></label>
+        <input id="omegaSlider" type="range" min="0.2" max="2.0" step="0.05" value="0.8" oninput="updateModule2Readout()">
+      </div>
+      <div class="control">
+        <label><span>Inner radius r₁ (m)</span><span id="r1Val">1.5 m</span></label>
+        <input id="r1Slider" type="range" min="0.5" max="3.0" step="0.1" value="1.5" oninput="updateModule2Readout()">
+      </div>
+      <div class="control">
+        <label><span>Outer radius r₂ (m)</span><span id="r2Val">3.0 m</span></label>
+        <input id="r2Slider" type="range" min="1.0" max="4.5" step="0.1" value="3.0" oninput="updateModule2Readout()">
+      </div>
+
+      <div class="readout">
+        <div class="mini"><div class="muted">Angular displacement θ</div><div class="value" id="theta2Val">0.00 rad</div></div>
+        <div class="mini"><div class="muted">Time t</div><div class="value" id="time2Val">0.0 s</div></div>
+        <div class="mini"><div class="muted">Inner speed v₁</div><div class="value" id="v1Val">1.20 m s⁻¹</div></div>
+        <div class="mini"><div class="muted">Outer speed v₂</div><div class="value" id="v2Val">2.40 m s⁻¹</div></div>
+      </div>
+
+      <div class="formula">ω = θ / t &nbsp;&nbsp;&nbsp; and &nbsp;&nbsp;&nbsp; v = rω</div>
+      <div class="tip"><strong>Key observation:</strong> The two riders always have the same <strong>θ</strong> and the same <strong>ω</strong>, but the rider at larger <strong>r</strong> has the greater linear speed <strong>v</strong>.</div>
+
+      <div class="quiz">
+        <h3>Mini check</h3>
+        <button class="btn quiz-btn" onclick="checkM2(1)">If two riders are fixed on the same rigid merry-go-round, they have the same angular speed.</button>
+        <button class="btn quiz-btn" onclick="checkM2(2)">If two riders are fixed on the same rigid merry-go-round, they must have the same linear speed.</button>
+        <div id="m2Feedback" class="small"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <svg id="svg2" viewBox="0 0 760 560" aria-label="Merry-go-round diagram">
+        <rect x="0" y="0" width="760" height="560" fill="#ffffff"></rect>
+        <text x="40" y="50" font-size="28" fill="#111827" font-weight="700">Two riders on the same rotating platform</text>
+        <text x="40" y="80" font-size="18" fill="#4b5563">Red rider is farther from the centre, so red rider moves faster linearly.</text>
+        <circle cx="380" cy="300" r="220" fill="#f9fafb" stroke="#d1d5db" stroke-width="2"></circle>
+        <circle id="orbit2" cx="380" cy="300" r="150" fill="none" stroke="#dbeafe" stroke-width="2" stroke-dasharray="8,8"></circle>
+        <circle id="orbit1" cx="380" cy="300" r="75" fill="none" stroke="#dcfce7" stroke-width="2" stroke-dasharray="8,8"></circle>
+        <line id="radLine1" x1="380" y1="300" x2="455" y2="300" stroke="#16a34a" stroke-width="3"></line>
+        <line id="radLine2" x1="380" y1="300" x2="530" y2="300" stroke="#dc2626" stroke-width="3"></line>
+        <circle cx="380" cy="300" r="5" fill="#111827"></circle>
+        <text x="388" y="292" font-size="22" fill="#111827">O</text>
+        <circle id="rider1" cx="455" cy="300" r="10" fill="#16a34a"></circle>
+        <circle id="rider2" cx="530" cy="300" r="10" fill="#dc2626"></circle>
+        <line id="tan1" x1="455" y1="300" x2="455" y2="255" stroke="#16a34a" stroke-width="4" marker-end="url(#arrowGreen)"></line>
+        <line id="tan2" x1="530" y1="300" x2="530" y2="220" stroke="#dc2626" stroke-width="4" marker-end="url(#arrowRed)"></line>
+        <path id="thetaArc2" d="" fill="none" stroke="#2563eb" stroke-width="6" stroke-linecap="round"></path>
+        <text id="thetaText2" x="470" y="250" font-size="26" fill="#2563eb">θ</text>
+        <text id="labelr1" x="420" y="290" font-size="20" fill="#16a34a">r₁</text>
+        <text id="labelr2" x="450" y="290" font-size="20" fill="#dc2626">r₂</text>
+        <text id="labelv1" x="472" y="248" font-size="20" fill="#16a34a">v₁</text>
+        <text id="labelv2" x="545" y="212" font-size="20" fill="#dc2626">v₂</text>
+        <defs>
+          <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#16a34a"></path></marker>
+          <marker id="arrowRed" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#dc2626"></path></marker>
+        </defs>
+        <text x="40" y="480" font-size="22" fill="#111827" font-weight="700">What stays the same?</text>
+        <text x="40" y="510" font-size="20" fill="#111827">Angular displacement θ and angular speed ω</text>
+        <text x="40" y="542" font-size="20" fill="#111827">What changes? Linear speed v = rω</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<div class="footer-note">Standalone HTML for classroom use • Updated bug-fixed version</div>
+</div>
+
+<script>
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='module1') updateModule1();
+  if(id==='module2') updateModule2Readout();
+}
+function polar(cx, cy, r, angDeg){
+  const a = angDeg * Math.PI / 180;
+  return {x: cx + r*Math.cos(a), y: cy - r*Math.sin(a)};
+}
+function polyArcPath(cx, cy, r, startDeg, endDeg, hintSteps=60){
+  const sweep = endDeg - startDeg;
+  const n = Math.max(2, Math.ceil(Math.abs(sweep) / 4), hintSteps);
+  let d = "";
+  for(let i=0;i<=n;i++){
+    const a = startDeg + (sweep * i / n);
+    const p = polar(cx, cy, r, a);
+    d += (i===0 ? "M " : " L ") + p.x + " " + p.y;
+  }
+  return d;
+}
+function radialLabelPos(cx, cy, px, py, offset){
+  const mx = (cx + px) / 2, my = (cy + py) / 2;
+  const dx = px - cx, dy = py - cy;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len;
+  return {x: mx + nx*offset, y: my + ny*offset};
+}
+function tangentLabelPos(px, py, qx, qy, offset){
+  const mx = (px + qx) / 2, my = (py + qy) / 2;
+  const dx = qx - px, dy = qy - py;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len;
+  return {x: mx + nx*offset, y: my + ny*offset};
+}
+
+function updateModule1(){
+  const r = parseFloat(document.getElementById('radiusSlider').value);
+  const deg = parseFloat(document.getElementById('angleSlider').value);
+  const theta = deg * Math.PI / 180;
+  const s = r * theta;
+  const rev = theta / (2*Math.PI);
+  document.getElementById('rVal').textContent = r.toFixed(1) + ' m';
+  document.getElementById('degVal').textContent = deg.toFixed(1) + '°';
+  document.getElementById('thetaRad').textContent = theta.toFixed(3);
+  document.getElementById('arcLen').textContent = s.toFixed(2) + ' m';
+  document.getElementById('srRatio').textContent = (s/r).toFixed(3);
+  document.getElementById('revVal').textContent = rev.toFixed(3);
+
+  const cx=360, cy=270, R=170;
+  const p = polar(cx, cy, R, deg);
+  document.getElementById('arcPath').setAttribute('d', polyArcPath(cx, cy, R, 0, deg, 50));
+  document.getElementById('innerThetaArc1').setAttribute('d', polyArcPath(cx, cy, 45, 0, deg, 30));
+  document.getElementById('radius2').setAttribute('x2', p.x);
+  document.getElementById('radius2').setAttribute('y2', p.y);
+  document.getElementById('pointEnd').setAttribute('cx', p.x);
+  document.getElementById('pointEnd').setAttribute('cy', p.y);
+
+  const thetaPos = polar(cx, cy, 78, Math.max(8, deg/2));
+  document.getElementById('labelTheta').setAttribute('x', thetaPos.x);
+  document.getElementById('labelTheta').setAttribute('y', thetaPos.y);
+  const sPos = polar(cx, cy, R + 28, Math.max(8, deg/2));
+  document.getElementById('labelS').setAttribute('x', sPos.x);
+  document.getElementById('labelS').setAttribute('y', sPos.y);
+
+  const tip=document.getElementById('oneRadTip');
+  if(Math.abs(theta-1)<0.05){
+    tip.innerHTML='<strong>Nice!</strong> Here <strong>θ ≈ 1 rad</strong>, so the arc length is about equal to the radius: <strong>s ≈ r</strong>.';
+  } else {
+    tip.innerHTML='<strong>Teaching note:</strong> When <strong>s = r</strong>, the angle is <strong>1 rad</strong>.';
+  }
+}
+function setPreset(type){
+  if(type==='oneRad') document.getElementById('angleSlider').value=(180/Math.PI).toFixed(1);
+  else if(type==='quarter') document.getElementById('angleSlider').value=90;
+  else if(type==='half') document.getElementById('angleSlider').value=180;
+  else if(type==='full') document.getElementById('angleSlider').value=360;
+  updateModule1();
+}
+function checkM1(n){
+  const out=document.getElementById('m1Feedback');
+  if(n===1) out.innerHTML='<span class="ok">Correct.</span> One full revolution corresponds to <strong>2π rad</strong>.';
+  else out.innerHTML='<span class="bad">False.</span> Same angle does <strong>not</strong> necessarily mean the same distance; distance also depends on the radius because <strong>s = rθ</strong>.';
+}
+
+let theta2=0, running=true, lastTs=null;
+function updateModule2Readout(){
+  const omega=parseFloat(document.getElementById('omegaSlider').value);
+  let r1=parseFloat(document.getElementById('r1Slider').value);
+  let r2=parseFloat(document.getElementById('r2Slider').value);
+  if(r2<=r1+0.1){ r2 = r1 + 0.1; document.getElementById('r2Slider').value = r2.toFixed(1); }
+  document.getElementById('omegaVal').textContent=omega.toFixed(2)+' rad s⁻¹';
+  document.getElementById('r1Val').textContent=r1.toFixed(1)+' m';
+  document.getElementById('r2Val').textContent=r2.toFixed(1)+' m';
+  document.getElementById('theta2Val').textContent=theta2.toFixed(2)+' rad';
+  document.getElementById('time2Val').textContent=(theta2/omega).toFixed(1)+' s';
+  document.getElementById('v1Val').textContent=(r1*omega).toFixed(2)+' m s⁻¹';
+  document.getElementById('v2Val').textContent=(r2*omega).toFixed(2)+' m s⁻¹';
+  drawModule2();
+}
+function drawModule2(){
+  const omega=parseFloat(document.getElementById('omegaSlider').value);
+  const r1m=parseFloat(document.getElementById('r1Slider').value);
+  const r2m=parseFloat(document.getElementById('r2Slider').value);
+  const cx=380, cy=300, scale=50, R1=r1m*scale, R2=r2m*scale;
+  const deg=theta2*180/Math.PI;
+  const p1=polar(cx, cy, R1, deg), p2=polar(cx, cy, R2, deg);
+
+  document.getElementById('orbit1').setAttribute('r', R1);
+  document.getElementById('orbit2').setAttribute('r', R2);
+  document.getElementById('rider1').setAttribute('cx', p1.x); document.getElementById('rider1').setAttribute('cy', p1.y);
+  document.getElementById('rider2').setAttribute('cx', p2.x); document.getElementById('rider2').setAttribute('cy', p2.y);
+  document.getElementById('radLine1').setAttribute('x2', p1.x); document.getElementById('radLine1').setAttribute('y2', p1.y);
+  document.getElementById('radLine2').setAttribute('x2', p2.x); document.getElementById('radLine2').setAttribute('y2', p2.y);
+
+  const tangentAngle = deg + 90;
+  const tanLen1 = Math.min(40 + 22*r1m*omega, 100);
+  const tanLen2 = Math.min(40 + 22*r2m*omega, 130);
+  const t1=polar(p1.x,p1.y,tanLen1,tangentAngle), t2=polar(p2.x,p2.y,tanLen2,tangentAngle);
+  document.getElementById('tan1').setAttribute('x1', p1.x); document.getElementById('tan1').setAttribute('y1', p1.y);
+  document.getElementById('tan1').setAttribute('x2', t1.x); document.getElementById('tan1').setAttribute('y2', t1.y);
+  document.getElementById('tan2').setAttribute('x1', p2.x); document.getElementById('tan2').setAttribute('y1', p2.y);
+  document.getElementById('tan2').setAttribute('x2', t2.x); document.getElementById('tan2').setAttribute('y2', t2.y);
+
+  const smallArc = Math.min(330, Math.max(6, deg % 360));
+  document.getElementById('thetaArc2').setAttribute('d', polyArcPath(cx, cy, Math.max(32, R1*0.55), 0, smallArc, 35));
+  const thetaPos = polar(cx, cy, Math.max(54, R1*0.72), Math.max(10, smallArc/2));
+  document.getElementById('thetaText2').setAttribute('x', thetaPos.x);
+  document.getElementById('thetaText2').setAttribute('y', thetaPos.y);
+
+  const r1Label = radialLabelPos(cx, cy, p1.x, p1.y, -14);
+  const r2Label = radialLabelPos(cx, cy, p2.x, p2.y, -14);
+  document.getElementById('labelr1').setAttribute('x', r1Label.x);
+  document.getElementById('labelr1').setAttribute('y', r1Label.y);
+  document.getElementById('labelr2').setAttribute('x', r2Label.x);
+  document.getElementById('labelr2').setAttribute('y', r2Label.y);
+
+  const v1Label = tangentLabelPos(p1.x, p1.y, t1.x, t1.y, -12);
+  const v2Label = tangentLabelPos(p2.x, p2.y, t2.x, t2.y, -12);
+  document.getElementById('labelv1').setAttribute('x', v1Label.x);
+  document.getElementById('labelv1').setAttribute('y', v1Label.y);
+  document.getElementById('labelv2').setAttribute('x', v2Label.x);
+  document.getElementById('labelv2').setAttribute('y', v2Label.y);
+}
+function togglePlay(){ running=!running; document.getElementById('playBtn').textContent=running ? 'Pause' : 'Play'; }
+function resetModule2(){ theta2=0; lastTs=null; updateModule2Readout(); }
+function checkM2(n){
+  const out=document.getElementById('m2Feedback');
+  if(n===1) out.innerHTML='<span class="ok">Correct.</span> A rigid platform rotates together, so all riders have the same <strong>angular speed ω</strong>.';
+  else out.innerHTML='<span class="bad">False.</span> Riders do <strong>not</strong> need to have the same linear speed. Because <strong>v = rω</strong>, the rider farther from the centre moves faster linearly.';
+}
+function animate(ts){
+  if(lastTs===null) lastTs=ts;
+  const dt=(ts-lastTs)/1000; lastTs=ts;
+  if(running){
+    const omega=parseFloat(document.getElementById('omegaSlider').value);
+    theta2 += omega*dt;
+    if(theta2 > 100*Math.PI) theta2 = theta2 % (2*Math.PI);
+    updateModule2Readout();
+  }
+  requestAnimationFrame(animate);
+}
+updateModule1();
+updateModule2Readout();
+requestAnimationFrame(animate);
+</script>
+</body>
+</html>

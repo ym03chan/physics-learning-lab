@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#122438">
+<meta name="description" content="An offline classroom simulation of heating water: temperature, molecular kinetic energy, potential energy and internal energy.">
+<title>Where Does the Energy Go?</title>
+<style>
+:root{--ink:#122438;--muted:#516478;--line:#d9e2eb;--bg:#edf2f7;--ke:#0878a5;--ke-light:#e2f4fc;--pe:#a44817;--pe-light:#fff0e3;--ie:#6742af;--ie-light:#f0eafb;--heat:#c74611;--solid:#476d9f;--liquid:#087dac;--gas:#754fa9;--rad:16px}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer;touch-action:manipulation;border:1px solid var(--line);border-radius:9px;background:white;color:var(--ink);min-height:44px;padding:9px 14px;font-weight:650}button:hover{background:#eaf0f6}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #086fad;outline-offset:3px}button:disabled{opacity:.42;cursor:default}button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}button.primary{background:var(--ink);color:white;border-color:var(--ink)}button.primary:hover{background:#284860}sub{font-size:.62em}h1,h2,h3,p{margin:0}h1{font-size:clamp(21px,2.2vw,30px);letter-spacing:-.6px;line-height:1.15}h2{font-size:17px}h3{font-size:18px}.app{max-width:1480px;margin:auto;padding:16px 20px 12px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:12px}.eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.8px;color:var(--muted);font-weight:750;margin-bottom:5px}.top-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.toggle{font-size:14px}.info{border-radius:50%;width:44px;padding:0;font:700 21px Georgia,serif}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}.speed-wrap{display:flex;align-items:center;gap:4px;border-left:1px solid #c5d1de;padding-left:10px;margin-left:2px}.speed-label{font-size:14px;color:var(--muted);margin-right:2px}.speed-wrap button{padding:8px 11px}.power{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;font-size:14px}.power strong{color:var(--heat);font-size:15px}.power span{color:var(--muted)}.stages{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-bottom:12px}.stage{padding:8px 10px;border-top:3px solid #cbd7e3;font-size:14px;color:var(--muted);display:flex;gap:7px;align-items:center}.stage b{font-size:12px;display:inline-grid;place-content:center;border:1px solid #bbcbdc;border-radius:50%;width:22px;height:22px;flex-shrink:0}.stage.active{border-color:var(--ink);background:#dfe8f2;color:var(--ink);border-radius:0 0 8px 8px;font-weight:700}.stage.done{border-color:#7a95aa}.main-grid{display:grid;grid-template-columns:.86fr 1.12fr 1.2fr;gap:12px}.panel{background:white;border:1px solid var(--line);border-radius:var(--rad);overflow:hidden}.panel-head{padding:14px 16px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}.panel-head .small{font-size:12px;color:var(--muted)}.experiment{position:relative}.temperature{font-size:clamp(39px,4.5vw,66px);font-weight:750;letter-spacing:-2px;line-height:1.15;padding:6px 16px 0;font-variant-numeric:tabular-nums}.temperature .unit{font-size:.46em;letter-spacing:0;color:var(--muted);font-weight:500}.state-name{font-size:15px;letter-spacing:.7px;font-weight:750;padding:2px 16px;color:var(--ink)}.fraction{font-size:14px;color:var(--muted);padding:0 16px;min-height:20px}.beaker-wrap{height:210px;padding:0 10px}.beaker-wrap canvas{width:100%;height:100%;display:block}.system-note{font-size:12px;color:var(--muted);text-align:center;padding:0 9px 12px}.zoom-wrap{height:270px;position:relative}.zoom-wrap canvas{width:100%;height:100%;display:block}.particle-key{display:flex;justify-content:center;gap:14px;font-size:12px;color:var(--muted);margin:4px 0}.particle-key span:before{content:"";width:8px;height:8px;display:inline-block;background:var(--solid);border-radius:50%;margin-right:4px}.particle-key span:nth-child(2):before{background:var(--liquid)}.particle-key span:nth-child(3):before{background:var(--gas)}.motion-readout{border-top:1px solid var(--line);padding:10px 14px;background:#f7fafc;min-height:62px}.motion-readout strong{font-size:16px;display:block}.motion-readout span{font-size:13px;color:var(--muted)}.energy{padding:14px 16px}.equation{font-size:clamp(20px,2vw,28px);font-weight:750;letter-spacing:-.4px;white-space:nowrap;margin:8px 0 4px}.ke-text{color:var(--ke)}.pe-text{color:var(--pe)}.ie-text{color:var(--ie)}.n-tag{display:inline-flex;gap:8px;align-items:center;background:#edf2f7;border-radius:6px;padding:5px 8px;font-size:14px}.n-tag strong{font-variant-numeric:tabular-nums}.fixed{color:var(--muted);font-size:12px;font-weight:750;letter-spacing:.5px}.calc{font-size:16px;margin:7px 0 11px;font-variant-numeric:tabular-nums}.energy-row{margin:10px 0 11px}.meter-title{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:15px}.meter-title strong{font-size:19px;font-variant-numeric:tabular-nums}.meter-title small{font-size:12px;font-weight:400;color:var(--muted)}.meter{height:12px;background:#e9eef3;border-radius:6px;overflow:hidden;margin-top:5px;position:relative}.meter>span{display:block;height:100%;width:0;background:var(--ke);border-radius:6px}.energy-row.pe .meter>span{background:var(--pe)}.energy-row.ie .meter>span{background:var(--ie)}.energy-row.active{padding-left:9px;border-left:3px solid var(--ke)}.energy-row.pe.active{border-color:var(--pe)}.bar-note{font-size:12px;font-weight:700;min-height:17px;margin-top:3px}.ie .bar-note{color:var(--ie)}.energy-caption{font-size:12px;color:var(--muted);margin-top:2px}.lower-grid{display:grid;grid-template-columns:1fr 1.22fr;gap:12px;margin-top:12px}.route-panel{padding:13px 16px 10px}.route-title{display:flex;align-items:center;justify-content:space-between;gap:10px}.badge{background:#f0f3f6;color:var(--muted);font-size:12px;font-weight:750;padding:4px 7px;border-radius:5px}.badge.on{background:#ffeadd;color:#a83d13}.route-canvas{display:block;width:100%;height:112px}.route-message{font-size:19px;font-weight:700;line-height:1.3;min-height:25px}.route-detail{color:var(--muted);font-size:14px;margin-top:3px}.energy-input{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;font-size:14px;display:flex;justify-content:space-between;gap:10px;font-variant-numeric:tabular-nums}.chart-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px 0;flex-wrap:wrap}.chart-tabs{display:flex;gap:3px}.chart-tabs button{padding:5px 9px;min-height:36px;font-size:13px}.chart-wrap{height:207px;padding:0 7px 4px}.chart-wrap canvas{display:block;width:100%;height:100%}.chart-wrap.all{height:270px}.footer{font-size:12px;color:var(--muted);margin-top:9px;display:flex;justify-content:space-between;gap:15px}.footer button{border:0;background:transparent;font-size:12px;text-decoration:underline;min-height:25px;padding:0 2px}.legend-text{color:var(--muted)}.lens-off .lens-copy{visibility:hidden}.lens-off .route-message,.lens-off .route-detail{visibility:hidden}.lens-off .energy-row .bar-note{visibility:hidden}dialog{padding:0;border:1px solid var(--line);border-radius:20px;color:var(--ink);width:min(780px,calc(100% - 32px));max-height:calc(100dvh - 32px);box-shadow:0 20px 80px #05152555}dialog::backdrop{background:#122438a8}.dialog-inner{padding:24px}.dialog-top{display:flex;justify-content:space-between;align-items:center;gap:12px}.dialog-top .eyebrow{margin:0}.close{border:0;background:#edf2f7;border-radius:50%;font-size:22px;min-width:44px;padding:4px}.question{font-size:clamp(22px,3vw,30px);line-height:1.2;letter-spacing:-.6px;margin:12px 0}.context{color:var(--muted);font-size:16px;margin-bottom:15px}.options{display:grid;gap:8px;margin:16px 0}.option{text-align:left;display:flex;align-items:center;gap:10px;min-height:52px;font-weight:550}.option .letter{border-radius:50%;background:#e7eef5;display:grid;place-content:center;min-width:26px;height:26px;font-size:13px;color:var(--ink)}.option.selected{border:2px solid var(--ink);background:#eef3f8;padding:8px 13px}.option.correct{border:2px solid #297359;background:#e8f7ef;padding:8px 13px}.option.incorrect{border:2px solid #ad4b24;background:#fff0e8;padding:8px 13px}.reveal-box{background:var(--ie-light);border-left:4px solid var(--ie);padding:14px 16px;border-radius:7px;margin-top:15px}.reveal-box strong{display:block;font-size:22px;margin-bottom:4px}.dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:18px;flex-wrap:wrap}.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}.compare-card{border:1px solid var(--line);border-radius:12px;padding:12px;background:#f7fafc;text-align:center}.compare-card h3{font-size:18px}.compare-card canvas{width:100%;height:150px;display:block}.compare-values{font-size:15px;display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px}.same-ke{font-size:16px;color:var(--ke);font-weight:750;text-align:center}.comparison-summary{font-size:20px;font-weight:700;text-align:center}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:15px;margin:18px 0}th{text-align:left;color:var(--muted);font-size:13px}th,td{padding:10px 8px;border-bottom:1px solid var(--line)}.takeaway{font-size:21px;line-height:1.5;font-weight:650}.info-content{font-size:15px;line-height:1.6}.info-content p{margin:12px 0}.info-content ul{padding-left:23px}.info-content code{font-size:14px}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}[hidden]{display:none!important}
+@media(min-width:1280px){.zoom-wrap{height:288px}.beaker-wrap{height:228px}.energy-row{margin:13px 0}.app{padding-top:20px}.chart-wrap{height:219px}}
+@media(max-width:1100px){.app{padding:12px}.toolbar{gap:6px}.toolbar button{padding:8px 10px}.power{font-size:12px}.power strong{font-size:13px}.panel-head{padding:12px 12px 0}.energy{padding:12px}.equation{font-size:22px}.temperature{font-size:48px}.zoom-wrap{height:253px}.beaker-wrap{height:199px}.calc{font-size:14px}.meter-title{font-size:14px}.meter-title strong{font-size:17px}.stage{padding:7px 5px;font-size:13px}.route-message{font-size:17px}.chart-head{padding:10px 10px 0}.chart-tabs button{padding:5px 7px}.energy-input{font-size:13px}}
+@media(max-width:880px){.main-grid{grid-template-columns:.9fr 1.1fr}.energy{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:0 22px}.energy-intro{grid-row:1/4;align-self:center}.energy-row{margin:4px 0}.energy-caption{grid-column:1/-1}.lower-grid{grid-template-columns:1fr}.power{margin-left:0;align-items:flex-start}.top{align-items:flex-start}.speed-label{display:none}.chart-wrap{height:240px}.energy .equation{font-size:26px}.energy .calc{font-size:17px}}
+@media(max-width:570px){.app{padding:10px}.top{display:block}.top-right{margin-top:10px}.top-right .toggle{flex:1}.toolbar .power{width:100%;flex-direction:row;justify-content:space-between}.stages{gap:3px}.stage{display:block;text-align:center;font-size:12px;padding:5px 2px}.stage b{display:none}.main-grid{grid-template-columns:1fr}.energy{display:block;grid-column:auto}.panel-head .small{font-size:12px}.temperature{font-size:60px}.zoom-wrap{height:280px}.beaker-wrap{height:180px}.experiment{display:grid;grid-template-columns:1fr 1fr}.experiment .panel-head{grid-column:1/-1}.temperature{font-size:46px;grid-column:1}.state-name,.fraction{grid-column:1;align-self:start}.beaker-wrap{grid-column:2;grid-row:2/6;padding:0}.system-note{grid-column:1/-1;margin-top:10px}.energy .equation{font-size:28px}.energy-row{margin:12px 0}.footer{display:block}.compare-grid{gap:8px}.compare-card{padding:8px 4px}.compare-card h3{font-size:16px}.compare-values{display:block;font-size:14px}.compare-card canvas{height:130px}.dialog-inner{padding:18px}.chart-tabs{margin-left:auto}.energy-input{font-size:14px}}
+</style>
+</head>
+<body>
+<main class="app" id="app">
+ <header class="top">
+  <div><div class="eyebrow">S3 Physics · Heat &amp; internal energy</div><h1>Where does the energy go?</h1></div>
+  <div class="top-right"><button class="toggle" id="teacher" aria-pressed="true">Teacher mode: ON</button><button class="toggle" id="lens" aria-pressed="true">Energy lens: ON</button><button class="info" id="info" aria-label="Teacher information">i</button></div>
+ </header>
+ <div class="toolbar" aria-label="Simulation controls">
+  <button class="primary" id="heat">▶ Heat</button><button id="pause" disabled>Ⅱ Pause</button>
+  <div class="speed-wrap" role="group" aria-label="Playback speed"><span class="speed-label">Time</span><button data-speed="1" aria-pressed="true">×1</button><button data-speed="4" aria-pressed="false">×4</button><button data-speed="15" aria-pressed="false">×15</button></div>
+  <button id="next">⏭ Next key event</button><button id="reset">↺ Reset</button>
+  <div class="power"><strong>Heater power: CONSTANT</strong><span>10 energy units / model second</span></div>
+ </div>
+ <nav class="stages" aria-label="Five heating stages">
+  <div class="stage active"><b>1</b>Heating ice</div><div class="stage"><b>2</b>Melting</div><div class="stage"><b>3</b>Heating water</div><div class="stage"><b>4</b>Boiling</div><div class="stage"><b>5</b>Heating steam</div>
+ </nav>
+ <div class="main-grid">
+  <section class="panel experiment" aria-label="Water sample">
+   <div class="panel-head"><h2>The water sample</h2></div>
+   <div class="temperature"><span id="temperature">−20.0</span><span class="unit"> °C</span></div>
+   <div class="state-name" id="state-name">ICE</div><p class="fraction" id="fraction">Warming towards 0 °C</p>
+   <div class="beaker-wrap"><canvas id="beaker" aria-label="Schematic beaker with all water and steam inside the tracked system"></canvas></div>
+   <div class="system-note">All ice, water and steam remain in the tracked sample.</div>
+  </section>
+  <section class="panel">
+   <div class="panel-head"><h2>Molecular zoom</h2><span class="small">64 representative particles</span></div>
+   <div class="zoom-wrap"><canvas id="particles" aria-label="Particle arrangement and motion at the current temperature"></canvas></div>
+   <div class="particle-key"><span>Ice</span><span>Water</span><span>Steam</span></div>
+   <div class="motion-readout"><strong id="motion-main">Vibrating about fixed positions</strong><span id="motion-speed">Typical speed: 0.96× the speed at 0 °C</span></div>
+  </section>
+  <section class="panel energy" aria-label="Molecular energy">
+   <div class="energy-intro"><h2>Molecular energy</h2>
+    <div class="equation"><span class="ie-text">IE</span> = N(<span class="ke-text">KE<sub>avg</sub></span> + <span class="pe-text">PE<sub>avg</sub></span>)</div>
+    <div class="n-tag"><strong>N = 100 molecules</strong><span class="fixed">FIXED</span></div>
+    <div class="calc" id="calculation">IE = 100(5.06 + 0.00) = 506.0</div>
+   </div>
+   <div class="energy-row" id="ke-row"><div class="meter-title ke-text"><span>Average KE</span><strong><span id="ke-value">5.06</span> <small>units</small></strong></div><div class="meter"><span id="ke-bar"></span></div><div class="bar-note ke-text" id="ke-note">Increases as temperature rises</div></div>
+   <div class="energy-row pe" id="pe-row"><div class="meter-title pe-text"><span>Average PE</span><strong><span id="pe-value">0.00</span> <small>units</small></strong></div><div class="meter"><span id="pe-bar"></span></div><div class="bar-note pe-text" id="pe-note">Constant within this state</div></div>
+   <div class="energy-row ie"><div class="meter-title ie-text"><span>Total internal energy</span><strong><span id="ie-value">506.0</span> <small>units</small></strong></div><div class="meter"><span id="ie-bar"></span></div><div class="bar-note" id="ie-note">Increases whenever heating advances</div></div>
+   <p class="energy-caption">Schematic energy units · Each bar keeps its own fixed scale.</p>
+  </section>
+ </div>
+ <div class="lower-grid">
+  <section class="panel route-panel" aria-label="Energy transfer">
+   <div class="route-title"><h2>Follow the energy</h2><span class="badge" id="run-status">READY</span></div>
+   <canvas class="route-canvas" id="route" aria-label="Energy packets move from heater to sample, then to kinetic or potential energy"></canvas>
+   <p class="route-message" id="route-message">Energy into motion → KE increases</p>
+   <p class="route-detail" id="route-detail">Temperature rises. PE stays constant.</p>
+   <div class="energy-input"><span>Q = Pt = <strong id="q-value">0.0</strong> units</span><span>t = <strong id="time-value">0.0</strong> model s</span></div>
+  </section>
+  <section class="panel" aria-label="Live graphs">
+   <div class="chart-head"><h2 id="chart-title">Temperature vs time</h2><div class="chart-tabs" role="group" aria-label="Graph selection"><button data-graph="T" aria-pressed="true">T</button><button data-graph="ke" aria-pressed="false">KE</button><button data-graph="pe" aria-pressed="false">PE</button><button data-graph="ie" aria-pressed="false">IE</button><button data-graph="all" aria-pressed="false">All four</button></div></div>
+   <div class="chart-wrap" id="chart-wrap"><canvas id="chart" aria-label="Live temperature versus model time graph"></canvas></div>
+  </section>
+ </div>
+ <footer class="footer"><span id="playback-note">×1 playback · Speed controls change time, not heater power.</span><span><button id="compare-melt">Compare at 0 °C</button> · <button id="compare-boil">Compare at 100 °C</button></span></footer>
+ <div id="announcement" class="sr-only" role="status" aria-live="polite"></div>
+</main>
+<dialog id="checkpoint" aria-labelledby="checkpoint-title"><div class="dialog-inner">
+ <div class="dialog-top"><div class="eyebrow" id="checkpoint-label">Pause &amp; predict</div><button class="close" id="checkpoint-close" aria-label="Close and stay paused">×</button></div>
+ <h2 class="question" id="checkpoint-title"></h2><p class="context" id="checkpoint-context"></p>
+ <div class="options" id="options"></div>
+ <div id="comparison" hidden><div class="compare-grid"><div class="compare-card"><h3 id="compare-left-title"></h3><canvas id="compare-left"></canvas><div class="compare-values" id="compare-left-values"></div></div><div class="compare-card"><h3 id="compare-right-title"></h3><canvas id="compare-right"></canvas><div class="compare-values" id="compare-right-values"></div></div></div><p class="same-ke">Same temperature → same characteristic molecular speed</p></div>
+ <div class="reveal-box" id="reveal-box" hidden><strong id="reveal-main"></strong><p id="reveal-detail"></p></div>
+ <div class="dialog-actions"><button id="checkpoint-stay">Stay paused</button><button class="primary" id="reveal">Reveal explanation</button><button class="primary" id="continue" hidden>Continue heating ▶</button></div>
+</div></dialog>
+<dialog id="summary" aria-labelledby="summary-title"><div class="dialog-inner">
+ <div class="dialog-top"><div class="eyebrow">All steam · 120 °C</div><button class="close" id="summary-close" aria-label="Close summary">×</button></div><h2 class="question" id="summary-title">So where did the energy go?</h2>
+ <div class="table-scroll"><table><thead><tr><th>Process</th><th>Energy increases…</th><th>Observable result</th></tr></thead><tbody><tr><td>Heating ice</td><td class="ke-text">Average KE</td><td>Temperature ↑</td></tr><tr><td>Melting</td><td class="pe-text">Average PE</td><td>State changes; T = 0 °C</td></tr><tr><td>Heating water</td><td class="ke-text">Average KE</td><td>Temperature ↑</td></tr><tr><td>Boiling</td><td class="pe-text">Average PE</td><td>State changes; T = 100 °C</td></tr><tr><td>Heating steam</td><td class="ke-text">Average KE</td><td>Temperature ↑</td></tr></tbody></table></div>
+ <p class="takeaway">Heating always adds energy.<br>Sometimes molecules move faster.<br>Sometimes their arrangement changes.</p>
+ <div class="reveal-box"><strong class="ie-text">IE = N(KE<sub>avg</sub> + PE<sub>avg</sub>)</strong><p>Temperature ↔ average KE<br>State ↔ average PE<br>N stayed at 100. Internal energy rose in all five stages.</p></div>
+ <div class="dialog-actions"><button id="review-graphs">Review all four graphs</button><button class="primary" id="restart">↺ Start again</button></div>
+</div></dialog>
+<dialog id="teacher-info" aria-labelledby="info-title"><div class="dialog-inner">
+ <div class="dialog-top"><h2 id="info-title">Teacher information</h2><button class="close" id="info-close" aria-label="Close teacher information">×</button></div>
+ <div class="info-content">
+ <p><strong>Simplified model.</strong> This simulation shows energy changes during heating and changes of state. Real molecular interactions are more complicated. For a fixed amount of substance, average molecular KE depends on temperature and average molecular PE is represented as depending only on state and phase fraction.</p>
+ <p><strong>Classroom use.</strong> Press Heat. Teacher mode pauses before melting, halfway through melting, after melting, before boiling, halfway through boiling and after boiling. Let students vote, then reveal. Next key event advances to the next boundary or prediction point and pauses. Closing a question leaves the model paused.</p>
+ <p><strong>The model clock.</strong> Pausing freezes time, particles and energy packets; it does not simulate switching the heater off or cooling. ×1 / ×4 / ×15 controls the heating timeline. Molecular motion is shown at a separate illustrative viewing rate so that changing playback speed cannot be mistaken for a change in KE. Comparisons animate independently while the experiment is paused.</p>
+ <p><strong>Equations and reference values.</strong> N = 100; T<sub>K</sub> = T<sub>C</sub> + 273; KE<sub>avg</sub> = 0.02T<sub>K</sub>. PE levels are 0 (ice), 1 (water), and 1 + 2260/334 ≈ 7.7665 (steam). Mixed-state PE is the phase-fraction-weighted average. The zero of PE is arbitrary. Numerical readouts are rounded; all calculations use unrounded values.</p>
+ <p>The heater supplies 10 arbitrary energy units per model second. The model uses <code>Q = Pt = IE − IE(initial)</code>. Consequently IE rises linearly, and boiling takes 2260/334 ≈ 6.77 times as long as melting at every playback speed. These are <strong>model units, not joules or a measured heating time for real water</strong>. The chosen constant KE scale also gives equal model heat capacities in all pure states; actual water has different heat capacities.</p>
+ <p><strong>Assumptions and boundaries.</strong> Pure water; melting at 0 °C and boiling at 100 °C at atmospheric pressure; no heat loss. All phases, including steam, are counted in the same tracked sample. The dashed boundary is a bookkeeping boundary, not a sealed rigid lid. The sample may expand; expansion work is neglected in this conceptual energy account. For real constant-pressure heating, supplied heat also includes expansion work. The beaker and vapour region are schematic.</p>
+ <p><strong>Particle display.</strong> The same 64 representative markers remain on screen; they are not the literal N = 100. Their characteristic speed is proportional to √T<sub>K</sub> with no phase-dependent speed multiplier. Solid markers vibrate about fixed positions; liquid markers move within a compact region; gas markers can explore a much larger region. A phase change releases confinement without adding a speed boost. Changing position or phase during a jump in model time is a new snapshot. Lengths, trajectories, phase colours and particle sizes are illustrative. Ice need not have smaller molecular separation than liquid water; melting here is shown by loss of order and increased freedom. No springs or bond-breaking within water molecules are implied.</p>
+ <p><strong>Alignment.</strong> S3 Heat Notes 2026–27, pp. 7–8 and 16–19; DSE Physics Chapter 2 particle model and Chapter 4 heating curves. This file is self-contained and works offline in a browser. On iPad, use a browser that runs HTML; some file/Google Classroom previews do not execute JavaScript.</p>
+ </div>
+</div></dialog>
+<noscript>This simulation requires JavaScript. Open the HTML file in a browser with JavaScript enabled.</noscript>
+<script id="physics-model">
+// One governing model for readouts, graphs, checkpoints and animation.
+const MODEL = (() => {
+ 'use strict';
+ const N=100,K=.02,P=10,RATIO=2260/334,PE_GAS=1+RATIO,INITIAL=N*K*253;
+ const durations=[N*K*20/P,N/P,N*K*100/P,N*RATIO/P,N*K*20/P];
+ const edges=[0];durations.forEach(d=>edges.push(edges.at(-1)+d));
+ const END=edges[5];
+ function at(time){
+  const t=Math.max(0,Math.min(END,time));let stage=4;
+  for(let i=0;i<5;i++){if(t<edges[i+1]-1e-9){stage=i;break;}}
+  const f=Math.max(0,Math.min(1,(t-edges[stage])/durations[stage]));
+  let T,pe,solid=0,liquid=0,gas=0;
+  if(stage===0){T=-20+20*f;pe=0;solid=1;}
+  if(stage===1){T=0;pe=f;solid=1-f;liquid=f;}
+  if(stage===2){T=100*f;pe=1;liquid=1;}
+  if(stage===3){T=100;pe=1+RATIO*f;liquid=1-f;gas=f;}
+  if(stage===4){T=100+20*f;pe=PE_GAS;gas=1;}
+  const ke=K*(T+273),ie=N*(ke+pe);
+  return {t,stage,f,T,ke,pe,ie,q:P*t,N,solid,liquid,gas,speed:Math.sqrt((T+273)/273),latent:stage===1||stage===3,done:t>=END-1e-9};
+ }
+ const checkpoints=[
+  {id:'before-melt',t:edges[1]-.2,kind:'predict'},
+  {id:'mid-melt',t:edges[1]+durations[1]/2,kind:'predict'},
+  {id:'after-melt',t:edges[2],kind:'compare',T:0},
+  {id:'before-boil',t:edges[3]-.2,kind:'predict'},
+  {id:'mid-boil',t:edges[3]+durations[3]/2,kind:'predict'},
+  {id:'after-boil',t:edges[4],kind:'compare',T:100}
+ ];
+ const events=[...new Set([...edges.slice(1),...checkpoints.map(c=>c.t)])].sort((a,b)=>a-b);
+ return Object.freeze({N,K,P,RATIO,PE_GAS,INITIAL,durations,edges,END,at,checkpoints,events});
+})();
+</script>
+<script>
+(()=>{'use strict';
+ const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+ let time=0,running=false,speed=1,teacher=true,lens=true,graph='T',clock=0,last=0,lastUI=0,currentCheckpoint=null,selected=null,revealed=false,lastStage=-1;
+ const visited=new Set(),ui={};['temperature','state-name','fraction','ke-value','pe-value','ie-value','ke-bar','pe-bar','ie-bar','calculation','ke-note','pe-note','ie-note','motion-main','motion-speed','run-status','q-value','time-value','route-message','route-detail'].forEach(id=>ui[id]=$(id));
+ const names=['ICE','ICE + WATER','WATER','WATER + STEAM','STEAM'];
+ const motion=['Vibrating about fixed positions','Same speed · losing fixed positions','Moving around one another','Same speed · spreading into gas','Moving freely, far apart'];
+ const COLORS={ice:'#476d9f',water:'#087dac',steam:'#754fa9',ke:'#0878a5',pe:'#a44817',ie:'#6742af',ink:'#122438',muted:'#516478'};
+ const questions={
+  'before-melt':{title:'The heater continues supplying energy. What happens next?',context:'Ice is at −1 °C. Predict what happens when it reaches 0 °C.',options:['Temperature goes above 0 °C while ice remains','Temperature stays at 0 °C while ice melts','Average KE decreases','The heater stops supplying energy'],answer:1,main:'The temperature stays at 0 °C while ice melts.',detail:'The heater still supplies energy. During melting, average KE stays constant and average PE increases as the arrangement changes.'},
+  'mid-melt':{title:'Is internal energy increasing during melting?',context:'Heater ON · Energy supplied ↑ · Temperature = 0 °C · 50% melted',options:['YES — internal energy is increasing','NO — internal energy stays constant'],answer:0,main:'Yes. IE increases because average PE increases.',detail:'N is fixed and average KE is constant at 0 °C. In IE = N(KEavg + PEavg), the PE term is increasing. A flat temperature graph does not mean heating has stopped.'},
+  'before-boil':{title:'Will molecules get faster while water boils at 100 °C?',context:'Water is at 99 °C. The same heater will keep supplying energy.',options:['Yes — steam molecules must move faster at the same temperature','No — their characteristic speed stays the same at 100 °C'],answer:1,main:'Same temperature means the same average KE.',detail:'During boiling, the molecules become much less confined. Their arrangement and average PE change; their characteristic speed does not jump just because they become gas.'},
+  'mid-boil':{title:'Where is the energy going during this plateau?',context:'Heater ON · 100 °C · 50% water, 50% steam · N = 100',options:['Into increasing average KE','Into increasing average PE','Nowhere — the heater must have stopped','Into creating extra molecules'],answer:1,main:'Average PE rises. Internal energy keeps increasing.',detail:'Temperature and average KE remain constant. The gas fraction increases continuously, so average PE rises continuously. N stays fixed, including the steam.'}
+ };
+ function rounded(v,n=2){return (Math.abs(v)<.5*10**(-n)?0:v).toFixed(n);}
+ function canvasSetup(canvas){const r=canvas.getBoundingClientRect(),dpr=Math.min(window.devicePixelRatio||1,2);if(!r.width||!r.height)return null;const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,r.width,r.height);return {c,w:r.width,h:r.height};}
+ function pill(c,x,y,w,h,r,fill,stroke){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.stroke();}}
+ function textAt(c,text,x,y,size=14,color=COLORS.ink,align='left',bold=false){c.fillStyle=color;c.font=`${bold?650:450} ${size}px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif`;c.textAlign=align;c.textBaseline='middle';c.fillText(text,x,y);}
+ function makeParticles(){return Array.from({length:64},(_,i)=>({x:0,y:0,a:(i*2.3999632297)%(2*Math.PI),phase:i*.83,type:'ice',anchorX:0,anchorY:0}));}
+ const particles=makeParticles(),compareLeft=makeParticles(),compareRight=makeParticles();
+ function particleType(i,s){const rank=(i*37)%64;return rank<Math.round(s.gas*64)?'steam':rank<Math.round((s.gas+s.liquid)*64)?'water':'ice';}
+ function resetParticles(ps,s){ps.forEach((p,i)=>{p.anchorX=200+(i%8-3.5)*15;p.anchorY=220+(Math.floor(i/8)-3.5)*15;p.type=particleType(i,s);p.phase=i*.83;p.a=(i*2.3999632297)%(2*Math.PI);if(p.type==='ice'){p.x=p.anchorX+2*Math.cos(p.phase);p.y=p.anchorY+2*Math.sin(p.phase);}else if(p.type==='water'){p.x=139+((i*47)%127);p.y=159+((i*67)%127);}else{p.x=23+((i*137)%354);p.y=20+((i*83)%276);}});}
+ resetParticles(particles,MODEL.at(0));
+ function moveParticles(ps,s,dt){
+  const v=23*s.speed;
+  ps.forEach((p,i)=>{const type=particleType(i,s);if(type!==p.type){p.type=type;if(type==='ice'){p.x=p.anchorX;p.y=p.anchorY;}}
+   if(type==='ice'){p.phase+=v/2*dt;p.x=p.anchorX+2*Math.cos(p.phase);p.y=p.anchorY+2*Math.sin(p.phase);}
+   else{const b=type==='water'?[136,264,156,284]:[14,386,14,308];p.x+=Math.cos(p.a)*v*dt;p.y+=Math.sin(p.a)*v*dt;
+    if(p.x<b[0]){p.x=2*b[0]-p.x;p.a=Math.PI-p.a;}if(p.x>b[1]){p.x=2*b[1]-p.x;p.a=Math.PI-p.a;}if(p.y<b[2]){p.y=2*b[2]-p.y;p.a=-p.a;}if(p.y>b[3]){p.y=2*b[3]-p.y;p.a=-p.a;}
+    // Deterministic direction scattering; always preserves speed magnitude.
+    if(type==='water')p.a+=Math.sin(clock*1.8+i*2.3)*dt*.6;
+   }
+  });
+ }
+ function drawParticles(canvas,ps,s,compact=false){const v=canvasSetup(canvas);if(!v)return;const {c,w,h}=v;c.save();c.scale(w/400,h/322);pill(c,7,7,386,308,13,'#f7fafc','#e0e8ef');
+  if(!compact){c.save();c.setLineDash([4,5]);c.strokeStyle='#c9d6e2';c.strokeRect(132,152,136,136);c.restore();if(lens)textAt(c,s.latent?'Changing arrangement; no speed boost':s.stage===0?'Ordered · fixed positions':s.stage===2?'Close together · mobile':'Far apart · free to move',200,33,15,COLORS.muted,'center');}
+  ps.forEach(p=>{c.beginPath();c.fillStyle=COLORS[p.type];c.arc(p.x,p.y,4.5,0,2*Math.PI);c.fill();c.beginPath();c.fillStyle='#ffffffb0';c.arc(p.x-1.3,p.y-1.3,1.1,0,2*Math.PI);c.fill();});
+  c.restore();
+ }
+ function drawBeaker(s){const v=canvasSetup($('beaker'));if(!v)return;const {c,w,h}=v;c.save();c.scale(w/300,h/225);
+  c.setLineDash([5,4]);c.strokeStyle='#8d9fb2';pill(c,30,8,225,181,14,null,'#8d9fb2');c.setLineDash([]);textAt(c,'TRACKED SAMPLE · N FIXED',142,22,11,COLORS.muted,'center',true);
+  const bx=57,bw=153,by=72,bh=111;
+  if(s.liquid>0){const depth=bh*.8*s.liquid;const grad=c.createLinearGradient(0,by+bh-depth,0,by+bh);grad.addColorStop(0,'#95d9f2b0');grad.addColorStop(1,'#168dbcbd');c.fillStyle=grad;c.fillRect(bx,by+bh-depth,bw,depth);c.strokeStyle='#168dbc';c.beginPath();c.moveTo(bx,by+bh-depth);c.lineTo(bx+bw,by+bh-depth);c.stroke();}
+  if(s.solid>0){c.save();const size=70*Math.sqrt(s.solid);c.translate(135,148-size*.28);c.rotate(-.08);pill(c,-size/2,-size/2,size,size,8,'#b9d9f4d9','#6a8fb4');c.strokeStyle='#f2f9ff';c.lineWidth=2;c.beginPath();c.moveTo(-size*.35,-size*.25);c.lineTo(size*.26,-size*.33);c.lineTo(size*.33,size*.2);c.stroke();c.restore();}
+  if(s.gas>0){for(let i=0;i<22;i++){if((i+.5)/22>s.gas)continue;const x=48+(i*73%191),y=43+(i*31%103)+Math.sin(clock*.8+i)*6;c.beginPath();c.fillStyle='#9570bf88';c.arc(x,y,3,0,Math.PI*2);c.fill();}textAt(c,'STEAM',137,46,11,COLORS.steam,'center',true);}
+  c.strokeStyle='#68849c';c.lineWidth=3;c.beginPath();c.moveTo(bx-5,by-12);c.lineTo(bx,by-4);c.lineTo(bx,by+bh);c.quadraticCurveTo(bx,by+bh+5,bx+6,by+bh+5);c.lineTo(bx+bw-6,by+bh+5);c.quadraticCurveTo(bx+bw,by+bh+5,bx+bw,by+bh);c.lineTo(bx+bw,by-10);c.stroke();
+  c.lineWidth=1.5;pill(c,232,48,9,111,4,'#edf2f7','#8d9fb2');const level=clamp((s.T+20)/140,0,1);pill(c,234,155-102*level,5,4+102*level,2,'#cc4c26');c.beginPath();c.fillStyle='#cc4c26';c.arc(236.5,164,8,0,Math.PI*2);c.fill();
+  pill(c,44,199,178,20,6,running?'#c74611':'#8b9aac');textAt(c,'CONSTANT-POWER HEATER',133,209,11,'white','center',true);
+  if(running){for(let i=0;i<4;i++){const f=(clock*.85+i/4)%1;c.beginPath();c.fillStyle='#ffb137';c.arc(88+i*30,200-f*40,3.5,0,Math.PI*2);c.fill();}}
+  c.restore();
+ }
+ function pointOnRoute(u,target){const points=[[66,64],[197,64],[287,64],target==='ke'?[373,27]:[373,101],[450,target==='ke'?27:101]];const lengths=[];let total=0;for(let i=1;i<points.length;i++){const d=Math.hypot(points[i][0]-points[i-1][0],points[i][1]-points[i-1][1]);lengths.push(d);total+=d;}let d=u*total;for(let i=0;i<lengths.length;i++){if(d<=lengths[i]){const f=d/lengths[i];return [points[i][0]+f*(points[i+1][0]-points[i][0]),points[i][1]+f*(points[i+1][1]-points[i][1])];}d-=lengths[i];}return points.at(-1);}
+ function drawRoute(s){const v=canvasSetup($('route'));if(!v)return;const {c,w,h}=v;c.save();c.scale(w/520,h/128);const target=s.latent?'pe':'ke',col=s.latent?COLORS.pe:COLORS.ke;
+  c.lineCap='round';c.lineJoin='round';for(const type of ['ke','pe']){const active=target===type;c.strokeStyle=active?col:'#dce4ec';c.lineWidth=active?5:3;c.beginPath();c.moveTo(67,64);c.lineTo(197,64);c.lineTo(287,64);c.lineTo(373,type==='ke'?27:101);c.lineTo(450,type==='ke'?27:101);c.stroke();}
+  pill(c,3,43,84,42,9,'#fff0e3','#e7c1a6');textAt(c,'HEATER',45,64,14,'#a44013','center',true);
+  pill(c,149,43,93,42,9,'#edf3f8','#cbd7e3');textAt(c,'SAMPLE',195,64,14,COLORS.ink,'center',true);
+  pill(c,449,8,66,38,8,target==='ke'?'#e2f4fc':'#f1f4f7',target==='ke'?COLORS.ke:'#dce4ec');textAt(c,lens?'KE':'Motion',482,27,lens?19:13,COLORS.ke,'center',true);
+  pill(c,449,82,66,38,8,target==='pe'?'#fff0e3':'#f1f4f7',target==='pe'?COLORS.pe:'#dce4ec');textAt(c,lens?'PE':'State',482,101,lens?19:13,COLORS.pe,'center',true);
+  for(let i=0;i<7;i++){const u=(time*.22+i/7)%1,p=pointOnRoute(u,target);if(p[0]>88&&!(p[0]>145&&p[0]<245)&&p[0]<445){c.beginPath();c.fillStyle=running?'#f0a221':'#aab8c5';c.arc(p[0],p[1],4.5,0,Math.PI*2);c.fill();}}
+  if(lens)textAt(c,s.latent?'T constant':'T rises',341,64,13,COLORS.muted,'center');c.restore();
+ }
+ const graphMeta={T:{name:'Temperature',label:'T / °C',min:-25,max:130,ticks:[-20,0,100,120],color:COLORS.ink},ke:{name:'Average KE',label:'KEavg / units',min:0,max:8.5,ticks:[0,4,8],color:COLORS.ke},pe:{name:'Average PE',label:'PEavg / units',min:0,max:8.5,ticks:[0,4,8],color:COLORS.pe},ie:{name:'Internal energy',label:'IE / units',min:0,max:1700,ticks:[0,800,1600],color:COLORS.ie}};
+ function drawChart(s){const v=canvasSetup($('chart'));if(!v)return;const {c,w,h}=v;const keys=graph==='all'?['T','ke','pe','ie']:[graph];const all=keys.length>1,left=all?97:55,right=16,top=all?9:28,bottom=30,rowH=(h-top-bottom)/keys.length,plotW=w-left-right;
+  keys.forEach((key,row)=>{const meta=graphMeta[key],y0=top+row*rowH,plotH=rowH-(all?9:0),x=t=>left+t/MODEL.END*plotW,y=value=>y0+plotH-(value-meta.min)/(meta.max-meta.min)*plotH;
+   for(let i=0;i<5;i++){c.fillStyle=i===1||i===3?'#fff3e9':'#f1f6fa';c.fillRect(x(MODEL.edges[i]),y0,x(MODEL.edges[i+1])-x(MODEL.edges[i]),plotH);}
+   c.lineWidth=1;c.strokeStyle='#e1e7ee';const ticks=all?[]:meta.ticks;ticks.forEach(t=>{c.beginPath();c.moveTo(left,y(t));c.lineTo(w-right,y(t));c.stroke();textAt(c,String(t),left-9,y(t),12,COLORS.muted,'right');});
+   if(all)textAt(c,key==='T'?'T':key==='ke'?'KEavg':key==='pe'?'PEavg':'IE',left-10,y0+plotH/2,14,meta.color,'right',true);else textAt(c,meta.label,left,12,12,COLORS.muted);
+   c.strokeStyle='#9fb0c1';c.lineWidth=1;c.beginPath();c.moveTo(left,y0);c.lineTo(left,y0+plotH);c.lineTo(w-right,y0+plotH);c.stroke();
+   // Every point is evaluated through MODEL.at; no separate scripted curve.
+   const sampleTimes=[0,...MODEL.edges.slice(1).filter(t=>t<s.t),s.t];c.beginPath();sampleTimes.forEach((t,i)=>{const value=MODEL.at(t)[key];i?c.lineTo(x(t),y(value)):c.moveTo(x(t),y(value));});c.strokeStyle=meta.color;c.lineWidth=3;c.lineJoin='round';c.stroke();
+   c.save();c.setLineDash([3,4]);c.strokeStyle='#8a9caf';c.lineWidth=1;c.beginPath();c.moveTo(x(s.t),y0);c.lineTo(x(s.t),y0+plotH);c.stroke();c.restore();c.beginPath();c.fillStyle=meta.color;c.arc(x(s.t),y(s[key]),4.5,0,Math.PI*2);c.fill();
+   if(!all){const label=key==='T'?rounded(s.T,1)+' °C':rounded(s[key],key==='ie'?1:2);const tw=c.measureText(label).width;let lx=clamp(x(s.t)-tw/2,left+2,w-right-tw-2),ly=clamp(y(s[key])-14,y0+11,y0+plotH-10);textAt(c,label,lx,ly,13,meta.color,'left',true);}
+  });
+  for(const t of [0,20,40,60,80,100]){if(t>MODEL.END)continue;textAt(c,String(t),left+t/MODEL.END*plotW,h-16,12,COLORS.muted,'center');}textAt(c,'model time / s',w-right,h-3,11,COLORS.muted,'right');
+ }
+ function updateUI(){const s=MODEL.at(time);ui.temperature.textContent=rounded(s.T,1).replace('-','−');ui['state-name'].textContent=names[s.stage];ui.fraction.textContent=s.done?'Final temperature reached':s.stage===1?`${Math.floor(s.f*100+1e-7)}% melted · ${100-Math.floor(s.f*100+1e-7)}% ice`:s.stage===3?`${Math.floor(s.f*100+1e-7)}% steam · ${100-Math.floor(s.f*100+1e-7)}% water`:s.stage===0?'Warming towards 0 °C':s.stage===2?'Warming towards 100 °C':'Warming towards 120 °C';
+  ui['ke-value'].textContent=rounded(s.ke);ui['pe-value'].textContent=rounded(s.pe);ui['ie-value'].textContent=rounded(s.ie,1);ui['ke-bar'].style.width=s.ke/8.5*100+'%';ui['pe-bar'].style.width=s.pe/8.5*100+'%';ui['ie-bar'].style.width=s.ie/1700*100+'%';ui.calculation.textContent=`IE = 100(${rounded(s.ke)} + ${rounded(s.pe)}) ≈ ${rounded(s.ie,1)}`;
+  $('ke-row').classList.toggle('active',!s.latent&&!s.done);$('pe-row').classList.toggle('active',s.latent);ui['ke-note'].textContent=s.latent?'LOCKED — temperature constant':s.done?'Final value':'↑ with temperature';ui['pe-note'].textContent=s.latent?'↑ as the phase fraction changes':'CONSTANT — one pure state';ui['ie-note'].textContent=s.done?'Increased throughout all five stages':running?'↑ Energy arriving continuously':'Model time paused · no energy added';
+  ui['motion-main'].textContent=motion[s.stage];ui['motion-speed'].textContent=`Typical speed: ${rounded(s.speed)}× the speed at 0 °C`;ui['run-status'].textContent=s.done?'COMPLETE':running?'HEATER ON':time===0?'READY':'TIME PAUSED';ui['run-status'].classList.toggle('on',running);ui['q-value'].textContent=rounded(s.q,1);ui['time-value'].textContent=rounded(s.t,1);
+  ui['route-message'].textContent=s.latent?'Energy into arrangement → PE increases':'Energy into motion → KE increases';ui['route-detail'].textContent=s.latent?'Temperature and average KE stay constant.':'Temperature rises. PE stays constant.';
+  if(s.done){ui['route-message'].textContent='Energy increased IE in every stage.';ui['route-detail'].textContent='The model has reached 120 °C and is paused.';}
+  $('heat').disabled=running||s.done;$('pause').disabled=!running;$('next').disabled=s.done;$('heat').textContent=time===0?'▶ Heat':'▶ Continue';
+  document.querySelectorAll('.stage').forEach((el,i)=>{el.classList.toggle('active',i===s.stage);el.classList.toggle('done',i<s.stage);if(i===s.stage)el.setAttribute('aria-current','step');else el.removeAttribute('aria-current');});
+  if(lastStage!==s.stage){$('announcement').textContent=`${names[s.stage]}. Temperature ${rounded(s.T,1)} degrees Celsius. ${s.latent?'Average KE constant; average PE increases.':'Average KE increases; average PE constant.'}`;lastStage=s.stage;}
+  drawChart(s);
+ }
+ function start(){if(MODEL.at(time).done)return;running=true;last=performance.now();updateUI();}
+ function pause(){running=false;updateUI();}
+ function advance(dt){let target=Math.min(MODEL.END,time+dt);if(teacher){const cp=MODEL.checkpoints.find(c=>!visited.has(c.id)&&c.t>time+1e-8&&c.t<=target+1e-8);if(cp){time=cp.t;visited.add(cp.id);pause();showCheckpoint(cp);return;}}
+  time=target;if(time>=MODEL.END-1e-8){time=MODEL.END;pause();$('summary').showModal();}}
+ function nextEvent(){const next=MODEL.events.find(t=>t>time+1e-7);if(next===undefined)return;time=next;pause();resetParticles(particles,MODEL.at(time));const cp=MODEL.checkpoints.find(c=>Math.abs(c.t-time)<1e-7);if(cp){visited.add(cp.id);if(teacher)showCheckpoint(cp);}if(MODEL.at(time).done)$('summary').showModal();updateUI();}
+ function reset(){for(const d of document.querySelectorAll('dialog'))if(d.open)d.close();time=0;clock=0;running=false;visited.clear();lastStage=-1;currentCheckpoint=null;resetParticles(particles,MODEL.at(0));updateUI();}
+ function comparisonState(T,side){const ke=MODEL.K*(T+273),left=side==='left',pe=T===0?(left?0:1):(left?1:MODEL.PE_GAS);return {T,ke,pe,ie:100*(ke+pe),solid:T===0&&left?1:0,liquid:(T===0&&!left)||(T===100&&left)?1:0,gas:T===100&&!left?1:0,speed:Math.sqrt((T+273)/273),latent:false,stage:T===0?(left?0:2):(left?2:4)};}
+ function showCheckpoint(cp){currentCheckpoint=cp;selected=null;revealed=false;$('reveal-box').hidden=true;$('reveal').hidden=false;$('continue').hidden=true;$('continue').disabled=false;$('reveal').textContent='Reveal explanation';$('options').replaceChildren();const isCompare=cp.kind==='compare';$('comparison').hidden=!isCompare;
+  $('checkpoint-label').textContent=isCompare?'Same N · same temperature · compare':'Teacher mode · pause & predict';
+  if(isCompare){const T=cp.T;$('checkpoint-title').textContent=T===0?'Ice and water at 0 °C: same internal energy?':'Water and steam at 100 °C: same internal energy?';$('checkpoint-context').textContent='Both samples have N = 100 molecules. Watch the motion, then compare the energies.';
+   $('compare-left-title').textContent=T===0?'Ice at 0 °C':'Water at 100 °C';$('compare-right-title').textContent=T===0?'Water at 0 °C':'Steam at 100 °C';
+   for(const side of ['left','right']){$(`compare-${side}-values`).textContent='N = 100 · Compare before revealing';resetParticles(side==='left'?compareLeft:compareRight,comparisonState(T,side));}
+  }else{const q=questions[cp.id];$('checkpoint-title').textContent=q.title;$('checkpoint-context').textContent=q.context;q.options.forEach((option,i)=>{const b=document.createElement('button');b.className='option';b.innerHTML=`<span class="letter">${String.fromCharCode(65+i)}</span><span></span>`;b.lastElementChild.textContent=option;b.setAttribute('aria-pressed','false');b.onclick=()=>{if(revealed)return;selected=i;[...$('options').children].forEach((el,j)=>{el.classList.toggle('selected',j===i);el.setAttribute('aria-pressed',String(j===i));});};$('options').append(b);});}
+  if(!$('checkpoint').open)$('checkpoint').showModal();
+ }
+ function reveal(){revealed=true;const cp=currentCheckpoint;if(cp.kind==='compare'){const T=cp.T;for(const side of ['left','right']){const s=comparisonState(T,side);$(`compare-${side}-values`).innerHTML=`<span class="ke-text">KEavg = ${rounded(s.ke)}</span><span class="pe-text">PEavg = ${rounded(s.pe)}</span><br><strong class="ie-text">IE ≈ ${rounded(s.ie,1)} units</strong>`;}
+   $('reveal-main').textContent=T===0?'Same KE. Water has greater PE and greater IE.':'Same KE. Steam has greater PE and greater IE.';$('reveal-detail').textContent=`Both are at ${T} °C, so their average KE is equal. With the same N, the sample with greater average PE has greater internal energy. A change of state does not require a temperature increase.`;
+  }else{const q=questions[cp.id];[...$('options').children].forEach((b,i)=>{b.classList.toggle('correct',i===q.answer);b.classList.toggle('incorrect',selected===i&&i!==q.answer);b.disabled=true;});$('reveal-main').textContent=q.main;$('reveal-detail').textContent=q.detail;}
+  $('reveal-box').hidden=false;$('reveal').hidden=true;$('continue').hidden=false;$('continue').disabled=MODEL.at(time).done;
+ }
+ function manualCompare(T){pause();showCheckpoint({id:'manual',kind:'compare',T});}
+ function setGraph(key){graph=key;document.querySelectorAll('[data-graph]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.graph===key)));$('chart-title').textContent=key==='all'?'Four graphs · one model clock':graphMeta[key].name+' vs time';$('chart-wrap').classList.toggle('all',key==='all');$('chart').setAttribute('aria-label',key==='all'?'Temperature, average KE, average PE and internal energy against the same time axis':graphMeta[key].name+' versus model time');drawChart(MODEL.at(time));}
+ $('heat').onclick=start;$('pause').onclick=pause;$('next').onclick=nextEvent;$('reset').onclick=reset;
+ document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{speed=Number(b.dataset.speed);document.querySelectorAll('[data-speed]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));$('playback-note').textContent=`×${speed} playback · Speed controls change time, not heater power.`;});
+ document.querySelectorAll('[data-graph]').forEach(b=>b.onclick=()=>setGraph(b.dataset.graph));
+ $('teacher').onclick=()=>{teacher=!teacher;$('teacher').setAttribute('aria-pressed',String(teacher));$('teacher').textContent=`Teacher mode: ${teacher?'ON':'OFF'}`;};
+ $('lens').onclick=()=>{lens=!lens;$('lens').setAttribute('aria-pressed',String(lens));$('lens').textContent=`Energy lens: ${lens?'ON':'OFF'}`;$('app').classList.toggle('lens-off',!lens);};
+ $('info').onclick=()=>{pause();$('teacher-info').showModal();};$('info-close').onclick=()=>$('teacher-info').close();
+ $('reveal').onclick=reveal;$('continue').onclick=()=>{$('checkpoint').close();start();};$('checkpoint-close').onclick=()=>$('checkpoint').close();$('checkpoint-stay').onclick=()=>$('checkpoint').close();
+ $('compare-melt').onclick=()=>manualCompare(0);$('compare-boil').onclick=()=>manualCompare(100);$('summary-close').onclick=()=>$('summary').close();$('restart').onclick=reset;$('review-graphs').onclick=()=>{$('summary').close();setGraph('all');};
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause();});window.addEventListener('resize',()=>drawChart(MODEL.at(time)));
+ function frame(now){const dt=last?Math.min((now-last)/1000,.05):0;last=now;if(running){clock+=dt;advance(dt*speed);moveParticles(particles,MODEL.at(time),dt);}const s=MODEL.at(time);drawBeaker(s);drawParticles($('particles'),particles,s);drawRoute(s);
+  if($('checkpoint').open&&currentCheckpoint?.kind==='compare'){const a=comparisonState(currentCheckpoint.T,'left'),b=comparisonState(currentCheckpoint.T,'right');moveParticles(compareLeft,a,dt);moveParticles(compareRight,b,dt);drawParticles($('compare-left'),compareLeft,a,true);drawParticles($('compare-right'),compareRight,b,true);}
+  if(now-lastUI>80){updateUI();lastUI=now;}requestAnimationFrame(frame);
+ }
+ updateUI();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

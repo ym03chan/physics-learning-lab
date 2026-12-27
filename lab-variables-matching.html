@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Science Inquiry (CyanoPaper) Matching Game</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #111827;
+      --muted: #cbd5e1;
+      --accent: #22c55e;
+      --accent-2: #38bdf8;
+      --warn: #fbbf24;
+      --error: #ef4444;
+      --surface: #0b1220;
+      --dropzone: #0b1628;
+      --chip: #0b1a2a;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: radial-gradient(1200px 800px at 20% -10%, #0b1a2a 0%, var(--bg) 55%), linear-gradient(180deg, #0b1220 0%, #0a0f1d 100%);
+      color: #e5e7eb;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Inter, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      min-height: 100%;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-size: clamp(1.4rem, 3.5vw, 2rem);
+      margin: 0 0 8px 0;
+      letter-spacing: 0.2px;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: clamp(0.95rem, 2.2vw, 1.05rem);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+
+    @media (min-width: 800px) {
+      .board {
+        grid-template-columns: 1.05fr 1fr;
+      }
+    }
+
+    .card {
+      background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.02));
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 14px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+      overflow: hidden;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    }
+    .card-header .title {
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .card-header .hint {
+      margin-left: auto;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .pool, .zones {
+      padding: 14px;
+    }
+
+    /* Draggable chips */
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      margin: 8px 10px 0 0;
+      border-radius: 999px;
+      background: radial-gradient(200px 160px at -20% 0%, rgba(56,189,248,0.22), rgba(255,255,255,0.02)),
+                  linear-gradient(180deg, rgba(255,255,255,0.08), rgba(255,255,255,0.04));
+      color: #e5f2ff;
+      border: 1px solid rgba(56,189,248,0.35);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.2s ease;
+      font-size: 0.98rem;
+      white-space: nowrap;
+    }
+    .chip:active { cursor: grabbing; transform: scale(0.98); }
+    .chip .dot {
+      width: 8px; height: 8px; border-radius: 999px; background: var(--accent-2);
+      box-shadow: 0 0 8px rgba(56,189,248,0.8);
+    }
+    .chip[data-correct="true"] {
+      border-color: rgba(34,197,94,0.65);
+      background: radial-gradient(220px 160px at -20% 0%, rgba(34,197,94,0.22), rgba(255,255,255,0.04)),
+                  linear-gradient(180deg, rgba(34,197,94,0.10), rgba(255,255,255,0.04));
+    }
+    .chip[data-correct="false"] {
+      border-color: rgba(239,68,68,0.65);
+      background: radial-gradient(220px 160px at -20% 0%, rgba(239,68,68,0.22), rgba(255,255,255,0.04)),
+                  linear-gradient(180deg, rgba(239,68,68,0.10), rgba(255,255,255,0.04));
+    }
+
+    /* Drop zones */
+    .zones {
+      display: grid;
+      gap: 12px;
+    }
+    .zone {
+      background: linear-gradient(180deg, rgba(59,130,246,0.08), rgba(255,255,255,0.02));
+      border: 2px dashed rgba(148,163,184,0.35);
+      border-radius: 12px;
+      padding: 12px;
+      min-height: 92px;
+      transition: border-color 0.2s ease, background 0.2s ease, transform 0.1s ease;
+    }
+    .zone.dragover {
+      border-color: #60a5fa;
+      background: linear-gradient(180deg, rgba(96,165,250,0.12), rgba(255,255,255,0.03));
+    }
+    .zone-title {
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #e2e8f0;
+    }
+    .zone-hint {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .zone .empty {
+      font-size: 0.9rem;
+      color: #9aa6b2;
+      opacity: 0.8;
+    }
+
+    .footer {
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr;
+      padding: 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+    }
+    @media (min-width: 560px) {
+      .footer {
+        grid-template-columns: auto auto 1fr;
+        align-items: center;
+      }
+    }
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: linear-gradient(180deg, rgba(59,130,246,0.9), rgba(37,99,235,0.9));
+      color: white;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      cursor: pointer;
+      box-shadow: 0 8px 18px rgba(37,99,235,0.35);
+      transition: transform 0.08s ease, filter 0.1s ease;
+    }
+    .btn.secondary {
+      background: linear-gradient(180deg, rgba(148,163,184,0.25), rgba(100,116,139,0.25));
+      color: #e2e8f0;
+      border: 1px solid rgba(148,163,184,0.35);
+      box-shadow: none;
+    }
+    .btn:active { transform: translateY(1px); filter: brightness(0.98); }
+
+    .score {
+      text-align: right;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .sr-only {
+      position: absolute !important;
+      height: 1px; width: 1px;
+      overflow: hidden;
+      clip: rect(1px, 1px, 1px, 1px);
+      white-space: nowrap;
+    }
+
+    /* Make chip layout wrap nicely inside zones */
+    .zone .chip {
+      margin: 6px 8px 6px 0;
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 399px) {
+      .chip { font-size: 0.92rem; padding: 9px 11px; }
+      .zone { min-height: 84px; }
+    }
+
+    /* Make pool visibly accept drops as well */
+    .pool.drop-target {
+      border: 2px dashed rgba(148,163,184,0.35);
+      border-radius: 12px;
+      min-height: 92px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .pool.drop-target.dragover {
+      border-color: #60a5fa;
+      background: linear-gradient(180deg, rgba(96,165,250,0.08), rgba(255,255,255,0.02));
+    }
+    .pool .empty {
+      font-size: 0.9rem;
+      color: #9aa6b2;
+      opacity: 0.8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Science Inquiry (CyanoPaper) Matching Game</h1>
+      <div class="subtitle">Drag each item to the correct category: Dependent variable, Independent variable, or Controlled variables.</div>
+    </header>
+
+    <main class="board" aria-describedby="instructions">
+      <div id="instructions" class="sr-only">
+        Drag items from the pool into the correct drop zones. Keyboard: Tab/Shift+Tab to focus, Space or Enter to pick up/put down. Press Check to see results. Press Reset to start over.
+      </div>
+
+      <!-- Left: draggable pool -->
+      <section class="card" aria-label="Items to drag">
+        <div class="card-header">
+          <div class="title">Items</div>
+          <div class="hint">Drag to a category</div>
+        </div>
+        <div class="pool drop-target" id="pool" role="list" aria-label="Pool (you can drop items back here)">
+          <button class="chip" draggable="true" role="listitem" data-id="dependent-1" data-answer="Dependent variable" aria-grabbed="false" type="button">
+            <span class="dot" aria-hidden="true"></span>
+            Darkness (intensity) of the blue colour in the exposed area 
+          </button>
+          <button class="chip" draggable="true" role="listitem" data-id="independent-1" data-answer="Independent variable" aria-grabbed="false" type="button">
+            <span class="dot" aria-hidden="true"></span>
+            Exposure time to sunlight (UV light)
+          </button>
+          <button class="chip" draggable="true" role="listitem" data-id="control-1" data-answer="Controlled variables" aria-grabbed="false" type="button">
+            <span class="dot" aria-hidden="true"></span>
+            Type of paper
+          </button>
+          <button class="chip" draggable="true" role="listitem" data-id="control-2" data-answer="Controlled variables" aria-grabbed="false" type="button">
+            <span class="dot" aria-hidden="true"></span>
+            Position and orientation of the cyanotype paper during exposure
+          </button>
+          <button class="chip" draggable="true" role="listitem" data-id="control-3" data-answer="Controlled variables" aria-grabbed="false" type="button">
+            <span class="dot" aria-hidden="true"></span>
+            Rinsing method
+          </button>
+          <button class="chip" draggable="true" role="listitem" data-id="control-4" data-answer="Controlled variables" aria-grabbed="false" type="button">
+            <span class="dot" aria-hidden="true"></span>
+            Drying time
+          </button>
+          <div class="empty" aria-hidden="true">Drag items to categories. You can also drop items back here.</div>
+        </div>
+        <div class="footer">
+          <button class="btn" id="checkBtn" aria-label="Check answers" type="button">Check</button>
+          <button class="btn secondary" id="resetBtn" aria-label="Reset game" type="button">Reset</button>
+          <div class="score" id="score">Score: 0/6</div>
+        </div>
+      </section>
+
+      <!-- Right: drop zones -->
+      <section class="card" aria-label="Categories">
+        <div class="card-header">
+          <div class="title">Categories</div>
+          <div class="hint">Drop items into the correct box</div>
+        </div>
+        <div class="zones">
+          <div class="zone" id="zone-dependent" data-category="Dependent variable" aria-label="Dependent variable drop zone" role="list" tabindex="0">
+            <div class="zone-title">Dependent variable</div>
+            <div class="zone-hint">The condition we measure</div>
+            <div class="empty">Drop the item here</div>
+          </div>
+
+          <div class="zone" id="zone-independent" data-category="Independent variable" aria-label="Independent variable drop zone" role="list" tabindex="0">
+            <div class="zone-title">Independent variable</div>
+            <div class="zone-hint">The condition we change</div>
+            <div class="empty">Drop the item here</div>
+          </div>
+
+          <div class="zone" id="zone-controlled" data-category="Controlled variables" aria-label="Controlled variables drop zone" role="list" tabindex="0">
+            <div class="zone-title">Controlled variables</div>
+            <div class="zone-hint">The conditions we keep unchanged</div>
+            <div class="empty">Drop the items here</div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const pool = document.getElementById('pool');
+    const zones = document.querySelectorAll('.zone');
+    const checkBtn = document.getElementById('checkBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const scoreEl = document.getElementById('score');
+
+    // Accessibility: keyboard drag via Space/Enter toggles "picked up" state
+    let keyboardPickup = null;
+
+    function updateEmptyText(container) {
+      const chips = container.querySelectorAll('.chip');
+      let empty = container.querySelector(':scope > .empty');
+      const isZone = container.classList.contains('zone');
+      const wantsPlural = isZone && container.dataset.category === 'Controlled variables';
+      if (!empty) {
+        empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = isZone ? (wantsPlural ? 'Drop the items here' : 'Drop the item here') : 'Drag items to categories. You can also drop items back here.';
+        container.appendChild(empty);
+      }
+      empty.style.display = chips.length ? 'none' : '';
+      if (isZone) {
+        empty.textContent = wantsPlural ? 'Drop the items here' : 'Drop the item here';
+      } else {
+        empty.textContent = 'Drag items to categories. You can also drop items back here.';
+      }
+    }
+
+    function onDragStart(e) {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      e.dataTransfer.setData('text/plain', chip.dataset.id);
+      e.dataTransfer.effectAllowed = 'move';
+      chip.classList.add('dragging');
+      chip.ariaGrabbed = 'true';
+    }
+
+    function onDragEnd(e) {
+      const chip = e.target.closest('.chip');
+      if (!chip) return;
+      chip.classList.remove('dragging');
+      chip.ariaGrabbed = 'false';
+    }
+
+    function onDragOver(e) {
+      const target = e.currentTarget;
+      e.preventDefault();
+      e.dataTransfer.dropEffect = 'move';
+      target.classList.add('dragover');
+    }
+
+    function onDragLeave(e) {
+      e.currentTarget.classList.remove('dragover');
+    }
+
+    function moveChipToZone(chip, zone) {
+      if (!chip || !zone) return;
+      zone.appendChild(chip);
+      zone.classList.remove('dragover');
+      chip.dataset.correct = ''; // clear previous check state
+      updateEmptyText(zone);
+      updateEmptyText(pool);
+      announceState();
+    }
+
+    function onDrop(e) {
+      e.preventDefault();
+      const zone = e.currentTarget;
+      const id = e.dataTransfer.getData('text/plain');
+      const chip = document.querySelector(`.chip[data-id="${CSS.escape(id)}"]`);
+      moveChipToZone(chip, zone);
+      zone.classList.remove('dragover');
+    }
+
+    function resetGame() {
+      const chips = document.querySelectorAll('.chip');
+      chips.forEach(chip => {
+        chip.dataset.correct = '';
+        pool.appendChild(chip);
+      });
+      zones.forEach(z => {
+        z.classList.remove('dragover');
+        updateEmptyText(z);
+      });
+      updateEmptyText(pool);
+      scoreEl.textContent = 'Score: 0/6';
+      liveRegion.textContent = 'Game reset. All items returned to pool.';
+      keyboardPickup = null;
+    }
+
+    function checkAnswers() {
+      let correct = 0;
+      const chips = document.querySelectorAll('.chip');
+      chips.forEach(chip => {
+        const parentZone = chip.closest('.zone');
+        const category = parentZone ? parentZone.dataset.category : 'Pool';
+        const isCorrect = category === chip.dataset.answer;
+        chip.dataset.correct = isCorrect ? 'true' : 'false';
+        if (isCorrect) correct += 1;
+      });
+      scoreEl.textContent = `Score: ${correct}/${chips.length}`;
+      liveRegion.textContent = `You scored ${correct} out of ${chips.length}.`;
+    }
+
+    // Keyboard support
+    function onChipKeyDown(e) {
+      const chip = e.currentTarget;
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        if (keyboardPickup === chip) {
+          pool.appendChild(chip);
+          chip.ariaGrabbed = 'false';
+          chip.classList.remove('picked');
+          keyboardPickup = null;
+          updateEmptyText(pool);
+          announceState();
+        } else if (!keyboardPickup) {
+          keyboardPickup = chip;
+          chip.ariaGrabbed = 'true';
+          chip.classList.add('picked');
+          liveRegion.textContent = `Picked up "${chip.textContent.trim()}". Use Tab to focus a target zone or the pool, then press Space or Enter to drop.`;
+        } else {
+          pool.appendChild(keyboardPickup);
+          keyboardPickup.ariaGrabbed = 'false';
+          keyboardPickup.classList.remove('picked');
+          keyboardPickup = chip;
+          chip.ariaGrabbed = 'true';
+          chip.classList.add('picked');
+          liveRegion.textContent = `Picked up "${chip.textContent.trim()}".`;
+        }
+      }
+    }
+
+    function onZoneKeyDown(e) {
+      const zone = e.currentTarget;
+      if (!keyboardPickup) return;
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        moveChipToZone(keyboardPickup, zone);
+        keyboardPickup.ariaGrabbed = 'false';
+        keyboardPickup.classList.remove('picked');
+        keyboardPickup = null;
+      }
+    }
+
+    function onPoolKeyDown(e) {
+      if (!keyboardPickup) return;
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault();
+        pool.appendChild(keyboardPickup);
+        keyboardPickup.ariaGrabbed = 'false';
+        keyboardPickup.classList.remove('picked');
+        updateEmptyText(pool);
+        zones.forEach(updateEmptyText);
+        announceState();
+        keyboardPickup = null;
+      }
+    }
+
+    function announceState() {
+      const depCount = document.querySelectorAll('#zone-dependent .chip').length;
+      const indCount = document.querySelectorAll('#zone-independent .chip').length;
+      const ctrlCount = document.querySelectorAll('#zone-controlled .chip').length;
+      const poolCount = document.querySelectorAll('#pool .chip').length;
+      liveRegion.textContent = `Placed. Dependent: ${depCount}, Independent: ${indCount}, Controlled: ${ctrlCount}, Pool: ${poolCount}.`;
+    }
+
+    // Live region for screen readers
+    const liveRegion = document.createElement('div');
+    liveRegion.setAttribute('aria-live', 'polite');
+    liveRegion.setAttribute('aria-atomic', 'true');
+    liveRegion.className = 'sr-only';
+    document.body.appendChild(liveRegion);
+
+    // Wire events
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('dragstart', onDragStart);
+      chip.addEventListener('dragend', onDragEnd);
+      chip.addEventListener('keydown', onChipKeyDown);
+      chip.setAttribute('tabindex', '0');
+      chip.setAttribute('aria-roledescription', 'draggable chip');
+    });
+
+    zones.forEach(zone => {
+      zone.addEventListener('dragover', onDragOver);
+      zone.addEventListener('dragleave', onDragLeave);
+      zone.addEventListener('drop', onDrop);
+      zone.addEventListener('keydown', onZoneKeyDown);
+      zone.setAttribute('tabindex', '0');
+      zone.setAttribute('role', 'list');
+      updateEmptyText(zone);
+    });
+
+    // Pool acts as a drop target and keyboard target
+    pool.addEventListener('dragover', (e) => { e.preventDefault(); pool.classList.add('dragover'); });
+    pool.addEventListener('dragleave', () => pool.classList.remove('dragover'));
+    pool.addEventListener('drop', (e) => {
+      e.preventDefault();
+      const id = e.dataTransfer.getData('text/plain');
+      const chip = document.querySelector(`.chip[data-id="${CSS.escape(id)}"]`);
+      if (chip) {
+        pool.appendChild(chip);
+        chip.dataset.correct = '';
+        updateEmptyText(pool);
+        zones.forEach(updateEmptyText);
+        announceState();
+      }
+      pool.classList.remove('dragover');
+    });
+    pool.setAttribute('tabindex', '0');
+    pool.addEventListener('keydown', onPoolKeyDown);
+
+    // Buttons
+    checkBtn.addEventListener('click', checkAnswers);
+    resetBtn.addEventListener('click', resetGame);
+
+    // Initial state
+    updateEmptyText(pool);
+  </script>
+</body>
+</html>

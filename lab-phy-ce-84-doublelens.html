@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Two-Lens Beam Expander Lab</title>
+<style>
+  :root{
+    --bg:#f7f8fb;
+    --panel:#ffffff;
+    --panel2:#f1f4f8;
+    --text:#172033;
+    --muted:#667085;
+    --border:#d7dde6;
+    --accent:#2457d6;
+    --accent-soft:#eaf0ff;
+    --ray:#d97706;
+    --lens:#155e75;
+    --focus:#7c3aed;
+    --good:#137333;
+    --warn:#9a6700;
+    --bad:#b42318;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    line-height:1.45;
+  }
+  .wrap{
+    max-width:1050px;
+    margin:0 auto;
+    padding:20px;
+  }
+  h1{font-size:clamp(1.45rem,3vw,2rem);margin:0 0 4px}
+  h2{font-size:1.05rem;margin:0}
+  .subtitle{color:var(--muted);margin:0 0 18px}
+  .card{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:14px;
+  }
+  .mission{
+    display:flex;
+    gap:14px;
+    justify-content:space-between;
+    align-items:flex-start;
+    flex-wrap:wrap;
+  }
+  .status{
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:9px 12px;
+    font-weight:700;
+    background:var(--panel2);
+    min-width:190px;
+    text-align:center;
+  }
+  .controls{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:12px;
+  }
+  .control-card{
+    border:1px solid var(--border);
+    background:var(--panel);
+    border-radius:12px;
+    padding:14px;
+  }
+  .control-card label{
+    display:block;
+    font-size:.92rem;
+    margin-top:10px;
+  }
+  select, input[type="range"], button{
+    font:inherit;
+  }
+  select{
+    width:100%;
+    min-height:44px;
+    border:1px solid var(--border);
+    border-radius:9px;
+    background:#fff;
+    color:var(--text);
+    padding:8px 10px;
+    margin-top:5px;
+  }
+  input[type="range"]{
+    width:100%;
+    margin-top:8px;
+  }
+  button{
+    min-height:44px;
+    border-radius:9px;
+    border:1px solid var(--border);
+    background:#fff;
+    color:var(--text);
+    padding:9px 12px;
+    cursor:pointer;
+    font-weight:650;
+  }
+  button:hover{background:var(--panel2)}
+  button.primary{
+    background:var(--accent);
+    color:#fff;
+    border-color:var(--accent);
+  }
+  .preset-row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .preset-note{
+    margin:8px 0 0;
+    color:var(--muted);
+    font-size:.92rem;
+  }
+  .diagram-wrap{
+    overflow:hidden;
+    border:1px solid var(--border);
+    border-radius:12px;
+    background:#fff;
+  }
+  svg{display:block;width:100%;height:auto}
+  .readouts{
+    display:grid;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:10px;
+  }
+  .readout{
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:12px;
+    background:#fff;
+  }
+  .label{
+    font-size:.76rem;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+  .value{
+    font-size:1.22rem;
+    font-weight:800;
+    margin-top:2px;
+  }
+  .small{font-size:.88rem;color:var(--muted)}
+  .explanation{
+    border-left:4px solid var(--accent);
+    background:var(--accent-soft);
+  }
+  details summary{cursor:pointer;font-weight:700}
+  code.k{
+    background:#eef1f5;
+    padding:1px 5px;
+    border-radius:5px;
+    font-family:ui-monospace,Consolas,monospace;
+  }
+  .checkline{
+    display:flex !important;
+    align-items:center;
+    gap:8px;
+  }
+  .teacher-tip{
+    color:var(--muted);
+    font-size:.9rem;
+    margin-top:8px;
+  }
+  @media (max-width:760px){
+    .controls,.readouts{grid-template-columns:1fr}
+    .wrap{padding:12px}
+    .card{padding:13px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Two-Lens Beam Expander Lab</h1>
+  <p class="subtitle">Explore why a concave lens followed by a convex lens can widen a parallel beam — and test the “put the concave lens after the focus” idea.</p>
+
+  <section class="card mission">
+    <div>
+      <h2>Student mission</h2>
+      <p style="margin:.35rem 0 0">A narrow parallel beam enters lens X. Can the two lenses produce a <strong>wider parallel beam</strong>?</p>
+    </div>
+    <div id="verdict" class="status" aria-live="polite">Ready</div>
+  </section>
+
+  <section class="card">
+    <div class="preset-row">
+      <button type="button" data-preset="1">① convex → concave</button>
+      <button type="button" data-preset="2">② concave → concave</button>
+      <button type="button" data-preset="3">③ concave → convex</button>
+      <button type="button" id="after-focus">🧪 Put Y after X's focus</button>
+    </div>
+    <p id="preset-note" class="preset-note">Starting with combination (3), the beam-expander arrangement.</p>
+  </section>
+
+  <section class="card">
+    <div class="diagram-wrap">
+      <svg id="ray-svg" viewBox="0 0 900 390" role="img" aria-label="Interactive ray diagram for a two-lens system"></svg>
+    </div>
+  </section>
+
+  <section class="controls">
+    <div class="control-card">
+      <h2>Lens X</h2>
+      <label>Type
+        <select id="x-type">
+          <option value="convex">Convex (+)</option>
+          <option value="concave">Concave (−)</option>
+        </select>
+      </label>
+      <label>Focal-length magnitude: <strong><span id="fx-out">10</span> cm</strong>
+        <input id="fx" type="range" min="6" max="30" step="1" value="10">
+      </label>
+    </div>
+
+    <div class="control-card">
+      <h2>Lens Y</h2>
+      <label>Type
+        <select id="y-type">
+          <option value="convex">Convex (+)</option>
+          <option value="concave">Concave (−)</option>
+        </select>
+      </label>
+      <label>Focal-length magnitude: <strong><span id="fy-out">24</span> cm</strong>
+        <input id="fy" type="range" min="6" max="30" step="1" value="24">
+      </label>
+    </div>
+
+    <div class="control-card">
+      <h2>Lens separation</h2>
+      <label>X → Y distance: <strong><span id="d-out">14</span> cm</strong>
+        <input id="distance" type="range" min="2" max="45" step="1" value="14">
+      </label>
+      <button id="auto-parallel" class="primary" type="button" style="width:100%;margin-top:10px">Auto-place Y for parallel output</button>
+      <label class="checkline" style="margin-top:12px">
+        <input id="show-foci" type="checkbox" checked>
+        <span>Show focal points</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="readouts">
+      <div class="readout">
+        <div class="label">Beam width at Y</div>
+        <div id="width-readout" class="value">—</div>
+        <div class="small">relative to the input beam</div>
+      </div>
+      <div class="readout">
+        <div class="label">After lens Y</div>
+        <div id="direction-readout" class="value">—</div>
+        <div id="angle-readout" class="small"></div>
+      </div>
+      <div class="readout">
+        <div class="label">Parallel-output condition</div>
+        <div id="condition-readout" class="value">—</div>
+        <div class="small">required separation: <strong>d = f<sub>X</sub> + f<sub>Y</sub></strong></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="explanation" class="card explanation" aria-live="polite"></section>
+
+  <details class="card">
+    <summary>Teacher / extension notes</summary>
+    <div style="margin-top:10px">
+      <p>This simulation uses the thin-lens, paraxial-ray model. Convex lenses have positive focal length and concave lenses have negative focal length.</p>
+      <p>For an initially parallel beam, the output after two lenses is parallel when:</p>
+      <p style="font-size:1.15rem"><strong>d = f<sub>X</sub> + f<sub>Y</sub></strong></p>
+      <p>When that condition is satisfied, the beam-width magnification is:</p>
+      <p style="font-size:1.15rem"><strong>M = |f<sub>Y</sub> / f<sub>X</sub>|</strong></p>
+      <p class="teacher-tip">Useful classroom prompt: “If X is convex and Y is concave, what must be true about |fX| and |fY| for d to be positive? What does that imply for the beam width?”</p>
+    </div>
+  </details>
+</div>
+
+<script>
+(() => {
+  const svg = document.getElementById('ray-svg');
+  const xType = document.getElementById('x-type');
+  const yType = document.getElementById('y-type');
+  const fxInput = document.getElementById('fx');
+  const fyInput = document.getElementById('fy');
+  const dInput = document.getElementById('distance');
+  const fxOut = document.getElementById('fx-out');
+  const fyOut = document.getElementById('fy-out');
+  const dOut = document.getElementById('d-out');
+  const verdict = document.getElementById('verdict');
+  const widthReadout = document.getElementById('width-readout');
+  const directionReadout = document.getElementById('direction-readout');
+  const angleReadout = document.getElementById('angle-readout');
+  const conditionReadout = document.getElementById('condition-readout');
+  const explanation = document.getElementById('explanation');
+  const presetNote = document.getElementById('preset-note');
+  const showFoci = document.getElementById('show-foci');
+
+  const W = 900, H = 390, axisY = 195;
+  const beamHalf = 1.55;
+  const rayStarts = [-1.55, -0.78, 0, 0.78, 1.55];
+
+  const signedF = (type, mag) => type === 'convex' ? mag : -mag;
+  const n = (el, fallback) => Number.isFinite(Number(el.value)) ? Number(el.value) : fallback;
+  const fmt = (v, digits=1) => Number.isFinite(v) ? (Math.abs(v)<1e-9?0:v).toFixed(digits).replace(/\.0$/,'') : '—';
+
+  function lensPath(px, type){
+    const top=72, bottom=318;
+    if(type==='convex'){
+      return `M ${px} ${top} Q ${px-18} ${axisY} ${px} ${bottom} Q ${px+18} ${axisY} ${px} ${top} Z`;
+    }
+    return `M ${px-11} ${top} Q ${px+8} ${axisY} ${px-11} ${bottom} L ${px+11} ${bottom} Q ${px-8} ${axisY} ${px+11} ${top} Z`;
+  }
+
+  function render(){
+    const fxMag = Math.max(6,Math.min(30,n(fxInput,10)));
+    const fyMag = Math.max(6,Math.min(30,n(fyInput,24)));
+    const d = Math.max(2,Math.min(45,n(dInput,14)));
+
+    const fx = signedF(xType.value,fxMag);
+    const fy = signedF(yType.value,fyMag);
+
+    fxOut.textContent=fmt(fxMag,0);
+    fyOut.textContent=fmt(fyMag,0);
+    dOut.textContent=fmt(d,0);
+
+    const requiredD = fx + fy;
+
+    // For input ray (y0, theta=0):
+    // after X: theta1=-y0/fx
+    // at Y: yY=y0(1-d/fx)
+    // after Y: theta2=y0[-1/fx -(1-d/fx)/fy]
+    const a = 1 - d/fx;
+    const c = -(1/fx + 1/fy - d/(fx*fy));
+
+    const ratioY = Math.abs(a);
+    const outerAngleDeg = Math.abs(c*beamHalf*180/Math.PI);
+    const parallel = outerAngleDeg < 0.22;
+
+    // For a symmetric bundle, if y and theta have same sign, rays move away from axis.
+    const radialProduct = a*c;
+    let direction = 'parallel';
+    if(!parallel) direction = radialProduct > 0 ? 'diverging' : 'converging';
+
+    const leftRun=14, rightRun=20;
+    const xMin=-leftRun, xMax=d+rightRun;
+
+    const rays = rayStarts.map(y0=>{
+      const theta1 = -y0/fx;
+      const yY = y0 + theta1*d;
+      const theta2 = theta1 - yY/fy;
+      const yR = yY + theta2*rightRun;
+      return {y0,theta1,yY,theta2,yR};
+    });
+
+    let maxAbsY=beamHalf;
+    rays.forEach(r=>{maxAbsY=Math.max(maxAbsY,Math.abs(r.yY),Math.abs(r.yR));});
+    const yScale=Math.min(62,132/Math.max(1.8,maxAbsY));
+    const xPad=52;
+    const xMap=x=>xPad+(x-xMin)/(xMax-xMin)*(W-2*xPad);
+    const yMap=y=>axisY-y*yScale;
+    const xX=xMap(0), xY=xMap(d);
+
+    let s = `
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3 z" fill="#d97706"></path>
+        </marker>
+      </defs>
+      <line x1="30" y1="${axisY}" x2="870" y2="${axisY}" stroke="#b8c0cc" stroke-width="1.5" stroke-dasharray="7 6"/>
+    `;
+
+    const top=rays[rays.length-1], bot=rays[0];
+    s += `<polygon points="
+      ${xMap(xMin)},${yMap(top.y0)}
+      ${xX},${yMap(top.y0)}
+      ${xY},${yMap(top.yY)}
+      ${xMap(xMax)},${yMap(top.yR)}
+      ${xMap(xMax)},${yMap(bot.yR)}
+      ${xY},${yMap(bot.yY)}
+      ${xX},${yMap(bot.y0)}
+      ${xMap(xMin)},${yMap(bot.y0)}
+    " fill="#f59e0b" opacity="0.10"/>`;
+
+    if(showFoci.checked){
+      const foci = [
+        {x:-fxMag, lab:'Fₓ'}, {x:fxMag, lab:'Fₓ'},
+        {x:d-fyMag, lab:'Fᵧ'}, {x:d+fyMag, lab:'Fᵧ'}
+      ];
+      foci.forEach(f=>{
+        if(f.x>xMin && f.x<xMax){
+          const px=xMap(f.x);
+          s += `<circle cx="${px}" cy="${axisY}" r="4.2" fill="#7c3aed"/>`;
+          s += `<text x="${px}" y="${axisY+20}" text-anchor="middle" font-size="12" fill="#6d28d9">${f.lab}</text>`;
+        }
+      });
+    }
+
+    rays.forEach((r,i)=>{
+      const sw=(i===0||i===rays.length-1)?2.3:1.55;
+      s += `<polyline points="
+        ${xMap(xMin)},${yMap(r.y0)}
+        ${xX},${yMap(r.y0)}
+        ${xY},${yMap(r.yY)}
+        ${xMap(xMax)},${yMap(r.yR)}
+      " fill="none" stroke="#d97706" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"
+      ${(i===0||i===rays.length-1)?'marker-end="url(#arr)"':''}/>`;
+    });
+
+    s += `<path d="${lensPath(xX,xType.value)}" fill="#e6f4f8" stroke="#155e75" stroke-width="2.2"/>`;
+    s += `<path d="${lensPath(xY,yType.value)}" fill="#e6f4f8" stroke="#155e75" stroke-width="2.2"/>`;
+    s += `<text x="${xX}" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="#172033">X</text>`;
+    s += `<text x="${xY}" y="48" text-anchor="middle" font-size="16" font-weight="700" fill="#172033">Y</text>`;
+    s += `<text x="34" y="32" font-size="13" fill="#667085">parallel input</text>`;
+    s += `<text x="866" y="32" text-anchor="end" font-size="13" fill="#667085">${parallel?'parallel output':direction+' output'}</text>`;
+
+    if(xType.value==='convex' && d>fxMag){
+      const p=xMap(fxMag);
+      if(p>xX && p<xY){
+        s += `<line x1="${p}" y1="55" x2="${p}" y2="332" stroke="#b45309" stroke-width="1.5" stroke-dasharray="5 5"/>`;
+        s += `<text x="${p}" y="350" text-anchor="middle" font-size="12" fill="#92400e">rays cross at X's focus</text>`;
+      }
+    }
+
+    svg.innerHTML=s;
+
+    widthReadout.textContent=`${fmt(ratioY,2)}×`;
+    directionReadout.textContent=parallel?'Parallel':direction[0].toUpperCase()+direction.slice(1);
+    angleReadout.textContent=parallel?'outer-ray angle ≈ 0°':`outer-ray angle ≈ ${fmt(outerAngleDeg,1)}°`;
+
+    conditionReadout.textContent = requiredD>0 ? `${fmt(requiredD,1)} cm` : 'No positive d';
+
+    if(parallel && ratioY>1.04){
+      verdict.textContent='✅ Wider + parallel';
+      verdict.style.color='var(--good)';
+      explanation.innerHTML=`<strong>This works as a beam expander.</strong> The rays leave lens Y parallel, while the beam is <strong>${fmt(ratioY,2)}×</strong> as wide as the input. Here, <code class="k">d = fX + fY = ${fmt(requiredD,1)} cm</code>.`;
+    } else if(parallel && ratioY<0.96){
+      verdict.textContent='⚠️ Parallel, but narrower';
+      verdict.style.color='var(--warn)';
+      explanation.innerHTML=`<strong>The output is parallel, but the beam is reduced.</strong> Its width is only <strong>${fmt(ratioY,2)}×</strong> the input. For convex X followed by concave Y, the concave lens must be placed <em>before</em> X's real focus in order to collimate the converging rays.`;
+    } else if(parallel){
+      verdict.textContent='Parallel, similar width';
+      verdict.style.color='var(--warn)';
+      explanation.innerHTML=`The output is essentially parallel, but the beam has not become appreciably wider.`;
+    } else {
+      verdict.textContent=`❌ Not parallel — ${direction}`;
+      verdict.style.color='var(--bad)';
+
+      if(xType.value==='convex' && yType.value==='concave' && d>fxMag){
+        explanation.innerHTML=`<strong>This is the “wait until after the focus” test.</strong> The beam can indeed become wide again after crossing X's focus. But those rays are already <strong>diverging</strong>. A concave lens increases that divergence, so it cannot make the output parallel. For convex → concave to give parallel output, Y must be placed at <code class="k">d = fX + fY = ${fmt(requiredD,1)} cm</code>, which is before X's ${fmt(fxMag,0)} cm focus.`;
+      } else if(requiredD<=0){
+        explanation.innerHTML=`<strong>No positive separation can give parallel output for this choice of focal lengths.</strong> The condition <code class="k">d = fX + fY</code> gives ${fmt(requiredD,1)} cm, which would place Y to the left of X.`;
+      } else {
+        explanation.innerHTML=`The output is currently <strong>${direction}</strong>. For these focal lengths, parallel output requires <code class="k">d = fX + fY = ${fmt(requiredD,1)} cm</code>. Try the Auto-place button and compare the beam width.`;
+      }
+    }
+  }
+
+  function applyPreset(which){
+    if(which==='1'){
+      xType.value='convex';
+      yType.value='concave';
+      fxInput.value='24';
+      fyInput.value='10';
+      dInput.value='14';
+      presetNote.textContent='Combination (1): convex → concave. It can give parallel output, but only as a beam reducer in this direction.';
+    } else if(which==='2'){
+      xType.value='concave';
+      yType.value='concave';
+      fxInput.value='10';
+      fyInput.value='18';
+      dInput.value='14';
+      presetNote.textContent='Combination (2): concave → concave. The second concave lens makes the divergence stronger.';
+    } else {
+      xType.value='concave';
+      yType.value='convex';
+      fxInput.value='10';
+      fyInput.value='24';
+      dInput.value='14';
+      presetNote.textContent='Combination (3): concave → convex. This gives a wider parallel beam when the lenses are correctly separated.';
+    }
+    render();
+  }
+
+  document.querySelectorAll('[data-preset]').forEach(btn=>{
+    btn.addEventListener('click',()=>applyPreset(btn.dataset.preset));
+  });
+
+  [xType,yType,fxInput,fyInput,dInput,showFoci].forEach(el=>{
+    el.addEventListener('input',render);
+    el.addEventListener('change',render);
+  });
+
+  document.getElementById('auto-parallel').addEventListener('click',()=>{
+    const fx=signedF(xType.value,n(fxInput,10));
+    const fy=signedF(yType.value,n(fyInput,24));
+    const target=fx+fy;
+
+    if(target<=0){
+      presetNote.textContent=`Parallel output would require d = ${fmt(target,1)} cm, so Y would have to be to the left of X.`;
+      render();
+      return;
+    }
+    if(target>45){
+      presetNote.textContent=`Required separation is ${fmt(target,1)} cm, beyond this simulator's 45 cm display range. Reduce the focal lengths to test it.`;
+      render();
+      return;
+    }
+    dInput.value=String(Math.max(2,Math.round(target)));
+    presetNote.textContent=`Y has been placed at approximately d = fX + fY = ${fmt(target,1)} cm.`;
+    render();
+  });
+
+  document.getElementById('after-focus').addEventListener('click',()=>{
+    xType.value='convex';
+    yType.value='concave';
+    fxInput.value='12';
+    fyInput.value='8';
+    dInput.value='30';
+    presetNote.textContent='Challenge: X focuses at 12 cm, while Y is placed at 30 cm — well after the rays have crossed and become wide again.';
+    render();
+  });
+
+  applyPreset('3');
+})();
+</script>
+</body>
+</html>

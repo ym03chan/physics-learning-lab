@@ -1,0 +1,1816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07100f">
+  <meta name="description" content="A scientifically careful 2.5D investigation of thermal conduction in named solids, liquids and gases.">
+  <title>Conduction Across States | Physics Learning Lab</title>
+  <style>
+    :root {
+      --bg: #07100f;
+      --surface: #0d1917;
+      --surface-2: #12221e;
+      --surface-3: #182d27;
+      --line: rgba(188, 236, 213, .14);
+      --line-strong: rgba(188, 236, 213, .25);
+      --text: #effaf5;
+      --muted: #9cb7aa;
+      --mint: #7ce0b0;
+      --mint-2: #b8f4d7;
+      --amber: #ffbd69;
+      --hot: #ff6d4a;
+      --cool: #4ea7ff;
+      --cyan: #5ee7eb;
+      --shadow: 0 24px 70px rgba(0,0,0,.35);
+      --radius: 22px;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { color-scheme: dark; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      overflow-x: hidden;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% -10%, rgba(65, 161, 123, .20), transparent 34rem),
+        radial-gradient(circle at 96% 12%, rgba(255, 126, 76, .11), transparent 28rem),
+        var(--bg);
+      font-family: var(--sans);
+      line-height: 1.5;
+    }
+
+    button, select, input { font: inherit; }
+    button, select { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, select:focus-visible, input:focus-visible, a:focus-visible {
+      outline: 3px solid rgba(124,224,176,.48);
+      outline-offset: 2px;
+    }
+
+    .skip {
+      position: fixed;
+      left: 16px;
+      top: -80px;
+      z-index: 100;
+      padding: 10px 14px;
+      color: #07100f;
+      background: var(--mint);
+      border-radius: 10px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: top .2s ease;
+    }
+    .skip:focus { top: 12px; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      min-height: 68px;
+      border-bottom: 1px solid var(--line);
+      background: rgba(7, 16, 15, .86);
+      backdrop-filter: blur(18px);
+    }
+    .topbar-inner {
+      width: min(1500px, calc(100% - 32px));
+      min-height: 68px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      gap: 12px;
+    }
+    .brand-mark {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      flex: 0 0 auto;
+      border: 1px solid rgba(124,224,176,.32);
+      border-radius: 13px;
+      background: linear-gradient(145deg, rgba(124,224,176,.14), rgba(78,167,255,.08));
+      box-shadow: inset 0 0 20px rgba(124,224,176,.06);
+    }
+    .brand-mark::before, .brand-mark::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: var(--mint);
+      box-shadow: 0 0 12px rgba(124,224,176,.7);
+    }
+    .brand-mark::before { width: 8px; height: 8px; left: 9px; top: 14px; }
+    .brand-mark::after { width: 5px; height: 5px; right: 8px; top: 9px; }
+    .orbit {
+      position: absolute;
+      inset: 8px 5px;
+      border: 1px solid rgba(124,224,176,.55);
+      border-radius: 50%;
+      transform: rotate(-26deg);
+    }
+    .brand-copy { min-width: 0; }
+    .brand-copy strong {
+      display: block;
+      overflow: hidden;
+      color: var(--mint-2);
+      font-size: .98rem;
+      letter-spacing: .01em;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .brand-copy span {
+      display: block;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: .68rem;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .quiet-btn, .lang-btn {
+      min-height: 40px;
+      padding: 8px 13px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(255,255,255,.025);
+      cursor: pointer;
+      font-size: .84rem;
+      font-weight: 750;
+      transition: .2s ease;
+    }
+    .quiet-btn:hover, .lang-btn:hover {
+      color: var(--text);
+      border-color: var(--line-strong);
+      background: rgba(255,255,255,.06);
+    }
+
+    .intro {
+      width: min(1500px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 34px 0 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 34px;
+    }
+    .kicker {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 0 10px;
+      color: var(--mint);
+      font-family: var(--mono);
+      font-size: .73rem;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+    .kicker::before { content: ""; width: 24px; height: 1px; background: currentColor; }
+    h1 {
+      max-width: 940px;
+      margin: 0;
+      font-size: clamp(2rem, 4.6vw, 4.7rem);
+      font-weight: 650;
+      line-height: .98;
+      letter-spacing: -.052em;
+    }
+    .intro-copy {
+      max-width: 780px;
+      margin: 15px 0 0;
+      color: var(--muted);
+      font-size: clamp(.96rem, 1.3vw, 1.08rem);
+    }
+    .law-card {
+      width: min(100%, 360px);
+      padding: 17px 20px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: linear-gradient(145deg, rgba(124,224,176,.07), rgba(255,255,255,.02));
+      box-shadow: var(--shadow);
+    }
+    .law-card > span {
+      display: block;
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: .68rem;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .law-card strong {
+      display: block;
+      margin-top: 6px;
+      color: var(--mint-2);
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.55rem;
+      font-weight: 500;
+    }
+    .vector-symbol {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 800;
+    }
+
+    .activity-tabs {
+      width: min(1500px, calc(100% - 32px));
+      margin: 0 auto 14px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .activity-tab {
+      position: relative;
+      min-height: 70px;
+      padding: 13px 16px 13px 50px;
+      overflow: hidden;
+      text-align: left;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      background: rgba(255,255,255,.022);
+      cursor: pointer;
+      transition: transform .2s ease, border-color .2s ease, background .2s ease;
+    }
+    .activity-tab:hover { transform: translateY(-2px); border-color: var(--line-strong); }
+    .activity-tab.active {
+      color: var(--text);
+      border-color: rgba(124,224,176,.38);
+      background: linear-gradient(145deg, rgba(124,224,176,.12), rgba(124,224,176,.035));
+      box-shadow: 0 12px 30px rgba(0,0,0,.18);
+    }
+    .tab-number {
+      position: absolute;
+      left: 13px;
+      top: 14px;
+      display: grid;
+      width: 26px;
+      height: 26px;
+      place-items: center;
+      border: 1px solid var(--line-strong);
+      border-radius: 9px;
+      color: var(--mint);
+      font-family: var(--mono);
+      font-size: .7rem;
+    }
+    .activity-tab strong { display: block; font-size: .9rem; }
+    .activity-tab small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-size: .73rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .workspace {
+      width: min(1500px, calc(100% - 32px));
+      margin: 0 auto;
+      padding-bottom: 28px;
+      display: grid;
+      grid-template-columns: 270px minmax(0, 1fr) 310px;
+      gap: 14px;
+      align-items: stretch;
+    }
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(13,25,23,.86);
+      box-shadow: var(--shadow);
+    }
+    .control-panel, .evidence-panel {
+      min-height: 600px;
+      padding: 20px;
+    }
+    .panel-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .panel-heading h2, .panel-heading h3 {
+      margin: 0;
+      font-size: .88rem;
+      letter-spacing: .02em;
+    }
+    .panel-heading span {
+      color: var(--muted);
+      font-family: var(--mono);
+      font-size: .67rem;
+    }
+
+    .control-group {
+      padding: 15px 0;
+      border-top: 1px solid var(--line);
+    }
+    .control-group:first-of-type { border-top: 0; padding-top: 2px; }
+    .field { display: grid; gap: 7px; margin-bottom: 12px; }
+    .field:last-child { margin-bottom: 0; }
+    .field label {
+      color: var(--muted);
+      font-size: .73rem;
+      font-weight: 700;
+      letter-spacing: .025em;
+    }
+    select {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 34px 8px 11px;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #12221e;
+      cursor: pointer;
+    }
+    select:hover { border-color: var(--line-strong); }
+    .field-head { display: flex; justify-content: space-between; gap: 10px; }
+    .field-head output { color: var(--mint); font-family: var(--mono); font-size: .73rem; }
+    input[type="range"] { width: 100%; accent-color: var(--mint); }
+
+    .segment {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .segment button {
+      min-height: 38px;
+      padding: 7px 5px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: rgba(255,255,255,.025);
+      cursor: pointer;
+      font-size: .72rem;
+      font-weight: 750;
+    }
+    .segment button.active {
+      color: #07100f;
+      border-color: var(--mint);
+      background: var(--mint);
+    }
+    .switch-row {
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      color: var(--muted);
+      font-size: .76rem;
+    }
+    .switch {
+      position: relative;
+      width: 43px;
+      height: 24px;
+      flex: 0 0 auto;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      background: #0b1513;
+      cursor: pointer;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: .2s ease;
+    }
+    .switch.on { border-color: rgba(124,224,176,.55); background: rgba(124,224,176,.12); }
+    .switch.on::after { left: 22px; background: var(--mint); box-shadow: 0 0 10px rgba(124,224,176,.45); }
+    .run-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .primary-btn, .reset-btn {
+      min-height: 47px;
+      border-radius: 13px;
+      cursor: pointer;
+      font-weight: 850;
+    }
+    .primary-btn {
+      color: #07100f;
+      border: 1px solid var(--mint);
+      background: var(--mint);
+      box-shadow: 0 10px 28px rgba(124,224,176,.18);
+    }
+    .primary-btn:hover { background: #95e9c1; }
+    .reset-btn {
+      width: 47px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      background: transparent;
+    }
+
+    .stage-panel {
+      position: relative;
+      min-height: 600px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(57,101,82,.15), transparent 55%),
+        linear-gradient(180deg, #0b1715, #07100f);
+    }
+    #three-stage { position: absolute; inset: 0; }
+    #three-stage canvas { width: 100%; height: 100%; display: block; }
+    .stage-top {
+      position: absolute;
+      z-index: 5;
+      left: 18px;
+      right: 18px;
+      top: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      pointer-events: none;
+    }
+    .stage-badge {
+      max-width: 68%;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--muted);
+      background: rgba(7,16,15,.76);
+      backdrop-filter: blur(8px);
+      font-size: .72rem;
+    }
+    .stage-badge strong { color: var(--text); }
+    .elapsed {
+      padding: 8px 11px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--mint-2);
+      background: rgba(7,16,15,.78);
+      font-family: var(--mono);
+      font-size: .7rem;
+      white-space: nowrap;
+    }
+    .chamber-labels {
+      position: absolute;
+      z-index: 4;
+      inset: 76px 22px 70px;
+      display: grid;
+      grid-template-rows: repeat(3, 1fr);
+      pointer-events: none;
+    }
+    .chamber-labels.single { grid-template-rows: 1fr; }
+    .chamber-labels.single .chamber-label:not(:first-child) { display: none; }
+    .chamber-label {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      color: rgba(239,250,245,.86);
+      font-family: var(--mono);
+      font-size: .66rem;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+    .state-label { color: var(--muted); }
+    .legend {
+      position: absolute;
+      z-index: 5;
+      left: 18px;
+      right: 18px;
+      bottom: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      color: var(--muted);
+      font-size: .68rem;
+      pointer-events: none;
+    }
+    .thermal-key { display: flex; align-items: center; gap: 8px; }
+    .gradient {
+      width: 110px;
+      height: 7px;
+      border-radius: 99px;
+      background: linear-gradient(90deg, var(--cool), #78d7c1, var(--amber), var(--hot));
+      box-shadow: 0 0 18px rgba(255,109,74,.16);
+    }
+    .model-tag {
+      padding: 6px 9px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: rgba(7,16,15,.64);
+    }
+    .load-fallback {
+      position: absolute;
+      inset: 0;
+      display: none;
+      place-items: center;
+      padding: 30px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .evidence-panel { overflow: hidden; }
+    .evidence-intro {
+      margin: -4px 0 14px;
+      color: var(--muted);
+      font-size: .75rem;
+    }
+    .metric-list { display: grid; gap: 8px; }
+    .metric-card {
+      position: relative;
+      padding: 13px 13px 12px 15px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(255,255,255,.022);
+    }
+    .metric-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--accent, var(--mint));
+    }
+    .metric-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .metric-head strong { font-size: .8rem; }
+    .metric-head span { color: var(--muted); font-family: var(--mono); font-size: .64rem; }
+    .metric-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 12px;
+    }
+    .datum small { display: block; color: var(--muted); font-size: .62rem; }
+    .datum output {
+      display: block;
+      margin-top: 2px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: .78rem;
+      white-space: nowrap;
+    }
+    .profile-card {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: rgba(0,0,0,.12);
+    }
+    .profile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      color: var(--muted);
+      font-size: .66rem;
+    }
+    #profile-plot { display: block; width: 100%; height: 112px; }
+    .insight {
+      margin-top: 12px;
+      padding: 13px;
+      border-left: 2px solid var(--amber);
+      border-radius: 0 12px 12px 0;
+      background: rgba(255,189,105,.07);
+    }
+    .insight strong { display: block; color: var(--amber); font-size: .72rem; }
+    .insight p { margin: 5px 0 0; color: var(--muted); font-size: .72rem; }
+    .mode-copy {
+      margin: 0 0 13px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--muted);
+      background: rgba(255,255,255,.02);
+      font-size: .73rem;
+    }
+
+    .below {
+      width: min(1500px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 4px 0 52px;
+      display: grid;
+      grid-template-columns: 1.35fr .65fr;
+      gap: 14px;
+    }
+    .prompt-card, .honesty-card {
+      padding: 22px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(13,25,23,.6);
+    }
+    .prompt-card h2, .honesty-card h2 { margin: 0; font-size: 1rem; }
+    .prompt-card p, .honesty-card p { margin: 9px 0 0; color: var(--muted); font-size: .84rem; }
+    .prompt-list { margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3,1fr); gap: 8px; list-style: none; }
+    .prompt-list li {
+      min-height: 78px;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      color: var(--muted);
+      background: rgba(255,255,255,.018);
+      font-size: .75rem;
+    }
+    .prompt-list span { display: block; margin-bottom: 5px; color: var(--mint); font-family: var(--mono); font-size: .65rem; }
+
+    dialog {
+      width: min(820px, calc(100% - 28px));
+      max-height: min(86vh, 850px);
+      padding: 0;
+      overflow: hidden;
+      color: var(--text);
+      border: 1px solid var(--line-strong);
+      border-radius: 24px;
+      background: #0d1917;
+      box-shadow: 0 34px 100px rgba(0,0,0,.65);
+    }
+    dialog::backdrop { background: rgba(0,0,0,.72); backdrop-filter: blur(4px); }
+    .dialog-head {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      padding: 20px 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      background: rgba(13,25,23,.95);
+    }
+    .dialog-head h2 { margin: 0; font-size: 1.05rem; }
+    .close-btn {
+      width: 38px;
+      height: 38px;
+      color: var(--muted);
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      cursor: pointer;
+    }
+    .dialog-body { max-height: calc(86vh - 80px); padding: 6px 22px 28px; overflow-y: auto; }
+    .note-section { padding: 19px 0; border-bottom: 1px solid var(--line); }
+    .note-section:last-child { border: 0; }
+    .note-section h3 { margin: 0 0 8px; color: var(--mint-2); font-size: .95rem; }
+    .note-section p, .note-section li { color: var(--muted); font-size: .83rem; }
+    .note-section a { color: var(--mint); }
+    .note-section code { color: var(--amber); font-family: var(--mono); }
+    .teacher-diagnostic {
+      margin-top: 14px;
+      padding: 14px;
+      border: 1px solid rgba(124,224,176,.2);
+      border-radius: 14px;
+      background: rgba(124,224,176,.055);
+    }
+    .teacher-diagnostic > strong {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--mint-2);
+      font-size: .78rem;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .teacher-diagnostic-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0,1fr));
+      gap: 8px;
+    }
+    .teacher-diagnostic-grid div {
+      padding: 9px 10px;
+      border-radius: 10px;
+      background: rgba(0,0,0,.16);
+    }
+    .teacher-diagnostic-grid small { display: block; color: var(--muted); font-size: .68rem; }
+    .teacher-diagnostic-grid output { color: var(--amber); font-family: var(--mono); font-size: .78rem; }
+
+    [hidden] { display: none !important; }
+
+    @media (max-width: 1180px) {
+      .workspace { grid-template-columns: 248px minmax(0, 1fr); }
+      .evidence-panel { grid-column: 1 / -1; min-height: 0; }
+      .metric-list { grid-template-columns: repeat(3, minmax(0,1fr)); }
+      .profile-card { max-width: 520px; }
+    }
+    @media (max-width: 820px) {
+      .intro { grid-template-columns: 1fr; gap: 18px; }
+      .law-card { width: 100%; }
+      .activity-tabs { overflow-x: auto; grid-template-columns: repeat(3, minmax(220px, 1fr)); padding-bottom: 4px; }
+      .workspace { grid-template-columns: 1fr; }
+      .control-panel { min-height: 0; }
+      .stage-panel { min-height: 560px; }
+      .metric-list { grid-template-columns: 1fr; }
+      .below { grid-template-columns: 1fr; }
+      .prompt-list { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .topbar-inner, .intro, .activity-tabs, .workspace, .below { width: min(100% - 20px, 1500px); }
+      .topbar-inner { min-height: 62px; }
+      .brand-copy span { display: none; }
+      .quiet-btn { width: 40px; padding: 7px; font-size: 0; }
+      .quiet-btn::after { content: "ⓘ"; font-size: 1rem; }
+      .intro { padding-top: 25px; }
+      h1 { font-size: clamp(2.25rem, 12vw, 3.7rem); }
+      .control-panel, .evidence-panel { padding: 16px; }
+      .stage-panel { min-height: 500px; }
+      .stage-badge { max-width: 75%; }
+      .legend { align-items: flex-end; }
+      .thermal-key { flex-wrap: wrap; gap: 5px; }
+      .model-tag { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#simulation" data-i18n="skip">Skip to simulation</a>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" role="img" aria-label="Physics Learning Lab">
+        <div class="brand-mark" aria-hidden="true"><span class="orbit"></span></div>
+        <div class="brand-copy">
+          <strong data-i18n="brand">Thermal States Lab</strong>
+          <span data-i18n="series">Heat &amp; gases • Investigation 02</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button class="quiet-btn" id="notes-open" type="button" data-i18n="notes">Model notes</button>
+        <button class="lang-btn" id="lang-button" type="button" aria-label="Switch language">中文</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div>
+        <p class="kicker" data-i18n="kicker">From microscopic motion to measurable heat flow</p>
+        <h1 data-i18n="title">Conduction across solids, liquids &amp; gases</h1>
+        <p class="intro-copy" data-i18n="intro">Compare named materials under identical conditions. Watch temperature and energy separately—and resist the tempting but false rule that state alone determines conductivity.</p>
+      </div>
+      <div class="law-card" role="math" aria-label="Fourier's law: heat-flux vector q equals minus k times the temperature gradient">
+        <span data-i18n="governing">Governing model</span>
+        <strong aria-hidden="true"><span class="vector-symbol">q</span> = −k∇T</strong>
+      </div>
+    </section>
+
+    <nav class="activity-tabs" aria-label="Investigations">
+      <button class="activity-tab" type="button" data-mode="micro">
+        <span class="tab-number">01</span>
+        <strong data-i18n="tabMicro">Microscopic mechanisms</strong>
+        <small data-i18n="tabMicroSub">Interpret particles with care</small>
+      </button>
+      <button class="activity-tab active" type="button" data-mode="compare" aria-current="page">
+        <span class="tab-number">02</span>
+        <strong data-i18n="tabCompare">A fair conduction test</strong>
+        <small data-i18n="tabCompareSub">Same geometry • named materials</small>
+      </button>
+      <button class="activity-tab" type="button" data-mode="fluid">
+        <span class="tab-number">03</span>
+        <strong data-i18n="tabFluid">Release the fluid</strong>
+        <small data-i18n="tabFluidSub">Separate conduction from convection</small>
+      </button>
+    </nav>
+
+    <section class="workspace" id="simulation">
+      <aside class="panel control-panel" aria-label="Simulation controls">
+        <div class="panel-heading">
+          <h2 data-i18n="controls">Experiment controls</h2>
+          <span id="activity-code">02 / 03</span>
+        </div>
+
+        <div id="compare-controls">
+          <div class="control-group">
+            <div class="field">
+              <label for="solid-select" data-i18n="solidMaterial">Solid material</label>
+              <select id="solid-select">
+                <option value="copper">Copper — metal</option>
+                <option value="glass">Glass — non-metal</option>
+                <option value="wood">Wood (representative) — non-metal</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="liquid-select" data-i18n="liquidMaterial">Liquid material</label>
+              <select id="liquid-select">
+                <option value="water">Water</option>
+                <option value="glycerol">Glycerol</option>
+                <option value="oil">Engine oil (representative)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="gas-select" data-i18n="gasMaterial">Gas material</label>
+              <select id="gas-select">
+                <option value="air">Air</option>
+                <option value="helium">Helium</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="micro-controls" hidden>
+          <p class="mode-copy" data-i18n="microControlCopy">Choose one named material. The animation changes its visual language, while the same continuum equation calculates temperature.</p>
+          <div class="control-group">
+            <div class="field">
+              <label for="micro-select" data-i18n="focusMaterial">Focus material</label>
+              <select id="micro-select">
+                <optgroup label="Solids">
+                  <option value="copper">Copper — metal</option>
+                  <option value="glass">Glass — non-metal</option>
+                  <option value="wood">Wood (representative) — non-metal</option>
+                </optgroup>
+                <optgroup label="Liquids">
+                  <option value="water">Water</option>
+                  <option value="glycerol">Glycerol</option>
+                  <option value="oil">Engine oil (representative)</option>
+                </optgroup>
+                <optgroup label="Gases">
+                  <option value="air">Air</option>
+                  <option value="helium">Helium</option>
+                </optgroup>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="fluid-controls" hidden>
+          <p class="mode-copy" data-i18n="fluidControlCopy">First suppress bulk motion. Then switch gravity on and ask whether the temperature pattern is still produced by conduction alone.</p>
+          <div class="control-group">
+            <div class="field">
+              <label for="fluid-select" data-i18n="fluidMaterial">Fluid material</label>
+              <select id="fluid-select">
+                <option value="water">Water</option>
+                <option value="oil">Engine oil (representative)</option>
+                <option value="air">Air</option>
+              </select>
+            </div>
+            <div class="field">
+              <label data-i18n="heatingPosition">Heating position</label>
+              <div class="segment" id="orientation-segment">
+                <button class="active" type="button" data-orientation="side" data-i18n="side">Side</button>
+                <button type="button" data-orientation="bottom" data-i18n="bottom">Below</button>
+                <button type="button" data-orientation="top" data-i18n="top">Above</button>
+              </div>
+            </div>
+            <div class="switch-row">
+              <span data-i18n="gravity">Gravity / buoyancy</span>
+              <button class="switch" id="gravity-switch" type="button" role="switch" aria-checked="false" aria-label="Enable gravity and buoyancy"></button>
+            </div>
+            <div class="switch-row">
+              <span data-i18n="velocity">Flow tracers</span>
+              <button class="switch on" id="velocity-switch" type="button" role="switch" aria-checked="true" aria-label="Show flow tracers"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="field">
+            <div class="field-head">
+              <label for="time-scale" data-i18n="timeScale">Time acceleration</label>
+              <output id="time-scale-output">30×</output>
+            </div>
+            <input id="time-scale" type="range" min="1" max="120" step="1" value="30">
+          </div>
+          <div class="field">
+            <div class="field-head">
+              <label for="hot-temp" data-i18n="hotWall">Hot wall temperature</label>
+              <output id="hot-temp-output">60 °C</output>
+            </div>
+            <input id="hot-temp" type="range" min="35" max="90" step="1" value="60">
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="switch-row">
+            <span data-i18n="showField">Temperature field</span>
+            <button class="switch on" id="field-switch" type="button" role="switch" aria-checked="true" aria-label="Show temperature field"></button>
+          </div>
+          <div class="switch-row">
+            <span data-i18n="showParticles">Microscopic particles</span>
+            <button class="switch on" id="particle-switch" type="button" role="switch" aria-checked="true" aria-label="Show particles"></button>
+          </div>
+        </div>
+
+        <div class="run-actions">
+          <button class="primary-btn" id="run-button" type="button" data-i18n="start">Start heating</button>
+          <button class="reset-btn" id="reset-button" type="button" aria-label="Reset experiment" title="Reset">↺</button>
+        </div>
+      </aside>
+
+      <section class="panel stage-panel" aria-label="Three-dimensional particle and temperature visualization">
+        <div id="three-stage"></div>
+        <div class="stage-top">
+          <div class="stage-badge"><strong data-i18n="fairBadge">Fair test:</strong> <span data-i18n="fairBadgeText">same size, starting temperature and boundary conditions</span></div>
+          <div class="elapsed"><span data-i18n="elapsed">t</span> = <span id="elapsed-time">0.0 s</span></div>
+        </div>
+        <div class="chamber-labels" id="chamber-labels">
+          <div class="chamber-label"><span id="label-solid">COPPER</span><span class="state-label" data-i18n="solid">SOLID</span></div>
+          <div class="chamber-label"><span id="label-liquid">WATER</span><span class="state-label" data-i18n="liquid">LIQUID</span></div>
+          <div class="chamber-label"><span id="label-gas">AIR</span><span class="state-label" data-i18n="gas">GAS</span></div>
+        </div>
+        <div class="legend">
+          <div class="thermal-key"><span data-i18n="cool">20 °C cool</span><span class="gradient"></span><span data-i18n="hot">hot wall</span></div>
+          <span class="model-tag" data-i18n="notScale">Particle size, number &amp; motion are not to scale</span>
+        </div>
+        <div class="load-fallback" id="load-fallback">
+          <p data-i18n="fallback">The 3D view could not load. Check your connection and reload; the quantitative model remains available in the evidence panel.</p>
+        </div>
+      </section>
+
+      <aside class="panel evidence-panel" aria-label="Measurements and evidence">
+        <div class="panel-heading">
+          <h2 data-i18n="evidence">Measurements</h2>
+          <span data-i18n="live">LIVE MODEL</span>
+        </div>
+        <p class="evidence-intro" data-i18n="evidenceIntro">The far-side sensor measures temperature. Heat flux and energy reveal how much thermal energy actually crosses the hot boundary.</p>
+        <div class="metric-list" id="metric-list"></div>
+        <div class="profile-card">
+          <div class="profile-head">
+            <span data-i18n="profile">Temperature profile</span>
+            <span data-i18n="position">hot wall → far side</span>
+          </div>
+          <canvas id="profile-plot" width="560" height="230" role="img" aria-label="Temperature profile graph"></canvas>
+        </div>
+        <div class="insight">
+          <strong data-i18n="watch">Watch for this</strong>
+          <p id="insight-copy" data-i18n="insight">Air can change temperature faster than water because its thermal diffusivity is larger, while still carrying far less energy because its conductivity and volumetric heat capacity are small.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="below">
+      <article class="prompt-card">
+        <h2 data-i18n="studentPrompt">Evidence before conclusion</h2>
+        <p data-i18n="promptIntro">Use three different measurements before deciding which material is the “best conductor.”</p>
+        <ol class="prompt-list">
+          <li><span>01 / PREDICT</span><span data-i18n="prompt1">Which far-side sensor will respond first? Explain using particles or material properties.</span></li>
+          <li><span>02 / OBSERVE</span><span data-i18n="prompt2">Compare temperature, instantaneous heat flux and cumulative energy. Do they rank materials in the same order?</span></li>
+          <li><span>03 / REVISE</span><span data-i18n="prompt3">Replace copper with wood or air with helium. Which simple “state rule” no longer survives?</span></li>
+        </ol>
+      </article>
+      <article class="honesty-card">
+        <h2 data-i18n="honestTitle">A model, not a miniature reality</h2>
+        <p data-i18n="honestCopy">The temperature solver uses measured bulk properties. The particles interpret that field; they do not calculate it. Open Model notes to see what is represented, exaggerated and omitted.</p>
+      </article>
+    </section>
+  </main>
+
+  <dialog id="notes-dialog">
+    <div class="dialog-head">
+      <h2 data-i18n="notesTitle">Scientific model notes</h2>
+      <button class="close-btn" id="notes-close" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="dialog-body">
+      <section class="note-section">
+        <h3 data-i18n="note1Title">1. What calculates the temperature?</h3>
+        <p data-i18n="note1Copy">Investigations 01 and 02 use a one-dimensional finite-volume model to solve ρcₚ∂T/∂t = ∇·(k∇T). The 2 cm sample has a 1 cm² cross-section, begins at 20 °C, has a controlled hot wall and an insulated far wall. Investigation 03 uses a 5 cm × 3 cm × 1 cm fluid chamber. Radiation, phase change and contact resistance are omitted.</p>
+      </section>
+      <section class="note-section">
+        <h3 data-i18n="note2Title">2. What do the particles mean?</h3>
+        <p data-i18n="note2Copy">They are statistically informed visual symbols. Copper is ordered, glass has fixed but disordered positions, and wood is shown with a simplified fibrous structure. Liquid particles stay close while gas particles travel farther. Cyan points in copper represent a schematic sample of conduction electrons. Their characteristic speed is not made strongly temperature-dependent; greater energy near the Fermi level is indicated mainly through colour.</p>
+      </section>
+      <section class="note-section">
+        <h3 data-i18n="note3Title">3. What is deliberately exaggerated?</h3>
+        <p data-i18n="note3Copy">Particle size, number, displacement, spacing and elapsed time are not to scale. Solid vibration amplitude is deliberately magnified, but its displayed frequency is not increased with temperature. Colour on an individual point indicates the surrounding temperature field—not a temperature belonging to one particle. The particles do not collide or calculate the temperature field.</p>
+      </section>
+      <section class="note-section">
+        <h3 data-i18n="note4Title">4. Conductivity is not diffusivity</h3>
+        <p data-i18n="note4Copy">Thermal conductivity k controls heat flux for a given gradient. Thermal diffusivity α = k/(ρcₚ) controls how quickly a temperature pattern spreads. A gas can have low k but moderate α because very little energy is needed to change the temperature of a small mass of gas.</p>
+      </section>
+      <section class="note-section">
+        <h3 data-i18n="note5Title">5. What does “release the fluid” calculate?</h3>
+        <p data-i18n="note5Copy">The fluid temperature field uses two-dimensional diffusion and conservative-corrected semi-Lagrangian advection. The displayed circulation is a prescribed, divergence-free, no-slip pattern whose strength responds to the live temperature contrast. It starts only after a gradient develops and fades as the chamber becomes uniform. It is not a Navier–Stokes solution: roll number, direction and speed are illustrative rather than predictions.</p>
+      </section>
+      <section class="note-section">
+        <h3 data-i18n="note6Title">6. Advanced view: Rayleigh number</h3>
+        <p data-i18n="note6Copy">The numerical value is intentionally kept out of the normal student display. In this teacher diagnostic, Ra_H is an approximate effective value based on the current resolved temperature contrast and fixed properties near room temperature. The familiar critical value 1708 is not applied because it belongs to a different Rayleigh–Bénard boundary-value problem with maintained hot and cold plates.</p>
+        <h3 data-i18n="orientationStabilityTitle">Heater orientation and stability</h3>
+        <p data-i18n="orientationStabilityCopy">Heater orientation changes gravitational stability—not merely the numerical value of Ra. Heating from below places warmer, less-dense fluid underneath cooler fluid and is unstable. Heating from above places the warmer fluid on top and is stable. Side heating can establish circulation, but it is a different cavity-flow problem from classic Rayleigh–Bénard heating.</p>
+        <div class="teacher-diagnostic" aria-live="polite">
+          <strong data-i18n="teacherDiagnostic">Advanced / teacher diagnostic</strong>
+          <div class="teacher-diagnostic-grid">
+            <div><small data-i18n="teacherOrientation">Heater orientation</small><output id="teacher-orientation-output">—</output></div>
+            <div><small data-i18n="teacherStability">Student regime</small><output id="teacher-stability-output">—</output></div>
+            <div><small data-i18n="teacherRayleigh">Effective Ra_H</small><output id="teacher-rayleigh-output">—</output></div>
+          </div>
+        </div>
+      </section>
+      <section class="note-section">
+        <h3 data-i18n="references">References &amp; data sources</h3>
+        <ul>
+          <li><a href="https://ocw.mit.edu/courses/16-050-thermal-energy-fall-2002/resources/10_part3/" target="_blank" rel="noreferrer">MIT OpenCourseWare, Thermal Energy — conduction and representative properties</a></li>
+          <li><a href="https://webbook.nist.gov/chemistry/fluid/" target="_blank" rel="noreferrer">NIST Chemistry WebBook — thermophysical properties of fluids</a></li>
+          <li><a href="https://ocw.mit.edu/courses/3-024-electronic-optical-and-magnetic-properties-of-materials-spring-2013/resources/mit3_024s13_2012lec15/" target="_blank" rel="noreferrer">MIT 3.024 — electrons in metals and the Fermi distribution</a></li>
+          <li><a href="https://ocw.mit.edu/courses/3-071-amorphous-materials-fall-2015/244f9ff9b8938d8966cb6ebbf79acc3e_MIT3_071F15_Lecture1.pdf" target="_blank" rel="noreferrer">MIT 3.071 — glass and the amorphous state</a></li>
+          <li><a href="https://www.fpl.fs.usda.gov/documnts/fplgtr/fplgtr190/chapter_04.pdf" target="_blank" rel="noreferrer">USDA Wood Handbook — moisture, grain direction and thermal properties</a></li>
+          <li><a href="https://doi.org/10.1115/1.4052657" target="_blank" rel="noreferrer">G. Chen, “Perspectives on Molecular-Level Understanding of Thermophysics of Liquids,” Journal of Heat Transfer</a></li>
+          <li><a href="https://gfd.whoi.edu/wp-content/uploads/sites/18/2018/03/BusseLec2_21393.pdf" target="_blank" rel="noreferrer">Woods Hole Oceanographic Institution — Rayleigh–Bénard convection</a></li>
+          <li><a href="https://doi.org/10.1002/fld.1650030305" target="_blank" rel="noreferrer">G. de Vahl Davis — side-heated cavity benchmark</a></li>
+        </ul>
+        <p data-i18n="dataCaveat">Values are fixed representative data near 20–25 °C and vary with composition, temperature and pressure. “Wood” and “engine oil” are illustrative representatives, not uniquely defined substances. Effective Rayleigh values are therefore approximate, especially far from room temperature.</p>
+      </section>
+    </div>
+  </dialog>
+
+  <script type="module">
+    const MATERIALS = {
+      copper:  { name: "Copper", zh: "銅", state: "solid",  kind: "metal",     structure: "crystal",   k: 401,   rho: 8960,  cp: 385,  color: "#df9c57" },
+      glass:   { name: "Glass", zh: "玻璃", state: "solid",  kind: "amorphous", structure: "amorphous", k: 1.05,  rho: 2500,  cp: 840,  color: "#9bd3c8" },
+      wood:    { name: "Wood (representative)", zh: "木材（代表值）", state: "solid", kind: "fibrous", structure: "fibrous", k: 0.12, rho: 600, cp: 1700, color: "#bb8a61" },
+      water:   { name: "Water", zh: "水", state: "liquid", kind: "molecular",k: 0.598, rho: 997,   cp: 4182, color: "#5fb9df", beta: 0.00021, nu: 0.89e-6 },
+      glycerol:{ name: "Glycerol", zh: "甘油", state: "liquid",kind:"molecular",k: 0.285,rho:1260, cp: 2430, color: "#b892e5", beta: 0.00050, nu: 0.00076 },
+      oil:     { name: "Engine oil (representative)", zh: "機油（代表值）", state: "liquid",kind:"molecular",k:0.145,rho:870, cp: 2000, color: "#e4b14e", beta: 0.00070, nu: 1.0e-4 },
+      air:     { name: "Air", zh: "空氣", state: "gas",    kind: "molecular",k: 0.0262,rho: 1.204, cp: 1007, color: "#a9d9ea", beta: 1/293.15, nu: 15.1e-6 },
+      helium:  { name: "Helium", zh: "氦氣", state: "gas", kind: "molecular",k: 0.151, rho: 0.164, cp: 5193, color: "#d9a5ef", beta: 1/293.15, nu: 119e-6 }
+    };
+
+    const I18N = {
+      en: {
+        skip:"Skip to simulation",brand:"Thermal States Lab",series:"Heat & gases • Conduction study",
+        notes:"Model notes",kicker:"From microscopic motion to measurable heat flow",
+        title:"Conduction across solids, liquids & gases",
+        intro:"Compare named materials under identical conditions. Watch temperature and energy separately—and resist the tempting but false rule that state alone determines conductivity.",
+        governing:"Governing model",tabMicro:"Microscopic mechanisms",tabMicroSub:"Interpret particles with care",
+        tabCompare:"A fair conduction test",tabCompareSub:"Same geometry • named materials",
+        tabFluid:"Release the fluid",tabFluidSub:"Separate conduction from convection",
+        controls:"Experiment controls",solidMaterial:"Solid material",liquidMaterial:"Liquid material",gasMaterial:"Gas material",
+        microControlCopy:"Choose one named material. The animation changes its visual language, while the same continuum equation calculates temperature.",
+        focusMaterial:"Focus material",fluidControlCopy:"First suppress bulk motion. Then switch gravity on and ask whether the temperature pattern is still produced by conduction alone.",
+        fluidMaterial:"Fluid material",heatingPosition:"Heating position",side:"Side",bottom:"Below",top:"Above",
+        gravity:"Gravity / buoyancy",velocity:"Flow tracers",
+        timeScale:"Time acceleration",hotWall:"Hot wall temperature",showField:"Temperature field",
+        showParticles:"Microscopic particles",start:"Start heating",pause:"Pause",resume:"Resume",
+        fairBadge:"Fair test:",fairBadgeText:"same size, starting temperature and boundary conditions",
+        elapsed:"t",solid:"SOLID",liquid:"LIQUID",gas:"GAS",cool:"20 °C cool",hot:"hot wall",
+        notScale:"Particle size, number & motion are not to scale",fallback:"The 3D view could not load. Check your connection and reload; the quantitative model remains available in the evidence panel.",
+        evidence:"Measurements",live:"LIVE MODEL",evidenceIntro:"The far-side sensor measures temperature. Heat flux and energy reveal how much thermal energy actually crosses the hot boundary.",
+        microEvidence:"Connect the particle interpretation to the calculated temperature, energy input and named-material properties.",
+        fluidEvidence:"Mean temperature and energy respond to conduction and, when enabled, a reduced live buoyancy flow. Use the regime label to distinguish stable layering, likely convection and active convection.",
+        profile:"Temperature profile",position:"hot wall → far side",watch:"Watch for this",
+        fluidPosition:"hot boundary → opposite wall",
+        insight:"Air can change temperature faster than water because its thermal diffusivity is larger, while still carrying far less energy because its conductivity and volumetric heat capacity are small.",
+        studentPrompt:"Evidence before conclusion",promptIntro:"Use three different measurements before deciding which material is the “best conductor.”",
+        prompt1:"Which far-side sensor will respond first? Explain using particles or material properties.",
+        prompt2:"Compare temperature, instantaneous heat flux and cumulative energy. Do they rank materials in the same order?",
+        prompt3:"Replace copper with wood or air with helium. Which simple “state rule” no longer survives?",
+        microPromptIntro:"Treat the particle view as evidence about a model, not direct footage of atoms.",
+        microPrompt1:"Classify the view: ordered, fixed but disordered, simplified fibrous, neighbour-exchanging, or freely travelling between collisions.",
+        microPrompt2:"Which visual changes are physically meaningful, and which have been exaggerated so that you can see them?",
+        microPrompt3:"Explain why conduction-electron speed need not increase visibly when copper is heated.",
+        fluidPromptIntro:"Change one condition at a time and decide when the word convection becomes justified.",
+        fluidPrompt1:"Predict the temperature pattern with gravity off. What microscopic motion still remains?",
+        fluidPrompt2:"Turn gravity on for side or bottom heating. What new evidence shows bulk transport?",
+        fluidPrompt3:"Heat from above. Why does changing the heater orientation produce stable density layering and suppress bulk circulation?",
+        honestTitle:"A model, not a miniature reality",honestCopy:"The temperature solver uses measured bulk properties. The particles interpret that field; they do not calculate it. Open Model notes to see what is represented, exaggerated and omitted.",
+        notesTitle:"Scientific model notes",note1Title:"1. What calculates the temperature?",
+        note1Copy:"Investigations 01 and 02 use a one-dimensional finite-volume model to solve ρcₚ∂T/∂t = ∇·(k∇T). The 2 cm sample has a 1 cm² cross-section, begins at 20 °C, has a controlled hot wall and an insulated far wall. Investigation 03 uses a 5 cm × 3 cm × 1 cm fluid chamber. Radiation, phase change and contact resistance are omitted.",
+        note2Title:"2. What do the particles mean?",note2Copy:"They are statistically informed visual symbols. Copper is ordered, glass has fixed but disordered positions, and wood is shown with a simplified fibrous structure. Liquid particles stay close while gas particles travel farther. Cyan points in copper represent a schematic sample of conduction electrons. Their characteristic speed is not made strongly temperature-dependent; greater energy near the Fermi level is indicated mainly through colour.",
+        note3Title:"3. What is deliberately exaggerated?",note3Copy:"Particle size, number, displacement, spacing and elapsed time are not to scale. Solid vibration amplitude is deliberately magnified, but its displayed frequency is not increased with temperature. Colour on an individual point indicates the surrounding temperature field—not a temperature belonging to one particle. The particles do not collide or calculate the temperature field.",
+        note4Title:"4. Conductivity is not diffusivity",note4Copy:"Thermal conductivity k controls heat flux for a given gradient. Thermal diffusivity α = k/(ρcₚ) controls how quickly a temperature pattern spreads. A gas can have low k but moderate α because very little energy is needed to change the temperature of a small mass of gas.",
+        note5Title:"5. What does “release the fluid” calculate?",note5Copy:"The fluid temperature field uses two-dimensional diffusion and conservative-corrected semi-Lagrangian advection. The displayed circulation is a prescribed, divergence-free, no-slip pattern whose strength responds to the live temperature contrast. It starts only after a gradient develops and fades as the chamber becomes uniform. It is not a Navier–Stokes solution: roll number, direction and speed are illustrative rather than predictions.",
+        note6Title:"6. Advanced view: Rayleigh number",note6Copy:"The numerical value is intentionally kept out of the normal student display. In this teacher diagnostic, Ra_H is an approximate effective value based on the current resolved temperature contrast and fixed properties near room temperature. The familiar critical value 1708 is not applied because it belongs to a different Rayleigh–Bénard boundary-value problem with maintained hot and cold plates.",
+        orientationStabilityTitle:"Heater orientation and stability",orientationStabilityCopy:"Heater orientation changes gravitational stability—not merely the numerical value of Ra. Heating from below places warmer, less-dense fluid underneath cooler fluid and is unstable. Heating from above places the warmer fluid on top and is stable. Side heating can establish circulation, but it is a different cavity-flow problem from classic Rayleigh–Bénard heating.",
+        teacherDiagnostic:"Advanced / teacher diagnostic",teacherOrientation:"Heater orientation",teacherStability:"Student regime",teacherRayleigh:"Effective Ra_H",
+        references:"References & data sources",dataCaveat:"Values are fixed representative data near 20–25 °C and vary with composition, temperature and pressure. “Wood” and “engine oil” are illustrative representatives, not uniquely defined substances. Effective Rayleigh values are therefore approximate, especially far from room temperature.",
+        sensor:"Far sensor",meanTemp:"Mean temperature",heatFlux:"Heat flux",energy:"Energy in",diffusivity:"Diffusivity",conductivity:"Conductivity",
+        drivingDeltaSide:"Live ΔT (left−right)",drivingDeltaVertical:"Live ΔT (bottom−top)",regime:"Fluid behaviour",
+        conductionOnly:"Conduction only",stableLayering:"Stable layering",convectionLikely:"Convection likely",convectionActive:"Convection active",
+        microBadge:"Interpretive view:",microBadgeText:"particles explain the calculated field; they are not a molecular-dynamics solver",
+        fluidBadge:"Model boundary:",fluidBadgeText:"gravity off isolates conduction; gravity on adds a reduced buoyancy model",
+        electronInsight:"Copper: lattice vibrations and conduction electrons both carry energy. Electron dots remain rapidly mobile; heating is shown mainly by their energy colour, not a large speed increase.",
+        solidInsight:"Solid: collective vibrations carry energy. The displayed amplitude is exaggerated; hotter means greater group RMS activity, while the model keeps vibration frequency fixed. Glass is disordered and wood is only a simplified fibrous representation.",
+        liquidInsight:"Liquid: molecules remain close, interact strongly and continually exchange neighbours. A simple chain of billiard-ball collisions is not an adequate microscopic theory.",
+        gasInsight:"Gas: molecules transport energy between collisions. Speeds form a distribution, so some molecules from the cooler region can still be faster than some from the hotter region.",
+        stableInsight:"Heating from above produces stable stratification, so this reduced model predicts little bulk circulation. Conduction remains the dominant transport route.",
+        buoyantInsight:"With gravity on, the reduced flow responds to the live temperature contrast: warm low-density fluid rises, cooler fluid returns, and the circulation fades as the field becomes uniform.",
+        uniformInsight:"Gravity is on, but the resolved temperature contrast is too small to produce a visible reduced buoyancy flow. A uniform-temperature fluid does not convect.",
+        suppressedInsight:"Bulk velocity is constrained to zero. Random molecular motion remains, so the fluid still conducts even though it does not circulate."
+      },
+      zh: {
+        skip:"跳至模擬區",brand:"物態傳熱實驗室",series:"熱與氣體 • 熱傳導探究",
+        notes:"模型說明",kicker:"從微觀運動到可量度的熱流",
+        title:"固體、液體與氣體中的熱傳導",
+        intro:"在相同條件下比較具名材料，並分開觀察溫度與能量。物態本身並不能決定導熱能力，切勿把常見規律當成普遍定律。",
+        governing:"支配模型",tabMicro:"微觀機制",tabMicroSub:"謹慎解讀粒子圖像",
+        tabCompare:"公平導熱測試",tabCompareSub:"相同幾何 • 具名材料",
+        tabFluid:"釋放流體",tabFluidSub:"區分傳導與對流",
+        controls:"實驗控制",solidMaterial:"固體材料",liquidMaterial:"液體材料",gasMaterial:"氣體材料",
+        microControlCopy:"選擇一種具名材料。動畫會改變其視覺語言，但溫度仍由同一條連續介質方程計算。",
+        focusMaterial:"聚焦材料",fluidControlCopy:"先抑制整體流動，再開啟重力，判斷新的溫度分佈是否仍能只用熱傳導解釋。",
+        fluidMaterial:"流體材料",heatingPosition:"加熱位置",side:"側面",bottom:"下方",top:"上方",
+        gravity:"重力／浮力",velocity:"流動示蹤",
+        timeScale:"時間加速",hotWall:"熱壁溫度",showField:"溫度場",
+        showParticles:"微觀粒子",start:"開始加熱",pause:"暫停",resume:"繼續",
+        fairBadge:"公平測試：",fairBadgeText:"尺寸、初溫和邊界條件均相同",
+        elapsed:"t",solid:"固體",liquid:"液體",gas:"氣體",cool:"20 °C 冷端",hot:"熱壁",
+        notScale:"粒子大小、數目和運動並非按比例顯示",fallback:"3D 畫面未能載入。請檢查網絡後重新整理；右側量度數據仍可使用。",
+        evidence:"量度結果",live:"即時計算",evidenceIntro:"遠端感應器量度溫度；熱流密度與輸入能量則顯示真正穿過熱壁的熱能。",
+        microEvidence:"把粒子的詮釋與計算所得的溫度、輸入能量及具名材料性質連繫起來。",
+        fluidEvidence:"平均溫度和能量會受到傳導及（開啟後的）簡化即時浮力流影響。利用狀態標籤區分穩定分層、可能出現對流及對流進行中。",
+        profile:"溫度分佈",position:"熱壁 → 遠端",watch:"值得留意",
+        fluidPosition:"熱邊界 → 對面壁",
+        insight:"空氣的熱擴散率較水高，溫度可以較快改變；但因其導熱系數和體積熱容量很小，實際傳遞的能量仍少得多。",
+        studentPrompt:"先看證據，再下結論",promptIntro:"先比較三種量度，才判斷哪一種材料「導熱最好」。",
+        prompt1:"哪一個遠端感應器會最先有反應？利用粒子模型或材料性質解釋。",
+        prompt2:"比較溫度、瞬時熱流和累積能量。它們給出的材料排名是否相同？",
+        prompt3:"把銅換成木材，或把空氣換成氦氣。哪一條簡單的「物態規律」不再成立？",
+        microPromptIntro:"把粒子畫面視為模型的證據，而不是原子的直接錄像。",
+        microPrompt1:"判斷畫面屬於哪一類：有序、固定但無序、簡化纖維、交換鄰居，或在碰撞之間自由移動。",
+        microPrompt2:"哪些視覺變化具有物理意義？哪些為了讓人看見而被誇張？",
+        microPrompt3:"解釋為何加熱銅時，傳導電子的速率無須在畫面中明顯增加。",
+        fluidPromptIntro:"每次只改變一個條件，並判斷何時才有足夠證據使用「對流」一詞。",
+        fluidPrompt1:"預測關閉重力時的溫度分佈。哪些微觀運動仍然存在？",
+        fluidPrompt2:"在側面或下方加熱時開啟重力。哪些新證據顯示有整體流動？",
+        fluidPrompt3:"改為從上方加熱。為何改變加熱位置會形成穩定的密度分層，並抑制整體環流？",
+        honestTitle:"模型不是縮小版的現實",honestCopy:"溫度由使用宏觀材料數據的方程計算；粒子只是用來詮釋溫度場，並不負責計算。請開啟「模型說明」，了解哪些部分被表達、誇張或省略。",
+        notesTitle:"科學模型說明",note1Title:"1. 溫度如何計算？",
+        note1Copy:"探究 01 和 02 使用一維有限體積模型求解 ρcₚ∂T/∂t = ∇·(k∇T)。樣本長 2 cm、截面積 1 cm²，初溫為 20 °C；一端為受控熱壁，另一端絕熱。探究 03 使用 5 cm × 3 cm × 1 cm 的流體腔。模型省略熱輻射、相變和接觸熱阻。",
+        note2Title:"2. 粒子代表甚麼？",note2Copy:"它們是符合統計概念的視覺符號。銅顯示有序結構；玻璃的固定位置並不規則；木材則以簡化纖維結構表示。液體粒子彼此接近，氣體粒子移動距離較遠。銅中的青色點代表少量示意性的傳導電子；其特徵速率不會隨溫度大幅增加，費米能級附近較高的能量主要以顏色表示。",
+        note3Title:"3. 哪些部分刻意誇張？",note3Copy:"粒子大小、數目、位移、間距和時間尺度均不按比例。固體振幅被刻意放大，但顯示頻率不會隨溫度增加。單顆粒子的顏色表示其周圍的溫度場，不代表該粒子本身擁有一個溫度。粒子不會互相碰撞，也不負責計算溫度場。",
+        note4Title:"4. 導熱系數不等於熱擴散率",note4Copy:"導熱系數 k 決定在指定溫度梯度下的熱流；熱擴散率 α = k/(ρcₚ) 決定溫度分佈擴散的快慢。氣體的 k 可以很低，但因少量氣體升溫所需能量很少，α 仍可相當高。",
+        note5Title:"5.「釋放流體」計算甚麼？",note5Copy:"流體溫度場採用二維擴散，以及加入守恆修正的半拉格朗日平流。畫面使用預設的無散度、無滑移環流形態，其強度會隨即時溫差改變：只有形成溫度梯度後才開始，並在腔內溫度趨於一致時逐漸消失。它並非納維–斯托克斯方程解；環流數目、方向和速率只是示意，並非預測。",
+        note6Title:"6. 進階檢視：瑞利數",note6Copy:"數值瑞利數刻意不放在一般學生畫面中。在此教師診斷中，Ra_H 是近似的有效值，根據當前已解析的溫差及接近室溫的固定物性計算。本模型不套用常見的臨界值 1708，因為該數值屬於維持上下冷熱板溫度的另一個瑞利–貝納邊界問題。",
+        orientationStabilityTitle:"加熱位置與穩定性",orientationStabilityCopy:"加熱位置會改變流體在重力場中的穩定性，而不只是改變 Ra 的數值。從下方加熱時，較暖、密度較低的流體位於較冷流體之下，形成不穩定分層；從上方加熱時，暖流體位於上方，形成穩定分層。側面加熱可建立環流，但這是不同於經典瑞利–貝納加熱的腔體流動問題。",
+        teacherDiagnostic:"進階／教師診斷",teacherOrientation:"加熱位置",teacherStability:"學生畫面狀態",teacherRayleigh:"有效 Ra_H",
+        references:"參考資料與數據來源",dataCaveat:"本模型固定使用約 20–25 °C 的代表數據；實際物性會隨成分、溫度和壓力改變。「木材」和「機油」只是示例代表，並非唯一確定的物質。因此，有效瑞利數只屬近似值，偏離室溫愈遠，誤差可能愈大。",
+        sensor:"遠端溫度",meanTemp:"平均溫度",heatFlux:"熱流密度",energy:"輸入能量",diffusivity:"熱擴散率",conductivity:"導熱系數",
+        drivingDeltaSide:"即時 ΔT（左−右）",drivingDeltaVertical:"即時 ΔT（下−上）",regime:"流體狀態",
+        conductionOnly:"只有傳導",stableLayering:"穩定分層",convectionLikely:"可能出現對流",convectionActive:"對流進行中",
+        microBadge:"詮釋畫面：",microBadgeText:"粒子用來解釋計算所得的溫度場，並非分子動力學求解器",
+        fluidBadge:"模型邊界：",fluidBadgeText:"關閉重力可分離熱傳導；開啟重力則加入簡化浮力模型",
+        electronInsight:"銅：晶格振動和傳導電子都會傳遞能量。電子點一直快速移動；加熱主要以能量顏色表示，而不是讓電子速度大幅增加。",
+        solidInsight:"固體：集體振動傳遞能量。畫面誇大了振幅；較熱代表群體均方根活動較大，而模型保持振動頻率不變。玻璃採用無序結構；木材則只是簡化的纖維表示。",
+        liquidInsight:"液體：分子彼此接近、強烈相互作用並不斷交換鄰居。簡單的連鎖「桌球碰撞」不足以構成完整的微觀理論。",
+        gasInsight:"氣體：分子在碰撞之間運送能量。速率具有分佈，因此較冷區域的一些分子仍可比較熱區域的一些分子快。",
+        stableInsight:"從上方加熱形成穩定分層，因此簡化模型預測整體環流很弱；熱傳導仍是主要傳熱方式。",
+        buoyantInsight:"開啟重力後，簡化流動會隨即時溫差而改變：較暖、密度較低的流體上升，較冷流體回流；當溫度場趨於一致時，環流亦會逐漸消失。",
+        uniformInsight:"重力已開啟，但目前解析到的溫差太小，未能產生可見的簡化浮力流。溫度均勻的流體不會發生熱對流。",
+        suppressedInsight:"整體流速被限制為零；隨機分子運動仍存在，所以流體即使不環流，仍可進行熱傳導。"
+      }
+    };
+
+    // SOLID_VIBRATION_MODEL_START
+    function solidVibrationAmplitude(temp, initialTemp, hotTemp) {
+      const thermalLevel = Math.max(0, Math.min(1,
+        (temp - initialTemp) / Math.max(1, hotTemp - initialTemp)
+      ));
+      // Deliberately exaggerated visual scale. Temperature changes amplitude,
+      // while the particle's characteristic frequencies remain unchanged.
+      return 0.014 + 0.066 * thermalLevel;
+    }
+
+    function solidVibrationOffset(vibration, time, temp, initialTemp, hotTemp) {
+      const amplitude = solidVibrationAmplitude(temp, initialTemp, hotTemp);
+      return {
+        x: Math.sin(time * vibration.omegaX + vibration.phaseX) * amplitude,
+        y: Math.sin(time * vibration.omegaY + vibration.phaseY) * amplitude,
+        z: Math.sin(time * vibration.omegaZ + vibration.phaseZ) * amplitude * 0.7
+      };
+    }
+    // SOLID_VIBRATION_MODEL_END
+
+    // CONVECTION_REGIME_MODEL_START
+    function studentConvectionRegime(gravity, orientation, deltaT, flowU, labels) {
+      if (!gravity) return labels.conductionOnly;
+      if (orientation === "top") return labels.stableLayering;
+      if (flowU >= 0.00025 && Math.abs(deltaT) >= 0.01) return labels.convectionActive;
+      return labels.convectionLikely;
+    }
+    // CONVECTION_REGIME_MODEL_END
+
+    const state = {
+      lang: "en", mode: "compare", running: false, elapsed: 0,
+      timeScale: 30, hotTemp: 60, initialTemp: 20,
+      showField: true, showParticles: true, showVelocity: true, gravity: false,
+      orientation: "side", compareSelected: ["copper","water","air"],
+      microSelected: "copper", fluidSelected: "water",
+      selected: ["copper","water","air"], sims: [], lastFrame: performance.now()
+    };
+
+    const N = 48, LENGTH = 0.02, AREA = 1e-4, DX = LENGTH / N;
+    const FNX = 32, FNY = 18, FLUID_W = 0.05, FLUID_H = 0.03, FDX = FLUID_W/FNX, FDY = FLUID_H/FNY;
+
+    function alphaOf(m) { return m.k / (m.rho * m.cp); }
+    function rayleighForDelta(m,deltaT) {
+      if(!m.beta || !m.nu) return 0;
+      const gravity=state.gravity?9.81:0;
+      return gravity*m.beta*deltaT*Math.pow(FLUID_H,3)/(m.nu*alphaOf(m));
+    }
+    function sampleLine(arr,x){
+      const p=Math.max(0,Math.min(arr.length-1,x*(arr.length-1))),i0=Math.floor(p),i1=Math.min(arr.length-1,i0+1),f=p-i0;
+      return arr[i0]*(1-f)+arr[i1]*f;
+    }
+    function makeSim(key) {
+      return { key, temp: new Float64Array(N).fill(state.initialTemp), energy: 0, flux: 0 };
+    }
+    function makeFluidSim(key) {
+      const temp2d=new Float64Array(FNX*FNY).fill(state.initialTemp);
+      const sim={key,temp2d,temp:new Float64Array(N).fill(state.initialTemp),energy:0,flux:0,ra:0,deltaT:0,flowU:0,mean:state.initialTemp,isFluid:true};
+      updateFluidDiagnostics(sim);
+      return sim;
+    }
+    function resetSims() {
+      state.elapsed = 0;
+      if(state.mode==="compare"){
+        state.selected=[...state.compareSelected];state.sims=state.selected.map(makeSim);
+      }else if(state.mode==="micro"){
+        state.selected=[state.microSelected];state.sims=[makeSim(state.microSelected)];
+      }else{
+        state.selected=[state.fluidSelected];state.sims=[makeFluidSim(state.fluidSelected)];
+      }
+      updateLabels();
+      updateMetrics();
+      if (viz.ready) viz.rebuild();
+    }
+
+    function fluidFlowAt(x,y,sim){
+      if(!state.gravity || sim.flowU<=0 || state.orientation==="top") return {u:0,v:0};
+      const U=sim.flowU,sx=Math.sin(Math.PI*x),sy=Math.sin(Math.PI*y);
+      if(state.orientation==="side"){
+        return {
+          u:U*sx*sx*Math.sin(2*Math.PI*y),
+          v:-U*(FLUID_H/FLUID_W)*Math.sin(2*Math.PI*x)*sy*sy
+        };
+      }
+      const sx2=Math.sin(2*Math.PI*x);
+      return {
+        u:U*sx2*sx2*Math.sin(2*Math.PI*y),
+        v:-U*(2*FLUID_H/FLUID_W)*Math.sin(4*Math.PI*x)*sy*sy
+      };
+    }
+
+    function sampleFluid(arr,x,y){
+      const px=Math.max(0,Math.min(FNX-1,x*(FNX-1))),py=Math.max(0,Math.min(FNY-1,y*(FNY-1)));
+      const x0=Math.floor(px),y0=Math.floor(py),x1=Math.min(FNX-1,x0+1),y1=Math.min(FNY-1,y0+1),fx=px-x0,fy=py-y0;
+      const a=arr[y0*FNX+x0]*(1-fx)+arr[y0*FNX+x1]*fx,b=arr[y1*FNX+x0]*(1-fx)+arr[y1*FNX+x1]*fx;
+      return a*(1-fy)+b*fy;
+    }
+
+    function updateFluidProfile(sim){
+      if(state.orientation==="side"){
+        for(let i=0;i<N;i++){const x=i/(N-1);let sum=0;for(let y=0;y<FNY;y++)sum+=sampleFluid(sim.temp2d,x,y/(FNY-1));sim.temp[i]=sum/FNY}
+      }else{
+        for(let i=0;i<N;i++){const y=state.orientation==="bottom"?1-i/(N-1):i/(N-1);let sum=0;for(let x=0;x<FNX;x++)sum+=sampleFluid(sim.temp2d,x/(FNX-1),y);sim.temp[i]=sum/FNX}
+      }
+      let sum=0;for(const v of sim.temp2d)sum+=v;sim.mean=sum/sim.temp2d.length;
+    }
+
+    function boundaryMean(arr,edge){
+      let sum=0;
+      if(edge==="left"||edge==="right"){
+        const i=edge==="left"?0:FNX-1;
+        for(let j=0;j<FNY;j++)sum+=arr[j*FNX+i];
+        return sum/FNY;
+      }
+      const j=edge==="top"?0:FNY-1;
+      for(let i=0;i<FNX;i++)sum+=arr[j*FNX+i];
+      return sum/FNX;
+    }
+
+    function updateFluidDiagnostics(sim){
+      const m=MATERIALS[sim.key],left=boundaryMean(sim.temp2d,"left"),right=boundaryMean(sim.temp2d,"right");
+      const top=boundaryMean(sim.temp2d,"top"),bottom=boundaryMean(sim.temp2d,"bottom");
+      sim.deltaT=state.orientation==="side"?left-right:bottom-top;
+      sim.ra=rayleighForDelta(m,sim.deltaT);
+      const destabilizing=state.orientation==="top"?0:Math.max(0,sim.deltaT);
+      const nominal=Math.max(1e-9,state.hotTemp-state.initialTemp);
+      const fraction=Math.max(0,Math.min(1,destabilizing/nominal));
+      const raScale=Math.max(0,Math.min(1.35,Math.log10(1+Math.abs(sim.ra))/5));
+      sim.flowU=destabilizing<0.01?0:.0015*raScale*Math.pow(fraction,.55);
+    }
+
+    function fluidWallFlux(arr,m){
+      let boundary;
+      if(state.orientation==="side")boundary=boundaryMean(arr,"left");
+      else if(state.orientation==="top")boundary=boundaryMean(arr,"top");
+      else boundary=boundaryMean(arr,"bottom");
+      const spacing=state.orientation==="side"?FDX:FDY;
+      return Math.max(0,2*m.k*(state.hotTemp-boundary)/spacing);
+    }
+
+    function conserveBoundedScalar(arr,targetSum,minValue,maxValue){
+      let currentSum=0;for(const value of arr)currentSum+=value;
+      const difference=targetSum-currentSum;
+      if(Math.abs(difference)<1e-12)return;
+      let capacity=0;
+      if(difference>0){
+        for(const value of arr)capacity+=maxValue-value;
+        if(capacity>0)for(let i=0;i<arr.length;i++)arr[i]+=difference*(maxValue-arr[i])/capacity;
+      }else{
+        for(const value of arr)capacity+=value-minValue;
+        if(capacity>0)for(let i=0;i<arr.length;i++)arr[i]-=(-difference)*(arr[i]-minValue)/capacity;
+      }
+    }
+
+    function fluidStep(sim,dt){
+      const m=MATERIALS[sim.key],alpha=alphaOf(m),cellVolume=FLUID_W*FLUID_H*0.01/(FNX*FNY);
+      updateFluidDiagnostics(sim);
+      let work=sim.temp2d;
+      if(state.gravity && sim.flowU>0){
+        let beforeSum=0,minBefore=Infinity,maxBefore=-Infinity;
+        for(const T of work){beforeSum+=T;minBefore=Math.min(minBefore,T);maxBefore=Math.max(maxBefore,T)}
+        const adv=new Float64Array(work.length);
+        for(let j=0;j<FNY;j++)for(let i=0;i<FNX;i++){
+          const x=i/(FNX-1),y=j/(FNY-1),flow=fluidFlowAt(x,y,sim);
+          adv[j*FNX+i]=sampleFluid(work,x-flow.u*dt/FLUID_W,y-flow.v*dt/FLUID_H);
+        }
+        conserveBoundedScalar(adv,beforeSum,minBefore,maxBefore);
+        work=adv;
+      }
+      const dtMax=.18*Math.min(FDX*FDX,FDY*FDY)/alpha,steps=Math.max(1,Math.ceil(dt/dtMax)),sub=dt/steps;
+      for(let s=0;s<steps;s++){
+        const next=new Float64Array(work.length);
+        for(let j=0;j<FNY;j++)for(let i=0;i<FNX;i++){
+          const idx=j*FNX+i,T=work[idx];
+          let xFlux=0,yFlux=0;
+          if(i>0)xFlux+=work[idx-1]-T;else if(state.orientation==="side")xFlux+=2*(state.hotTemp-T);
+          if(i<FNX-1)xFlux+=work[idx+1]-T;
+          if(j>0)yFlux+=work[idx-FNX]-T;else if(state.orientation==="top")yFlux+=2*(state.hotTemp-T);
+          if(j<FNY-1)yFlux+=work[idx+FNX]-T;else if(state.orientation==="bottom")yFlux+=2*(state.hotTemp-T);
+          next[idx]=T+alpha*sub*(xFlux/(FDX*FDX)+yFlux/(FDY*FDY));
+        }
+        work=next;
+      }
+      sim.temp2d=work;updateFluidProfile(sim);updateFluidDiagnostics(sim);
+      let after=0;for(const T of work)after+=m.rho*m.cp*cellVolume*(T-state.initialTemp);
+      sim.flux=fluidWallFlux(work,m);
+      sim.energy=Math.max(0,after);
+    }
+
+    function implicitStep(sim, dt) {
+      const m = MATERIALS[sim.key], r = alphaOf(m) * dt / (DX * DX);
+      const a = new Float64Array(N), b = new Float64Array(N), c = new Float64Array(N), d = new Float64Array(N);
+      b[0] = 1 + 3*r; c[0] = -r; d[0] = sim.temp[0] + 2*r*state.hotTemp;
+      for (let i=1;i<N-1;i++) { a[i]=-r; b[i]=1+2*r; c[i]=-r; d[i]=sim.temp[i]; }
+      a[N-1]=-r; b[N-1]=1+r; d[N-1]=sim.temp[N-1];
+      for (let i=1;i<N;i++) { const w=a[i]/b[i-1]; b[i]-=w*c[i-1]; d[i]-=w*d[i-1]; }
+      const next = new Float64Array(N);
+      next[N-1]=d[N-1]/b[N-1];
+      for (let i=N-2;i>=0;i--) next[i]=(d[i]-c[i]*next[i+1])/b[i];
+      let afterEnergy = 0;
+      for (let i=0;i<N;i++) afterEnergy += m.rho * m.cp * AREA * DX * (next[i] - state.initialTemp);
+      sim.flux = Math.max(0,2*m.k*(state.hotTemp-next[0])/DX);
+      sim.energy = Math.max(0, afterEnergy);
+      sim.temp = next;
+    }
+
+    function advanceConduction(sim,dt){
+      const diffusionTime=LENGTH*LENGTH/alphaOf(MATERIALS[sim.key]);
+      const maxStep=Math.max(.02,Math.min(.25,.02*diffusionTime));
+      const steps=Math.max(1,Math.ceil(dt/maxStep)),sub=dt/steps;
+      for(let i=0;i<steps;i++)implicitStep(sim,sub);
+    }
+
+    function advanceFluid(sim,dt){
+      const steps=Math.max(1,Math.ceil(dt/.08)),sub=dt/steps;
+      for(let i=0;i<steps;i++)fluidStep(sim,sub);
+    }
+
+    function formatTime(seconds) {
+      if (seconds < 60) return `${seconds.toFixed(1)} s`;
+      if (seconds < 3600) return `${(seconds/60).toFixed(1)} min`;
+      return `${(seconds/3600).toFixed(2)} h`;
+    }
+    function sci(value, unit="") {
+      if (value === 0) return `0 ${unit}`.trim();
+      const av=Math.abs(value);
+      if (av>=1000 || av<0.01) return `${value.toExponential(2)} ${unit}`.trim();
+      return `${value.toFixed(av<1?3:av<100?2:1)} ${unit}`.trim();
+    }
+    function tempColor(temp) {
+      const x=Math.max(0,Math.min(1,(temp-state.initialTemp)/Math.max(1,state.hotTemp-state.initialTemp)));
+      const stops=[[78,167,255],[112,210,186],[255,189,105],[255,109,74]];
+      const p=x*(stops.length-1), i=Math.min(stops.length-2,Math.floor(p)), f=p-i;
+      const c=stops[i].map((v,j)=>Math.round(v+(stops[i+1][j]-v)*f));
+      return `rgb(${c.join(",")})`;
+    }
+
+    function renderMetrics() {
+      const t=I18N[state.lang];
+      const list=document.getElementById("metric-list");
+      list.innerHTML=state.sims.map((sim,idx)=>{
+        const m=MATERIALS[sim.key];
+        const name=state.lang==="zh"?m.zh:m.name;
+        if(state.mode==="fluid"){
+          const transport=studentConvectionRegime(state.gravity,state.orientation,sim.deltaT,sim.flowU,t);
+          const deltaLabel=state.orientation==="side"?t.drivingDeltaSide:t.drivingDeltaVertical;
+          return `<article class="metric-card" style="--accent:${m.color}">
+            <div class="metric-head"><strong>${name}</strong><span>${m.state.toUpperCase()}</span></div>
+            <div class="metric-grid">
+              <div class="datum"><small>${t.meanTemp}</small><output>${sim.mean.toFixed(2)} °C</output></div>
+              <div class="datum"><small>${t.heatFlux}</small><output>${sci(sim.flux,"W m⁻²")}</output></div>
+              <div class="datum"><small>${t.energy}</small><output>${sci(sim.energy,"J")}</output></div>
+              <div class="datum"><small>${deltaLabel}</small><output>${Math.abs(sim.deltaT)<.005?"0.00":sim.deltaT.toFixed(2)} K</output></div>
+              <div class="datum" style="grid-column:1/-1"><small>${t.regime}</small><output>${transport}</output></div>
+            </div>
+          </article>`;
+        }
+        return `<article class="metric-card" style="--accent:${m.color}">
+          <div class="metric-head"><strong>${name}</strong><span>${m.state.toUpperCase()}</span></div>
+          <div class="metric-grid">
+            <div class="datum"><small>${t.sensor}</small><output>${sim.temp[N-1].toFixed(2)} °C</output></div>
+            <div class="datum"><small>${t.heatFlux}</small><output>${sci(sim.flux,"W m⁻²")}</output></div>
+            <div class="datum"><small>${t.energy}</small><output>${sci(sim.energy,"J")}</output></div>
+            <div class="datum"><small>${t.diffusivity}</small><output>${alphaOf(m).toExponential(2)} m² s⁻¹</output></div>
+          </div>
+        </article>`;
+      }).join("");
+      updateInsight();
+      updateTeacherDiagnostics();
+    }
+
+    function updateInsight(){
+      const t=I18N[state.lang],copy=document.getElementById("insight-copy");
+      if(state.mode==="compare"){copy.textContent=t.insight;return}
+      if(state.mode==="micro"){
+        const m=MATERIALS[state.microSelected];
+        copy.textContent=m.kind==="metal"?t.electronInsight:m.state==="solid"?t.solidInsight:m.state==="liquid"?t.liquidInsight:t.gasInsight;
+        return;
+      }
+      const sim=state.sims[0];
+      copy.textContent=!state.gravity?t.suppressedInsight:state.orientation==="top"&&sim&&sim.deltaT<-.01?t.stableInsight:sim&&sim.flowU>0?t.buoyantInsight:t.uniformInsight;
+    }
+
+    function updateTeacherDiagnostics(){
+      const t=I18N[state.lang],sim=state.mode==="fluid"?state.sims[0]:null;
+      const orientationOutput=document.getElementById("teacher-orientation-output");
+      const stabilityOutput=document.getElementById("teacher-stability-output");
+      const rayleighOutput=document.getElementById("teacher-rayleigh-output");
+      if(!sim){orientationOutput.textContent="—";stabilityOutput.textContent="—";rayleighOutput.textContent="—";return}
+      orientationOutput.textContent=t[state.orientation];
+      stabilityOutput.textContent=studentConvectionRegime(state.gravity,state.orientation,sim.deltaT,sim.flowU,t);
+      rayleighOutput.textContent=Math.abs(sim.ra)<.5?"0":sim.ra.toExponential(2);
+    }
+
+    function drawPlot() {
+      const canvas=document.getElementById("profile-plot"), ctx=canvas.getContext("2d");
+      const w=canvas.width,h=canvas.height,pad=24;
+      ctx.clearRect(0,0,w,h);
+      ctx.strokeStyle="rgba(188,236,213,.12)"; ctx.lineWidth=1;
+      for(let j=0;j<4;j++){ const y=pad+(h-2*pad)*j/3; ctx.beginPath();ctx.moveTo(pad,y);ctx.lineTo(w-pad,y);ctx.stroke(); }
+      state.sims.forEach(sim=>{
+        ctx.strokeStyle=MATERIALS[sim.key].color; ctx.lineWidth=4; ctx.lineJoin="round"; ctx.beginPath();
+        sim.temp.forEach((v,i)=>{
+          const x=pad+(w-2*pad)*i/(N-1);
+          const y=h-pad-(h-2*pad)*(v-state.initialTemp)/Math.max(1,state.hotTemp-state.initialTemp);
+          if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+        }); ctx.stroke();
+      });
+      ctx.fillStyle="rgba(156,183,170,.8)";ctx.font="18px "+getComputedStyle(document.documentElement).getPropertyValue("--mono");
+      ctx.fillText(`${state.hotTemp}°`,1,pad+5);ctx.fillText(`${state.initialTemp}°`,1,h-pad+5);
+    }
+
+    function updateMetrics(){ renderMetrics(); drawPlot(); document.getElementById("elapsed-time").textContent=formatTime(state.elapsed); }
+    function updateLabels(){
+      const ids=["label-solid","label-liquid","label-gas"],states={solid:"solid",liquid:"liquid",gas:"gas"};
+      state.selected.forEach((key,i)=>{
+        const m=MATERIALS[key];
+        document.getElementById(ids[i]).textContent=(state.lang==="zh"?m.zh:m.name).toUpperCase();
+        document.querySelectorAll("#chamber-labels .state-label")[i].textContent=I18N[state.lang][states[m.state]];
+      });
+    }
+
+    const viz = {
+      THREE:null, ready:false, fallback:false, scene:null, camera:null, renderer:null, chambers:[], particleSets:[], resizeObserver:null, fallbackPoints:[],
+      async init(){
+        try {
+          this.THREE=await import("https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js");
+          const THREE=this.THREE, host=document.getElementById("three-stage");
+          this.scene=new THREE.Scene();
+          this.scene.fog=new THREE.FogExp2(0x07100f,.038);
+          this.camera=new THREE.PerspectiveCamera(37,1,.1,100);
+          this.camera.position.set(0,.15,13.5);
+          this.renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:"high-performance"});
+          this.renderer.setPixelRatio(Math.min(devicePixelRatio,1.75));
+          this.renderer.setClearColor(0x07100f,0);
+          this.renderer.outputColorSpace=THREE.SRGBColorSpace;
+          host.appendChild(this.renderer.domElement);
+          this.renderer.domElement.setAttribute("aria-label","Animated particle model of three heated materials");
+          this.renderer.domElement.setAttribute("role","img");
+          this.scene.add(new THREE.AmbientLight(0xc9ffe7,1.1));
+          const key=new THREE.DirectionalLight(0xffffff,2.1);key.position.set(-2,5,8);this.scene.add(key);
+          const rim=new THREE.PointLight(0x56dba3,26,20);rim.position.set(5,-1,4);this.scene.add(rim);
+          this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(host);
+          this.ready=true;this.rebuild();this.resize();this.animate(performance.now());
+        } catch(err) {
+          console.error(err);
+          this.initFallback();
+        }
+      },
+      initFallback(){
+        const host=document.getElementById("three-stage");
+        host.innerHTML="";
+        const canvas=document.createElement("canvas");
+        canvas.setAttribute("role","img");
+        canvas.setAttribute("aria-label","Accessible two-dimensional fallback particle model of three heated materials");
+        host.appendChild(canvas);
+        this.fallback=true;this.ready=true;this.fallbackCanvas=canvas;this.fallbackCtx=canvas.getContext("2d");
+        this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(host);
+        this.rebuild();this.resize();this.animateFallback(performance.now());
+      },
+      makeFallbackPoints(){
+        this.fallbackPoints=state.sims.map((sim,row)=>{
+          const m=MATERIALS[sim.key], count=m.state==="solid"?150:m.state==="liquid"?130:62, points=[];
+          for(let i=0;i<count;i++){
+            let x,y;
+            if(m.state==="solid"){
+              const single=state.mode!=="compare",cols=single?25:18,rows=single?6:6,col=i%cols,r=Math.floor(i/cols)%rows;
+              const gx=.055+col*.89/(cols-1),gy=.15+r*.7/(rows-1);
+              if(m.structure==="amorphous"){
+                x=gx+(Math.random()-.5)*.025;y=gy+(Math.random()-.5)*.055;
+              }else if(m.structure==="fibrous"){
+                x=gx;y=gy+Math.sin(col*.72+r*1.9)*.012;
+              }else{x=gx;y=gy}
+            }else{x=.05+Math.random()*.9;y=.12+Math.random()*.76}
+            points.push({x,y,bx:x,by:y,phase:Math.random()*Math.PI*2,vx:(Math.random()-.5)*(m.state==="gas"?.19:.05),vy:(Math.random()-.5)*(m.state==="gas"?.19:.05)});
+          }
+          return {sim,m,points};
+        });
+      },
+      clear(){
+        this.chambers.forEach(g=>{this.scene.remove(g);g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){const ms=Array.isArray(o.material)?o.material:[o.material];ms.forEach(m=>m.dispose())}})});
+        this.chambers=[];this.particleSets=[];
+      },
+      rebuild(){
+        if(!this.ready)return;
+        if(this.fallback){this.makeFallbackPoints();return}
+        this.clear();
+        const ys=state.mode==="compare"?[3.0,0,-3.0]:[0];
+        state.sims.forEach((sim,i)=>this.buildChamber(sim,ys[i],i));
+      },
+      buildChamber(sim,y,index){
+        const THREE=this.THREE,m=MATERIALS[sim.key],group=new THREE.Group();group.position.y=y;
+        const w=8.0,h=state.mode==="compare"?1.85:5.0,d=state.mode==="compare"?1.25:1.5;
+        const shell=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshPhysicalMaterial({color:0x21463c,transparent:true,opacity:.11,roughness:.25,metalness:.05,side:THREE.DoubleSide,depthWrite:false}));
+        group.add(shell);
+        const edges=new THREE.LineSegments(new THREE.EdgesGeometry(shell.geometry),new THREE.LineBasicMaterial({color:0x7ce0b0,transparent:true,opacity:.18}));
+        group.add(edges);
+        const fieldGeom=new THREE.PlaneGeometry(w-.08,h-.08,sim.isFluid?FNX-1:N-1,sim.isFluid?FNY-1:1);
+        const colors=new Float32Array(fieldGeom.attributes.position.count*3);fieldGeom.setAttribute("color",new THREE.BufferAttribute(colors,3));
+        const fieldMat=new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.28,side:THREE.DoubleSide,depthWrite:false});
+        const field=new THREE.Mesh(fieldGeom,fieldMat);field.position.z=-d/2+.025;group.add(field);
+        const horizontal=sim.isFluid&&state.orientation!=="side";
+        const hotWall=new THREE.Mesh(new THREE.BoxGeometry(horizontal?w:.08,horizontal?.08:h,d),new THREE.MeshStandardMaterial({color:0xff6d4a,emissive:0xff3d20,emissiveIntensity:1.7,transparent:true,opacity:.86}));
+        if(horizontal)hotWall.position.y=state.orientation==="bottom"?-h/2+.04:h/2-.04;else hotWall.position.x=-w/2+.04;
+        group.add(hotWall);
+        const set={sim,m,group,field,fieldMat,particles:[],electrons:[],w,h,d,index};
+        this.makeParticles(set);
+        this.chambers.push(group);this.particleSets.push(set);this.scene.add(group);
+      },
+      makeParticles(set){
+        const THREE=this.THREE,m=set.m,{w,h,d}=set;
+        const radius=m.state==="gas"?.075:.09;
+        const geo=new THREE.SphereGeometry(radius,10,8);
+        const count=m.state==="solid"?(state.mode==="compare"?132:240):m.state==="liquid"?(state.mode==="compare"?120:210):(state.mode==="compare"?56:105);
+        for(let i=0;i<count;i++){
+          let x,y,z;
+          if(m.state==="solid"){
+            const cols=state.mode==="compare"?22:30,rows=state.mode==="compare"?6:8;const col=i%cols,row=Math.floor(i/cols)%rows,layer=Math.floor(i/(cols*rows));
+            const gx=-w/2+.28+col*(w-.56)/(cols-1),gy=-h/2+.22+row*(h-.44)/(rows-1);
+            if(m.structure==="amorphous"){
+              const sx=(w-.56)/(cols-1),sy=(h-.44)/(rows-1);
+              x=gx+(Math.random()-.5)*sx*.64;y=gy+(Math.random()-.5)*sy*.64;z=(Math.random()-.5)*.38;
+            }else if(m.structure==="fibrous"){
+              x=gx;y=gy+Math.sin(col*.72+row*1.9)*h*.012;z=((row%2)-.5)*.24;
+            }else{x=gx;y=gy;z=(layer-.5)*.34}
+          }else{
+            x=(Math.random()-.5)*(w-.5);y=(Math.random()-.5)*(h-.42);z=(Math.random()-.5)*(d-.3);
+          }
+          const material=new THREE.MeshStandardMaterial({color:m.color,roughness:m.state==="solid"?.35:.15,metalness:m.kind==="metal"?.45:.02,transparent:true,opacity:m.state==="gas"?.72:.9});
+          const mesh=new THREE.Mesh(geo,material);mesh.position.set(x,y,z);set.group.add(mesh);
+          const speed=m.state==="gas"?.62:m.state==="liquid"?.15:0;
+          set.particles.push({
+            mesh,
+            base:{x,y,z},
+            vibration:{
+              phaseX:Math.random()*Math.PI*2,
+              phaseY:Math.random()*Math.PI*2,
+              phaseZ:Math.random()*Math.PI*2,
+              omegaX:3.55+Math.random()*1.1,
+              omegaY:3.75+Math.random()*1.1,
+              omegaZ:3.35+Math.random()*1.1
+            },
+            vx:(Math.random()-.5)*speed,
+            vy:(Math.random()-.5)*speed,
+            vz:(Math.random()-.5)*speed
+          });
+        }
+        if(m.kind==="metal"){
+          const eGeo=new THREE.SphereGeometry(.042,8,6);
+          for(let i=0;i<34;i++){
+            const mat=new THREE.MeshBasicMaterial({color:0x5ee7eb,transparent:true,opacity:.82});
+            const mesh=new THREE.Mesh(eGeo,mat);mesh.position.set((Math.random()-.5)*(w-.45),(Math.random()-.5)*(h-.35),(Math.random()-.5)*(d-.2));set.group.add(mesh);
+            set.electrons.push({mesh,vx:(Math.random()>.5?1:-1)*(.68+Math.random()*.3),vy:(Math.random()-.5)*.24,vz:(Math.random()-.5)*.24});
+          }
+        }
+      },
+      updateField(set){
+        const THREE=this.THREE,attr=set.field.geometry.attributes.position,colors=set.field.geometry.attributes.color;
+        const c=new THREE.Color();
+        for(let i=0;i<attr.count;i++){
+          const x=attr.getX(i)/set.w+.5,y=.5-attr.getY(i)/set.h;
+          const temp=set.sim.isFluid?sampleFluid(set.sim.temp2d,x,y):sampleLine(set.sim.temp,x);
+          c.set(tempColor(temp));colors.setXYZ(i,c.r,c.g,c.b);
+        }
+        colors.needsUpdate=true;set.field.visible=state.showField;
+      },
+      updateParticles(set,dt,time){
+        const m=set.m,{w,h,d}=set;
+        set.particles.forEach((p,i)=>{
+          const nx=p.mesh.position.x/w+.5,ny=.5-p.mesh.position.y/h;
+          const baseX=p.base.x/w+.5;
+          const temp=set.sim.isFluid?sampleFluid(set.sim.temp2d,nx,ny):sampleLine(set.sim.temp,baseX),K=temp+273.15;
+          p.mesh.visible=state.showParticles;
+          p.mesh.material.color.set(tempColor(temp)).lerp(new this.THREE.Color(m.color),.48);
+          if(m.state==="solid"){
+            const offset=solidVibrationOffset(p.vibration,time,temp,state.initialTemp,state.hotTemp);
+            p.mesh.position.x=p.base.x+offset.x;
+            p.mesh.position.y=p.base.y+offset.y;
+            p.mesh.position.z=p.base.z+offset.z;
+          } else {
+            const factor=Math.sqrt(K/293.15);
+            if(set.sim.isFluid && state.gravity && state.showVelocity && state.running){
+              const flow=fluidFlowAt(nx,ny,set.sim);p.mesh.position.x+=flow.u/FLUID_W*w*dt;p.mesh.position.y-=flow.v/FLUID_H*h*dt;
+            }
+            p.mesh.position.x+=p.vx*factor*dt;p.mesh.position.y+=p.vy*factor*dt;p.mesh.position.z+=p.vz*factor*dt;
+            const bx=w/2-.18,by=h/2-.16,bz=d/2-.12;
+            if(Math.abs(p.mesh.position.x)>bx){p.mesh.position.x=Math.sign(p.mesh.position.x)*bx;p.vx*=-1}
+            if(Math.abs(p.mesh.position.y)>by){p.mesh.position.y=Math.sign(p.mesh.position.y)*by;p.vy*=-1}
+            if(Math.abs(p.mesh.position.z)>bz){p.mesh.position.z=Math.sign(p.mesh.position.z)*bz;p.vz*=-1}
+          }
+        });
+        set.electrons.forEach(e=>{
+          const idx=Math.max(0,Math.min(N-1,Math.floor((e.mesh.position.x/w+.5)*N))),temp=set.sim.temp[idx];
+          e.mesh.visible=state.showParticles;
+          e.mesh.material.color.set(tempColor(temp)).lerp(new this.THREE.Color(0x5ee7eb),.65);
+          e.mesh.position.x+=e.vx*dt;e.mesh.position.y+=e.vy*dt;e.mesh.position.z+=e.vz*dt;
+          const bx=w/2-.12,by=h/2-.12,bz=d/2-.08;
+          if(Math.abs(e.mesh.position.x)>bx){e.mesh.position.x=Math.sign(e.mesh.position.x)*bx;e.vx*=-1}
+          if(Math.abs(e.mesh.position.y)>by){e.mesh.position.y=Math.sign(e.mesh.position.y)*by;e.vy*=-1}
+          if(Math.abs(e.mesh.position.z)>bz){e.mesh.position.z=Math.sign(e.mesh.position.z)*bz;e.vz*=-1}
+        });
+      },
+      resize(){
+        if(!this.ready)return;const host=document.getElementById("three-stage"),w=host.clientWidth,h=host.clientHeight;
+        if(this.fallback){
+          const dpr=Math.min(devicePixelRatio,2);this.fallbackCanvas.width=Math.max(1,Math.floor(w*dpr));this.fallbackCanvas.height=Math.max(1,Math.floor(h*dpr));
+          this.fallbackCanvas.style.width=w+"px";this.fallbackCanvas.style.height=h+"px";this.fallbackCtx.setTransform(dpr,0,0,dpr,0,0);return;
+        }
+        this.camera.aspect=w/Math.max(1,h);this.camera.updateProjectionMatrix();this.renderer.setSize(w,h,false);
+        const aspect=w/Math.max(1,h);this.camera.position.z=aspect<.8?18:aspect<1.2?15.5:13.2;
+      },
+      animate(now){
+        if(!this.ready)return;
+        const dt=Math.min(.04,(now-(this._last||now))/1000);this._last=now;
+        this.particleSets.forEach(set=>{this.updateField(set);this.updateParticles(set,dt,now/1000)});
+        this.camera.position.x=Math.sin(now*.00012)*.12;this.camera.lookAt(0,0,0);
+        this.renderer.render(this.scene,this.camera);requestAnimationFrame(t=>this.animate(t));
+      },
+      animateFallback(now){
+        if(!this.fallback)return;
+        const ctx=this.fallbackCtx,canvas=this.fallbackCanvas,dpr=Math.min(devicePixelRatio,2),w=canvas.width/dpr,h=canvas.height/dpr;
+        const rows=Math.max(1,this.fallbackPoints.length),top=82,bottom=65,gap=rows===1?0:24,rowH=(h-top-bottom-gap*(rows-1))/rows,left=24,right=24,boxW=w-left-right;
+        ctx.clearRect(0,0,w,h);
+        const bg=ctx.createRadialGradient(w*.5,h*.45,10,w*.5,h*.45,w*.6);bg.addColorStop(0,"rgba(54,105,84,.15)");bg.addColorStop(1,"rgba(7,16,15,0)");ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+        this.fallbackPoints.forEach((set,row)=>{
+          const y0=top+row*(rowH+gap),sim=set.sim,m=set.m;
+          ctx.save();ctx.beginPath();ctx.roundRect(left,y0,boxW,rowH,14);ctx.clip();
+          if(state.showField){
+            if(sim.isFluid){
+              const cw=boxW/FNX,ch=rowH/FNY;
+              for(let j=0;j<FNY;j++)for(let i=0;i<FNX;i++){ctx.fillStyle=tempColor(sim.temp2d[j*FNX+i]);ctx.globalAlpha=.28;ctx.fillRect(left+i*cw,y0+j*ch,cw+1,ch+1)}
+            }else{
+              const strip=boxW/N;
+              for(let i=0;i<N;i++){ctx.fillStyle=tempColor(sim.temp[i]);ctx.globalAlpha=.24;ctx.fillRect(left+i*strip,y0,strip+1,rowH)}
+            }
+          }
+          ctx.globalAlpha=1;ctx.fillStyle="rgba(255,87,56,.9)";
+          if(sim.isFluid&&state.orientation==="bottom")ctx.fillRect(left,y0+rowH-18,boxW,18);
+          else if(sim.isFluid&&state.orientation==="top")ctx.fillRect(left,y0,boxW,18);
+          else ctx.fillRect(left,y0,18,rowH);
+          if(state.showParticles){
+            set.points.forEach((p,i)=>{
+              const temp=sim.isFluid?sampleFluid(sim.temp2d,p.x,p.y):sampleLine(sim.temp,p.bx),activity=(temp-state.initialTemp)/Math.max(1,state.hotTemp-state.initialTemp);
+              let px=p.x,py=p.y;
+              if(m.state==="solid"){const amp=.002+.006*Math.max(0,activity);px=p.bx+Math.sin(now*.0042+p.phase)*amp;py=p.by+Math.cos(now*.0051+p.phase*1.27)*amp}
+              else {
+                const speed=Math.sqrt((temp+273.15)/293.15),dt=.016;
+                if(sim.isFluid&&state.gravity&&state.showVelocity&&state.running){const flow=fluidFlowAt(p.x,p.y,sim);p.x+=flow.u/FLUID_W*dt;p.y+=flow.v/FLUID_H*dt}
+                p.x+=p.vx*dt*speed;p.y+=p.vy*dt*speed;if(p.x<.035||p.x>.975)p.vx*=-1;if(p.y<.08||p.y>.92)p.vy*=-1;p.x=Math.max(.035,Math.min(.975,p.x));p.y=Math.max(.08,Math.min(.92,p.y));px=p.x;py=p.y
+              }
+              ctx.beginPath();ctx.fillStyle=tempColor(temp);ctx.globalAlpha=m.state==="gas"?.72:.9;ctx.arc(left+px*boxW,y0+py*rowH,m.state==="gas"?3.1:3.8,0,Math.PI*2);ctx.fill();
+            });
+            if(m.kind==="metal"){
+              ctx.globalAlpha=.88;ctx.fillStyle="#5ee7eb";
+              for(let i=0;i<20;i++){const px=((now*.00008*(i%2?1:-1)+i*.071)%1+1)%1,py=.16+((i*37)%67)/100;ctx.beginPath();ctx.arc(left+px*boxW,y0+py*rowH,2.1,0,Math.PI*2);ctx.fill()}
+            }
+            if(sim.isFluid&&state.gravity&&state.showVelocity){
+              ctx.strokeStyle="rgba(184,244,215,.52)";ctx.lineWidth=1;
+              for(let gy=1;gy<5;gy++)for(let gx=1;gx<8;gx++){
+                const nx=gx/8,ny=gy/5,flow=fluidFlowAt(nx,ny,sim),scale=1600;
+                const sx=left+nx*boxW,sy=y0+ny*rowH,ex=sx+flow.u/FLUID_W*scale,ey=sy+flow.v/FLUID_H*scale;
+                ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
+              }
+            }
+          }
+          ctx.restore();ctx.strokeStyle="rgba(124,224,176,.25)";ctx.lineWidth=1;ctx.beginPath();ctx.roundRect(left+.5,y0+.5,boxW-1,rowH-1,14);ctx.stroke();
+        });
+        requestAnimationFrame(t=>this.animateFallback(t));
+      }
+    };
+
+    function applyLanguage(){
+      const t=I18N[state.lang];
+      document.documentElement.lang=state.lang==="zh"?"zh-Hant":"en";
+      document.querySelectorAll("[data-i18n]").forEach(el=>{const key=el.dataset.i18n;if(t[key])el.textContent=t[key]});
+      document.getElementById("lang-button").textContent=state.lang==="en"?"中文":"EN";
+      document.getElementById("run-button").textContent=state.running?t.pause:(state.elapsed>0?t.resume:t.start);
+      document.querySelectorAll("select option").forEach(option=>{
+        const key=option.value,m=MATERIALS[key];if(!m)return;
+        let label=state.lang==="zh"?m.zh:m.name;
+        if(key==="copper")label+=state.lang==="zh"?" — 金屬":" — metal";
+        else if(["glass","wood"].includes(key))label+=state.lang==="zh"?" — 非金屬":" — non-metal";
+        option.textContent=label;
+      });
+      updateLabels();renderMetrics();drawPlot();
+    }
+
+    function switchMode(mode){
+      state.running=false;state.mode=mode;
+      document.getElementById("run-button").textContent=I18N[state.lang].start;
+      document.querySelectorAll(".activity-tab").forEach(btn=>{
+        const active=btn.dataset.mode===mode;btn.classList.toggle("active",active);
+        if(active)btn.setAttribute("aria-current","page");else btn.removeAttribute("aria-current");
+      });
+      document.getElementById("compare-controls").hidden=mode!=="compare";
+      document.getElementById("micro-controls").hidden=mode!=="micro";
+      document.getElementById("fluid-controls").hidden=mode!=="fluid";
+      document.getElementById("activity-code").textContent=mode==="micro"?"01 / 03":mode==="compare"?"02 / 03":"03 / 03";
+      const labels=document.getElementById("chamber-labels");labels.classList.toggle("single",mode!=="compare");
+      const badgeStrong=document.querySelector(".stage-badge strong"),badgeText=document.querySelector(".stage-badge span");
+      badgeStrong.dataset.i18n=mode==="compare"?"fairBadge":mode==="micro"?"microBadge":"fluidBadge";
+      badgeText.dataset.i18n=mode==="compare"?"fairBadgeText":mode==="micro"?"microBadgeText":"fluidBadgeText";
+      badgeStrong.textContent=I18N[state.lang][badgeStrong.dataset.i18n];
+      badgeText.textContent=I18N[state.lang][badgeText.dataset.i18n];
+      const promptIntro=document.querySelector(".prompt-card > p"),promptItems=document.querySelectorAll(".prompt-list li > span:last-child");
+      promptIntro.dataset.i18n=mode==="compare"?"promptIntro":mode==="micro"?"microPromptIntro":"fluidPromptIntro";
+      promptItems.forEach((el,i)=>el.dataset.i18n=mode==="compare"?`prompt${i+1}`:mode==="micro"?`microPrompt${i+1}`:`fluidPrompt${i+1}`);
+      const evidenceIntro=document.querySelector(".evidence-intro"),profilePosition=document.querySelector(".profile-head span:last-child");
+      evidenceIntro.dataset.i18n=mode==="compare"?"evidenceIntro":mode==="micro"?"microEvidence":"fluidEvidence";
+      profilePosition.dataset.i18n=mode==="fluid"?"fluidPosition":"position";
+      resetSims();applyLanguage();
+    }
+
+    function resetPaused(){
+      state.running=false;
+      document.getElementById("run-button").textContent=I18N[state.lang].start;
+      resetSims();
+    }
+
+    function setSwitch(button,key){
+      state[key]=!state[key];button.classList.toggle("on",state[key]);button.setAttribute("aria-checked",String(state[key]));
+    }
+
+    document.getElementById("lang-button").addEventListener("click",()=>{state.lang=state.lang==="en"?"zh":"en";applyLanguage()});
+    document.getElementById("notes-open").addEventListener("click",()=>document.getElementById("notes-dialog").showModal());
+    document.getElementById("notes-close").addEventListener("click",()=>document.getElementById("notes-dialog").close());
+    document.getElementById("notes-dialog").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+    document.getElementById("time-scale").addEventListener("input",e=>{state.timeScale=+e.target.value;document.getElementById("time-scale-output").textContent=`${state.timeScale}×`});
+    document.getElementById("hot-temp").addEventListener("input",e=>{state.hotTemp=+e.target.value;document.getElementById("hot-temp-output").textContent=`${state.hotTemp} °C`;resetPaused()});
+    [["solid-select",0],["liquid-select",1],["gas-select",2]].forEach(([id,i])=>document.getElementById(id).addEventListener("change",e=>{state.compareSelected[i]=e.target.value;resetPaused()}));
+    document.getElementById("micro-select").addEventListener("change",e=>{state.microSelected=e.target.value;resetPaused()});
+    document.getElementById("fluid-select").addEventListener("change",e=>{state.fluidSelected=e.target.value;resetPaused()});
+    document.getElementById("field-switch").addEventListener("click",e=>setSwitch(e.currentTarget,"showField"));
+    document.getElementById("particle-switch").addEventListener("click",e=>setSwitch(e.currentTarget,"showParticles"));
+    document.getElementById("gravity-switch").addEventListener("click",e=>{
+      setSwitch(e.currentTarget,"gravity");
+      state.sims.filter(sim=>sim.isFluid).forEach(updateFluidDiagnostics);
+      updateInsight();renderMetrics();
+    });
+    document.getElementById("velocity-switch").addEventListener("click",e=>setSwitch(e.currentTarget,"showVelocity"));
+    document.querySelectorAll("#orientation-segment button").forEach(btn=>btn.addEventListener("click",()=>{
+      state.orientation=btn.dataset.orientation;document.querySelectorAll("#orientation-segment button").forEach(b=>b.classList.toggle("active",b===btn));resetPaused();
+    }));
+    document.getElementById("run-button").addEventListener("click",e=>{state.running=!state.running;e.currentTarget.textContent=I18N[state.lang][state.running?"pause":(state.elapsed>0?"resume":"start")]});
+    document.getElementById("reset-button").addEventListener("click",resetPaused);
+    document.querySelectorAll(".activity-tab").forEach(btn=>btn.addEventListener("click",()=>switchMode(btn.dataset.mode)));
+
+    function frame(now){
+      const realDt=Math.min(.08,(now-state.lastFrame)/1000);state.lastFrame=now;
+      if(state.running){
+        const simDt=realDt*state.timeScale;state.elapsed+=simDt;
+        state.sims.forEach(sim=>state.mode==="fluid"?advanceFluid(sim,simDt):advanceConduction(sim,simDt));
+      }
+      if(!frame.lastUI||now-frame.lastUI>120){updateMetrics();frame.lastUI=now}
+      requestAnimationFrame(frame);
+    }
+
+    resetSims();applyLanguage();viz.init();requestAnimationFrame(frame);
+  </script>
+</body>
+</html>

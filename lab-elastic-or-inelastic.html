@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Collision Sorter — Guided v–t Analysis</title>
+<style>
+  :root {
+    --bg: #edf3f8;
+    --panel: #ffffff;
+    --panel-soft: #f7fafc;
+    --text: #1c2733;
+    --muted: #647488;
+    --line: #d7e1ea;
+    --blue: #2d7ff9;
+    --orange: #ff7a00;
+    --green: #17835d;
+    --red: #c93f3f;
+    --amber: #b97000;
+    --shadow: 0 12px 28px rgba(0, 0, 0, 0.08);
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: linear-gradient(180deg, #edf3f8 0%, #e8f0f7 100%);
+    color: var(--text);
+    line-height: 1.35;
+  }
+  .app {
+    max-width: 1320px;
+    margin: 22px auto;
+    padding: 0 16px 28px;
+  }
+  .topbar, .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .topbar {
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 1.6fr 1.2fr 1.5fr;
+    gap: 14px;
+    align-items: center;
+  }
+  h1 {
+    margin: 0 0 4px;
+    font-size: clamp(1.35rem, 2vw, 1.85rem);
+    line-height: 1.18;
+  }
+  h2 {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  .subtle, .small {
+    color: var(--muted);
+  }
+  .subtle { font-size: 0.95rem; }
+  .small { font-size: 0.88rem; }
+  .controls, .toolbar, .legend, .action-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  select, button, input {
+    font: inherit;
+  }
+  select, .text-input {
+    border: 1px solid #cad7e4;
+    border-radius: 10px;
+    background: #fff;
+    padding: 10px 12px;
+  }
+  .text-input { width: 100%; }
+  button {
+    border: 1px solid #cad7e4;
+    border-radius: 10px;
+    background: #fff;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: box-shadow .15s ease, transform .05s ease, background .15s ease;
+  }
+  button:hover { box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+  button:active { transform: translateY(1px); }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button.secondary { background: #f1f7ff; color: var(--blue); border-color: #cfe1ff; }
+  button.warn { background: #fff6ee; color: var(--amber); border-color: #ffd7b3; }
+  button.success { background: #effcf6; color: var(--green); border-color: #c7e8d8; }
+  button.toggle.active { background: #1f2d3a; color: #fff; border-color: #1f2d3a; }
+  button.choice.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .main {
+    display: grid;
+    grid-template-columns: 1.45fr 1fr;
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .panel-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #fbfdff 0%, #f7fafc 100%);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+  }
+  .panel-body { padding: 14px 16px 16px; }
+  .stack { display: grid; gap: 16px; }
+  .mass-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .chip {
+    background: #f4f8fd;
+    border: 1px solid #d9e5f1;
+    border-radius: 999px;
+    padding: 8px 10px;
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    white-space: nowrap;
+  }
+  .dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+  .blue { background: var(--blue); }
+  .orange { background: var(--orange); }
+  #track {
+    width: 100%;
+    height: 184px;
+    display: block;
+    border-radius: 14px;
+    border: 1px solid #dae5ef;
+    background: linear-gradient(180deg, #fbfdff 0%, #f4f8fc 100%);
+  }
+  .graph-wrapper { position: relative; }
+  #graph {
+    width: 100%;
+    height: 300px;
+    display: block;
+    border-radius: 14px;
+    border: 1px solid #dae5ef;
+    background: #fcfdff;
+    touch-action: none;
+  }
+  .readout {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    min-width: 150px;
+    background: rgba(255,255,255,.96);
+    border: 1px solid #d9e3ec;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 8px 10px;
+    font-size: .92rem;
+  }
+  .info-box, .field, .calc-row, .reason-row {
+    background: var(--panel-soft);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+  }
+  .info-box, .field { padding: 12px; }
+  .fields-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .field label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .input-with-unit { display: flex; gap: 8px; align-items: center; }
+  .calc-grid, .reason-grid { display: grid; gap: 10px; }
+  .calc-row, .reason-row {
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .calc-row strong { font-size: 1.02rem; }
+  .verdict.ok { color: var(--green); font-weight: 700; }
+  .verdict.bad { color: var(--red); font-weight: 700; }
+  .choice-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+  .choice-bar button { min-width: 112px; }
+  #feedback {
+    min-height: 94px;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    background: #f8fafc;
+    padding: 12px;
+  }
+  #feedback.success { background: #effcf6; border-color: #c7e8d8; }
+  #feedback.error { background: #fff3f3; border-color: #efcfcf; }
+  details {
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: #fbfdff;
+  }
+  summary {
+    cursor: pointer;
+    padding: 10px 12px;
+    font-weight: 600;
+  }
+  .teacher-content { padding: 0 12px 12px; }
+  .teacher-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+  }
+  .foot { margin-top: 10px; color: var(--muted); font-size: .88rem; }
+  @media (max-width: 1080px) {
+    .topbar { grid-template-columns: 1fr; }
+    .main { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 680px) {
+    .fields-grid, .teacher-grid { grid-template-columns: 1fr; }
+    .choice-bar { flex-direction: column; }
+    .choice-bar button { width: 100%; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div>
+      <h1>Collision Sorter</h1>
+      <div class="subtle">Use the <strong>v–t graph</strong> to record velocities. Then decide: <strong>Is total momentum conserved?</strong> <strong>Is total kinetic energy conserved?</strong> Finally classify the collision.</div>
+    </div>
+    <div class="controls">
+      <label for="caseSelect"><strong>Case:</strong></label>
+      <select id="caseSelect"></select>
+      <button id="teacherToggle" class="toggle">Teacher mode</button>
+    </div>
+    <div class="toolbar">
+      <button id="playBtn" class="primary">▶ Play</button>
+      <button id="replayBtn">↺ Replay</button>
+      <button id="resetBtn" class="warn">Reset answers</button>
+      <button id="slowBtn" class="secondary">Slow motion: Off</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="stack">
+      <section class="panel">
+        <div class="panel-header">
+          <h2>1D collision animation</h2>
+          <div class="legend"><span><span class="dot blue"></span> Cart A</span><span><span class="dot orange"></span> Cart B</span></div>
+        </div>
+        <div class="panel-body">
+          <div class="mass-strip">
+            <div class="chip"><span class="dot blue"></span><span id="massA">A: 1.00 kg</span></div>
+            <div class="small"><strong>Sign convention:</strong> right = positive, left = negative</div>
+            <div class="chip"><span class="dot orange"></span><span id="massB">B: 1.00 kg</span></div>
+          </div>
+          <canvas id="track" width="880" height="184"></canvas>
+          <div class="foot">These cases are isolated 1D collisions, so the system should conserve total momentum.</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <h2>Velocity–time graph</h2>
+          <div class="legend">
+            <span><span class="dot blue"></span> v<sub>A</sub>(t)</span>
+            <span><span class="dot orange"></span> v<sub>B</sub>(t)</span>
+            <button id="captureBeforeBtn" class="secondary">Capture before</button>
+            <button id="captureAfterBtn" class="secondary">Capture after</button>
+          </div>
+        </div>
+        <div class="panel-body graph-wrapper">
+          <canvas id="graph" width="880" height="300"></canvas>
+          <div class="readout" id="graphReadout">
+            <div><strong>t</strong> = — s</div>
+            <div style="color:var(--blue)"><strong>v<sub>A</sub></strong> = — m/s</div>
+            <div style="color:var(--orange)"><strong>v<sub>B</sub></strong> = — m/s</div>
+          </div>
+          <div class="foot">Read the flat regions before and after the collision. The shaded band marks the collision interval. Hidden future values cannot be inspected before they are drawn.</div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <h2>Student analyser</h2>
+        <div class="small">Record → Calculate → Reason → Classify</div>
+      </div>
+      <div class="panel-body stack">
+        <div class="info-box">
+          <div><strong>Formulas</strong></div>
+          <div>p = mv</div>
+          <div>KE = ½mv²</div>
+          <div class="small" style="margin-top:6px;">Use your recorded velocities from the graph. Do not guess from the animation alone.</div>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="uA">u<sub>A</sub> before</label>
+            <div class="input-with-unit"><input id="uA" class="text-input" type="number" step="0.01"><span>m/s</span></div>
+          </div>
+          <div class="field">
+            <label for="uB">u<sub>B</sub> before</label>
+            <div class="input-with-unit"><input id="uB" class="text-input" type="number" step="0.01"><span>m/s</span></div>
+          </div>
+          <div class="field">
+            <label for="vA">v<sub>A</sub> after</label>
+            <div class="input-with-unit"><input id="vA" class="text-input" type="number" step="0.01"><span>m/s</span></div>
+          </div>
+          <div class="field">
+            <label for="vB">v<sub>B</sub> after</label>
+            <div class="input-with-unit"><input id="vB" class="text-input" type="number" step="0.01"><span>m/s</span></div>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <button id="calcBtn" class="success">Calculate totals</button>
+          <div class="small">Enter all four velocities first.</div>
+        </div>
+
+        <div class="calc-grid">
+          <div class="calc-row"><span>Total momentum before</span><strong id="pBefore">— kg·m/s</strong></div>
+          <div class="calc-row"><span>Total momentum after</span><strong id="pAfter">— kg·m/s</strong></div>
+          <div class="calc-row"><span>Total KE before</span><strong id="keBefore">— J</strong></div>
+          <div class="calc-row"><span>Total KE after</span><strong id="keAfter">— J</strong></div>
+        </div>
+
+        <div class="reason-grid">
+          <div class="reason-row">
+            <span><strong>Is total momentum conserved?</strong></span>
+            <div class="choice-bar" id="momentumChoices">
+              <button class="choice" data-group="momentum" data-value="yes">Yes</button>
+              <button class="choice" data-group="momentum" data-value="no">No</button>
+            </div>
+          </div>
+          <div class="reason-row">
+            <span><strong>Is total kinetic energy conserved?</strong></span>
+            <div class="choice-bar" id="energyChoices">
+              <button class="choice" data-group="energy" data-value="yes">Yes</button>
+              <button class="choice" data-group="energy" data-value="no">No</button>
+            </div>
+          </div>
+          <div class="reason-row">
+            <span><strong>Which collision type is this?</strong></span>
+            <div class="choice-bar" id="typeChoices">
+              <button class="choice" data-group="type" data-value="elastic">Elastic</button>
+              <button class="choice" data-group="type" data-value="inelastic">Inelastic</button>
+              <button class="choice" data-group="type" data-value="completely_inelastic">Completely inelastic</button>
+            </div>
+          </div>
+        </div>
+
+        <button id="submitBtn" class="primary">Submit reasoning and classification</button>
+
+        <div id="feedback">
+          <strong>Ready.</strong>
+          <div class="small">Play a case, read the graph, calculate totals, then answer the two reasoning questions before choosing the collision type.</div>
+        </div>
+
+        <details id="teacherPanel" hidden>
+          <summary>Teacher view</summary>
+          <div class="teacher-content">
+            <div class="teacher-grid">
+              <div><strong>Correct type:</strong> <span id="tvType">—</span></div>
+              <div><strong>Restitution e:</strong> <span id="tvE">—</span></div>
+              <div><strong>Exact u<sub>A</sub>:</strong> <span id="tvUA">—</span> m/s</div>
+              <div><strong>Exact u<sub>B</sub>:</strong> <span id="tvUB">—</span> m/s</div>
+              <div><strong>Exact v<sub>A</sub>:</strong> <span id="tvVA">—</span> m/s</div>
+              <div><strong>Exact v<sub>B</sub>:</strong> <span id="tvVB">—</span> m/s</div>
+              <div><strong>Total p before:</strong> <span id="tvPB">—</span> kg·m/s</div>
+              <div><strong>Total p after:</strong> <span id="tvPA">—</span> kg·m/s</div>
+              <div><strong>Total KE before:</strong> <span id="tvKEB">—</span> J</div>
+              <div><strong>Total KE after:</strong> <span id="tvKEA">—</span> J</div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+</div>
+
+<script>
+(() => {
+  const totalDuration = 4.0;
+  const collisionStart = 1.90;
+  const collisionDuration = 0.20;
+  const dt = 0.02;
+
+  const cases = [
+    { id: 'c1', label: 'Case 1', mA: 1.00, mB: 0.50, uA: 0.36, uB: 0.00, type: 'completely_inelastic', e: 0.00 },
+    { id: 'c2', label: 'Case 2', mA: 0.50, mB: 0.50, uA: 0.53, uB: 0.00, type: 'inelastic', e: 0.53 },
+    { id: 'c3', label: 'Case 3', mA: 1.00, mB: 0.50, uA: 0.63, uB: 0.00, type: 'elastic', e: 1.00 },
+    { id: 'c4', label: 'Case 4', mA: 1.00, mB: 1.00, uA: 0.50, uB: 0.00, type: 'elastic', e: 1.00 },
+    { id: 'c5', label: 'Case 5', mA: 1.00, mB: 0.80, uA: 0.40, uB: -0.20, type: 'inelastic', e: 0.40 },
+    { id: 'c6', label: 'Case 6', mA: 1.00, mB: 1.50, uA: 0.60, uB: -0.20, type: 'completely_inelastic', e: 0.00 }
+  ];
+
+  const els = {
+    caseSelect: document.getElementById('caseSelect'),
+    teacherToggle: document.getElementById('teacherToggle'),
+    playBtn: document.getElementById('playBtn'),
+    replayBtn: document.getElementById('replayBtn'),
+    resetBtn: document.getElementById('resetBtn'),
+    slowBtn: document.getElementById('slowBtn'),
+    captureBeforeBtn: document.getElementById('captureBeforeBtn'),
+    captureAfterBtn: document.getElementById('captureAfterBtn'),
+    calcBtn: document.getElementById('calcBtn'),
+    submitBtn: document.getElementById('submitBtn'),
+    track: document.getElementById('track'),
+    graph: document.getElementById('graph'),
+    graphReadout: document.getElementById('graphReadout'),
+    massA: document.getElementById('massA'),
+    massB: document.getElementById('massB'),
+    uA: document.getElementById('uA'),
+    uB: document.getElementById('uB'),
+    vA: document.getElementById('vA'),
+    vB: document.getElementById('vB'),
+    pBefore: document.getElementById('pBefore'),
+    pAfter: document.getElementById('pAfter'),
+    keBefore: document.getElementById('keBefore'),
+    keAfter: document.getElementById('keAfter'),
+    feedback: document.getElementById('feedback'),
+    teacherPanel: document.getElementById('teacherPanel'),
+    tvType: document.getElementById('tvType'),
+    tvE: document.getElementById('tvE'),
+    tvUA: document.getElementById('tvUA'),
+    tvUB: document.getElementById('tvUB'),
+    tvVA: document.getElementById('tvVA'),
+    tvVB: document.getElementById('tvVB'),
+    tvPB: document.getElementById('tvPB'),
+    tvPA: document.getElementById('tvPA'),
+    tvKEB: document.getElementById('tvKEB'),
+    tvKEA: document.getElementById('tvKEA')
+  };
+
+  const trackCtx = els.track.getContext('2d');
+  const graphCtx = els.graph.getContext('2d');
+
+  let teacherMode = false;
+  let slowMotion = false;
+  let playing = false;
+  let animationFrame = null;
+  let currentCase = null;
+  let samples = [];
+  let currentT = 0;
+  let revealedCount = 1;
+  let hoverIndex = 0;
+  let runSpeed = 1;
+  let calculated = null;
+  const studentChoices = { momentum: null, energy: null, type: null };
+
+  function fmt(n, digits = 2) {
+    return (Math.round(n * Math.pow(10, digits)) / Math.pow(10, digits)).toFixed(digits);
+  }
+
+  function approxEqual(a, b, tolAbs = 0.02, tolRel = 0.03) {
+    const diff = Math.abs(a - b);
+    const scale = Math.max(1, Math.abs(a), Math.abs(b));
+    return diff <= tolAbs || diff / scale <= tolRel;
+  }
+
+  function computeFinals(c) {
+    if (c.type === 'completely_inelastic') {
+      const v = (c.mA * c.uA + c.mB * c.uB) / (c.mA + c.mB);
+      return { vA: v, vB: v };
+    }
+    const e = c.e;
+    const vA = (c.mA * c.uA + c.mB * c.uB - c.mB * e * (c.uA - c.uB)) / (c.mA + c.mB);
+    const vB = (c.mA * c.uA + c.mB * c.uB + c.mA * e * (c.uA - c.uB)) / (c.mA + c.mB);
+    return { vA, vB };
+  }
+
+  function velocityAt(t, c) {
+    if (t < collisionStart) return { A: c.uA, B: c.uB };
+    if (t > collisionStart + collisionDuration) return { A: c.vA, B: c.vB };
+    const s = (t - collisionStart) / collisionDuration;
+    const smooth = s * s * (3 - 2 * s);
+    return {
+      A: c.uA + (c.vA - c.uA) * smooth,
+      B: c.uB + (c.vB - c.uB) * smooth
+    };
+  }
+
+  function generateSamples(c) {
+    const arr = [];
+    for (let t = 0; t <= totalDuration + 1e-9; t += dt) {
+      const vel = velocityAt(t, c);
+      arr.push({ t, vA: vel.A, vB: vel.B });
+    }
+    return arr;
+  }
+
+  function setupCases() {
+    cases.forEach((c) => {
+      const finals = computeFinals(c);
+      c.vA = finals.vA;
+      c.vB = finals.vB;
+      c.pBefore = c.mA * c.uA + c.mB * c.uB;
+      c.pAfter = c.mA * c.vA + c.mB * c.vB;
+      c.keBefore = 0.5 * c.mA * c.uA ** 2 + 0.5 * c.mB * c.uB ** 2;
+      c.keAfter = 0.5 * c.mA * c.vA ** 2 + 0.5 * c.mB * c.vB ** 2;
+      const opt = document.createElement('option');
+      opt.value = c.id;
+      opt.textContent = c.label;
+      els.caseSelect.appendChild(opt);
+    });
+  }
+
+  function loadCase(caseId) {
+    cancelAnimationFrame(animationFrame);
+    playing = false;
+    currentT = 0;
+    revealedCount = 1;
+    hoverIndex = 0;
+    calculated = null;
+    ['momentum', 'energy', 'type'].forEach(key => studentChoices[key] = null);
+    document.querySelectorAll('.choice').forEach(btn => btn.classList.remove('active'));
+    currentCase = cases.find(c => c.id === caseId) || cases[0];
+    samples = generateSamples(currentCase);
+    els.massA.textContent = `A: ${fmt(currentCase.mA)} kg`;
+    els.massB.textContent = `B: ${fmt(currentCase.mB)} kg`;
+    resetAnswersOnly();
+    updateTeacherPanel();
+    drawTrack(0);
+    drawGraph();
+    els.playBtn.textContent = '▶ Play';
+    els.playBtn.classList.add('primary');
+  }
+
+  function resetAnswersOnly() {
+    [els.uA, els.uB, els.vA, els.vB].forEach(el => el.value = '');
+    els.pBefore.textContent = '— kg·m/s';
+    els.pAfter.textContent = '— kg·m/s';
+    els.keBefore.textContent = '— J';
+    els.keAfter.textContent = '— J';
+    calculated = null;
+    ['momentum', 'energy', 'type'].forEach(key => studentChoices[key] = null);
+    document.querySelectorAll('.choice').forEach(btn => btn.classList.remove('active'));
+    els.feedback.className = '';
+    els.feedback.innerHTML = `<strong>Ready.</strong><div class="small">Play a case, read the graph, calculate totals, then answer the two reasoning questions before choosing the collision type.</div>`;
+  }
+
+  function updateTeacherPanel() {
+    els.teacherPanel.hidden = !teacherMode;
+    if (!teacherMode || !currentCase) return;
+    const labels = { elastic: 'Elastic', inelastic: 'Inelastic', completely_inelastic: 'Completely inelastic' };
+    els.tvType.textContent = labels[currentCase.type];
+    els.tvE.textContent = fmt(currentCase.e, 2);
+    els.tvUA.textContent = fmt(currentCase.uA);
+    els.tvUB.textContent = fmt(currentCase.uB);
+    els.tvVA.textContent = fmt(currentCase.vA);
+    els.tvVB.textContent = fmt(currentCase.vB);
+    els.tvPB.textContent = fmt(currentCase.pBefore, 3);
+    els.tvPA.textContent = fmt(currentCase.pAfter, 3);
+    els.tvKEB.textContent = fmt(currentCase.keBefore, 3);
+    els.tvKEA.textContent = fmt(currentCase.keAfter, 3);
+  }
+
+  function drawTrack(t) {
+    const ctx = trackCtx;
+    const w = els.track.width;
+    const h = els.track.height;
+    ctx.clearRect(0, 0, w, h);
+
+    const bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0, '#fbfdff');
+    bg.addColorStop(1, '#f3f7fb');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, w, h);
+
+    const yTrack = h / 2 + 18;
+    const meterToPx = (w - 80) / 10;
+    const cartW = 1.0 * meterToPx;
+    const cartH = 42;
+    const wheelR = 8;
+
+    // Track
+    ctx.beginPath();
+    ctx.moveTo(24, yTrack);
+    ctx.lineTo(w - 24, yTrack);
+    ctx.strokeStyle = '#8ea3b7';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Negative / positive labels and sign convention cue
+    ctx.fillStyle = '#6d7a86';
+    ctx.font = '13px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('negative', 16, yTrack + 26);
+    ctx.textAlign = 'right';
+    ctx.fillText('positive', w - 16, yTrack + 26);
+
+    const kin = trackKinematics(Math.min(t, totalDuration));
+    const pxA = kin.xA * meterToPx;
+    const pxB = kin.xB * meterToPx;
+
+    // Collision marker at exact contact location
+    const xCol = 5 * meterToPx;
+    ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.moveTo(xCol, 20);
+    ctx.lineTo(xCol, yTrack + 18);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#5f7385';
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('collision', xCol, 16);
+
+    if (currentCase.type === 'completely_inelastic' && t > collisionStart + collisionDuration) {
+      const commonCenter = (pxA * currentCase.mA + pxB * currentCase.mB) / (currentCase.mA + currentCase.mB);
+      drawTrackCart(ctx, commonCenter - cartW / 2, yTrack - cartH - wheelR, cartW, cartH, wheelR, '#1ea672', 'A + B', currentCase.mA + currentCase.mB);
+      drawTrackArrow(ctx, commonCenter, yTrack - cartH - wheelR - 14, currentCase.vA, '#1a6f4a', 'v');
+    } else {
+      drawTrackCart(ctx, pxA - cartW / 2, yTrack - cartH - wheelR, cartW, cartH, wheelR, '#2563eb', 'A', currentCase.mA);
+      drawTrackCart(ctx, pxB - cartW / 2, yTrack - cartH - wheelR, cartW, cartH, wheelR, '#ea580c', 'B', currentCase.mB);
+      drawTrackArrow(ctx, pxA, yTrack - cartH - wheelR - 14, kin.vA, '#2563eb', 'vA');
+      drawTrackArrow(ctx, pxB, yTrack - cartH - wheelR - 14, kin.vB, '#ea580c', 'vB');
+    }
+  }
+
+  function trackKinematics(t) {
+    const uA = currentCase.uA, uB = currentCase.uB;
+    const vA = currentCase.vA, vB = currentCase.vB;
+
+    // Cart centers are 1 m apart initially; collision occurs when centers are at 4.5 m and 5.5 m.
+    const xA_contact = 4.5;
+    const xB_contact = 5.5;
+
+    let curVA, curVB, curXA, curXB;
+
+    if (t <= collisionStart) {
+      curVA = uA;
+      curVB = uB;
+      curXA = xA_contact - uA * (collisionStart - t);
+      curXB = xB_contact - uB * (collisionStart - t);
+    } else if (t >= collisionStart + collisionDuration) {
+      curVA = vA;
+      curVB = vB;
+      const xA_end = xA_contact + uA * collisionDuration + 0.5 * (vA - uA) * collisionDuration;
+      const xB_end = xB_contact + uB * collisionDuration + 0.5 * (vB - uB) * collisionDuration;
+      curXA = xA_end + vA * (t - collisionStart - collisionDuration);
+      curXB = xB_end + vB * (t - collisionStart - collisionDuration);
+    } else {
+      const pt = t - collisionStart;
+      const s = pt / collisionDuration;
+      const ease = s * s * (3 - 2 * s);
+      curVA = uA + ease * (vA - uA);
+      curVB = uB + ease * (vB - uB);
+      curXA = xA_contact + uA * pt + 0.5 * (vA - uA) / collisionDuration * pt * pt;
+      curXB = xB_contact + uB * pt + 0.5 * (vB - uB) / collisionDuration * pt * pt;
+    }
+
+    return { xA: curXA, xB: curXB, vA: curVA, vB: curVB };
+  }
+
+  function drawTrackCart(ctx, x, y, w, h, r, color, label, mass) {
+    ctx.fillStyle = color;
+    roundRect(ctx, x, y, w, h, 8, true, false);
+    ctx.strokeStyle = 'rgba(0,0,0,0.12)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, x, y, w, h, 8, false, true);
+
+    ctx.fillStyle = '#334155';
+    ctx.beginPath(); ctx.arc(x + w * 0.22, y + h, r, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(x + w * 0.78, y + h, r, 0, Math.PI * 2); ctx.fill();
+
+    ctx.fillStyle = 'rgba(255,255,255,0.96)';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = 'bold 16px system-ui, sans-serif';
+    ctx.fillText(label, x + w / 2, y + h / 2 - 7);
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.fillText(`${fmt(mass, 2)} kg`, x + w / 2, y + h / 2 + 10);
+  }
+
+  function drawTrackArrow(ctx, x, y, v, color, label) {
+    if (Math.abs(v) < 0.001) {
+      ctx.fillStyle = color;
+      ctx.font = '12px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(`${label} = 0`, x, y - 8);
+      return;
+    }
+    const len = Math.max(22, Math.abs(v) * 54);
+    const sign = Math.sign(v);
+    const x2 = x + sign * len;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.lineTo(x2, y);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(x2, y);
+    ctx.lineTo(x2 - sign * 10, y - 6);
+    ctx.lineTo(x2 - sign * 10, y + 6);
+    ctx.closePath();
+    ctx.fill();
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.textAlign = sign > 0 ? 'left' : 'right';
+    ctx.fillText(`${label} = ${fmt(v)} m/s`, x2 + sign * 6, y - 7);
+  }
+
+  function roundRect(ctx, x, y, width, height, radius, fill, stroke) {
+    if (typeof radius === 'number') radius = { tl: radius, tr: radius, br: radius, bl: radius };
+    ctx.beginPath();
+    ctx.moveTo(x + radius.tl, y);
+    ctx.lineTo(x + width - radius.tr, y);
+    ctx.quadraticCurveTo(x + width, y, x + width, y + radius.tr);
+    ctx.lineTo(x + width, y + height - radius.br);
+    ctx.quadraticCurveTo(x + width, y + height, x + width - radius.br, y + height);
+    ctx.lineTo(x + radius.bl, y + height);
+    ctx.quadraticCurveTo(x, y + height, x, y + height - radius.bl);
+    ctx.lineTo(x, y + radius.tl);
+    ctx.quadraticCurveTo(x, y, x + radius.tl, y);
+    ctx.closePath();
+    if (fill) ctx.fill();
+    if (stroke) ctx.stroke();
+  }
+
+  function graphBounds() {
+    const vals = samples.flatMap(s => [s.vA, s.vB]);
+    let vMin = Math.min(...vals);
+    let vMax = Math.max(...vals);
+    const pad = Math.max(0.12, 0.18 * (vMax - vMin || 1));
+    vMin -= pad;
+    vMax += pad;
+    if (vMin > 0) vMin = 0;
+    if (vMax < 0) vMax = 0;
+    return { vMin, vMax };
+  }
+
+  function drawGraph() {
+    const ctx = graphCtx;
+    const w = els.graph.width;
+    const h = els.graph.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#fcfdff';
+    ctx.fillRect(0, 0, w, h);
+
+    const margin = { left: 64, right: 24, top: 18, bottom: 42 };
+    const innerW = w - margin.left - margin.right;
+    const innerH = h - margin.top - margin.bottom;
+    const { vMin, vMax } = graphBounds();
+    const x = t => margin.left + (t / totalDuration) * innerW;
+    const y = v => margin.top + ((vMax - v) / (vMax - vMin)) * innerH;
+
+    ctx.strokeStyle = '#e6edf4';
+    ctx.lineWidth = 1;
+    ctx.font = '12px system-ui, sans-serif';
+    ctx.fillStyle = '#647587';
+
+    for (let i = 0; i <= 8; i++) {
+      const tx = margin.left + innerW * i / 8;
+      ctx.beginPath();
+      ctx.moveTo(tx, margin.top);
+      ctx.lineTo(tx, margin.top + innerH);
+      ctx.stroke();
+      ctx.textAlign = 'center';
+      ctx.fillText(fmt(totalDuration * i / 8, 1), tx, h - 18);
+    }
+
+    const ticks = 6;
+    for (let i = 0; i <= ticks; i++) {
+      const v = vMin + (vMax - vMin) * i / ticks;
+      const ty = y(v);
+      ctx.beginPath();
+      ctx.moveTo(margin.left, ty);
+      ctx.lineTo(margin.left + innerW, ty);
+      ctx.stroke();
+      ctx.textAlign = 'right';
+      ctx.fillText(fmt(v, 2), margin.left - 8, ty + 4);
+    }
+
+    const x0 = x(collisionStart);
+    const x1 = x(collisionStart + collisionDuration);
+    ctx.fillStyle = 'rgba(180, 200, 220, 0.28)';
+    ctx.fillRect(x0, margin.top, x1 - x0, innerH);
+    ctx.fillStyle = '#6c7b88';
+    ctx.textAlign = 'center';
+    ctx.fillText('collision', (x0 + x1) / 2, margin.top + 14);
+
+    ctx.strokeStyle = '#607284';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(margin.left, margin.top);
+    ctx.lineTo(margin.left, margin.top + innerH);
+    ctx.lineTo(margin.left + innerW, margin.top + innerH);
+    ctx.stroke();
+
+    ctx.fillStyle = '#324252';
+    ctx.textAlign = 'center';
+    ctx.fillText('Time / s', margin.left + innerW / 2, h - 8);
+    ctx.save();
+    ctx.translate(18, margin.top + innerH / 2);
+    ctx.rotate(-Math.PI / 2);
+    ctx.fillText('Velocity / m s⁻¹', 0, 0);
+    ctx.restore();
+
+    const toPlot = samples.slice(0, Math.max(1, revealedCount));
+    plotCurve(toPlot, '#2d7ff9', s => s.vA, x, y);
+    plotCurve(toPlot, '#ff7a00', s => s.vB, x, y);
+
+    if (0 >= vMin && 0 <= vMax) {
+      ctx.strokeStyle = '#b0bfcc';
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(margin.left, y(0));
+      ctx.lineTo(margin.left + innerW, y(0));
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    const safeIndex = Math.max(0, Math.min(revealedCount - 1, hoverIndex));
+    const s = samples[safeIndex];
+    if (s) {
+      const xh = x(s.t);
+      ctx.strokeStyle = 'rgba(0,0,0,.22)';
+      ctx.setLineDash([4,4]);
+      ctx.beginPath();
+      ctx.moveTo(xh, margin.top);
+      ctx.lineTo(xh, margin.top + innerH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#2d7ff9';
+      ctx.beginPath(); ctx.arc(xh, y(s.vA), 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#ff7a00';
+      ctx.beginPath(); ctx.arc(xh, y(s.vB), 4, 0, Math.PI * 2); ctx.fill();
+
+      els.graphReadout.innerHTML = `
+        <div><strong>t</strong> = ${fmt(s.t, 2)} s</div>
+        <div style="color:var(--blue)"><strong>v<sub>A</sub></strong> = ${fmt(s.vA, 2)} m/s</div>
+        <div style="color:var(--orange)"><strong>v<sub>B</sub></strong> = ${fmt(s.vB, 2)} m/s</div>`;
+    }
+  }
+
+  function plotCurve(points, color, getter, x, y) {
+    if (points.length < 2) return;
+    const ctx = graphCtx;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(x(points[0].t), y(getter(points[0])));
+    for (let i = 1; i < points.length; i++) ctx.lineTo(x(points[i].t), y(getter(points[i])));
+    ctx.stroke();
+  }
+
+  function animate(timestamp) {
+    if (!playing) return;
+    if (!animate.last) animate.last = timestamp;
+    const elapsed = (timestamp - animate.last) / 1000 * runSpeed;
+    animate.last = timestamp;
+    currentT += elapsed;
+
+    const index = Math.min(samples.length - 1, Math.floor(currentT / dt));
+    revealedCount = Math.max(revealedCount, index + 1);
+    hoverIndex = Math.min(hoverIndex, revealedCount - 1);
+
+    drawTrack(Math.min(currentT, totalDuration));
+    drawGraph();
+
+    if (currentT >= totalDuration) {
+      playing = false;
+      animate.last = null;
+      els.playBtn.textContent = '▶ Play';
+      els.playBtn.classList.add('primary');
+      return;
+    }
+    animationFrame = requestAnimationFrame(animate);
+  }
+
+  function togglePlay() {
+    if (!playing) {
+      if (currentT >= totalDuration) replayRun();
+      runSpeed = slowMotion ? 0.5 : 1.0;
+      playing = true;
+      els.playBtn.textContent = '⏸ Pause';
+      els.playBtn.classList.remove('primary');
+      animate.last = null;
+      animationFrame = requestAnimationFrame(animate);
+    } else {
+      playing = false;
+      cancelAnimationFrame(animationFrame);
+      animate.last = null;
+      els.playBtn.textContent = '▶ Play';
+      els.playBtn.classList.add('primary');
+    }
+  }
+
+  function replayRun() {
+    cancelAnimationFrame(animationFrame);
+    playing = false;
+    animate.last = null;
+    currentT = 0;
+    revealedCount = 1;
+    hoverIndex = 0;
+    els.playBtn.textContent = '▶ Play';
+    els.playBtn.classList.add('primary');
+    drawTrack(0);
+    drawGraph();
+  }
+
+  function capture(isBefore) {
+    const start = isBefore ? 0.40 : 3.25;
+    const end = isBefore ? 1.60 : 3.80;
+    const requiredIndex = Math.min(samples.length - 1, Math.floor(end / dt));
+    if (revealedCount - 1 < requiredIndex) {
+      const neededTime = samples[requiredIndex].t;
+      els.feedback.className = 'error';
+      els.feedback.innerHTML = `<strong>Not enough graph shown yet.</strong><div class="small">Play the case until at least t = ${fmt(neededTime, 2)} s before using “Capture ${isBefore ? 'before' : 'after'}”.</div>`;
+      return;
+    }
+    const region = samples.filter((s, idx) => idx < revealedCount && s.t >= start && s.t <= end);
+    const avgA = region.reduce((sum, s) => sum + s.vA, 0) / region.length;
+    const avgB = region.reduce((sum, s) => sum + s.vB, 0) / region.length;
+    if (isBefore) {
+      els.uA.value = fmt(avgA, 2);
+      els.uB.value = fmt(avgB, 2);
+    } else {
+      els.vA.value = fmt(avgA, 2);
+      els.vB.value = fmt(avgB, 2);
+    }
+  }
+
+  function calculate() {
+    const uA = parseFloat(els.uA.value);
+    const uB = parseFloat(els.uB.value);
+    const vA = parseFloat(els.vA.value);
+    const vB = parseFloat(els.vB.value);
+    if ([uA, uB, vA, vB].some(v => Number.isNaN(v))) {
+      els.feedback.className = 'error';
+      els.feedback.innerHTML = `<strong>Enter all four velocities.</strong><div class="small">Use the graph or the capture buttons after enough of the graph has been drawn.</div>`;
+      return null;
+    }
+    const pBefore = currentCase.mA * uA + currentCase.mB * uB;
+    const pAfter = currentCase.mA * vA + currentCase.mB * vB;
+    const keBefore = 0.5 * currentCase.mA * uA ** 2 + 0.5 * currentCase.mB * uB ** 2;
+    const keAfter = 0.5 * currentCase.mA * vA ** 2 + 0.5 * currentCase.mB * vB ** 2;
+
+    calculated = {
+      uA, uB, vA, vB,
+      pBefore, pAfter,
+      keBefore, keAfter,
+      pOK: approxEqual(pBefore, pAfter, 0.02, 0.04),
+      keOK: approxEqual(keBefore, keAfter, 0.02, 0.04),
+      sticky: approxEqual(vA, vB, 0.02, 0.02)
+    };
+
+    els.pBefore.textContent = `${fmt(pBefore, 3)} kg·m/s`;
+    els.pAfter.textContent = `${fmt(pAfter, 3)} kg·m/s`;
+    els.keBefore.textContent = `${fmt(keBefore, 3)} J`;
+    els.keAfter.textContent = `${fmt(keAfter, 3)} J`;
+    return calculated;
+  }
+
+  function submit() {
+    const result = calculate();
+    if (!result) return;
+    if (!studentChoices.momentum || !studentChoices.energy || !studentChoices.type) {
+      els.feedback.className = 'error';
+      els.feedback.innerHTML = `<strong>Complete all three decisions.</strong><div class="small">Answer the momentum question, the energy question, and the collision type.</div>`;
+      return;
+    }
+
+    if (!result.pOK) {
+      els.feedback.className = 'error';
+      els.feedback.innerHTML = `<strong>Recheck your graph reading.</strong><div class="small">These cases are isolated, so your recorded values should show total momentum conserved to within a small reading tolerance.</div>`;
+      return;
+    }
+
+    const trueAnswers = {
+      momentum: 'yes',
+      energy: currentCase.type === 'elastic' ? 'yes' : 'no',
+      type: currentCase.type
+    };
+
+    const reasoningCorrect = studentChoices.momentum === trueAnswers.momentum && studentChoices.energy === trueAnswers.energy;
+    const typeCorrect = studentChoices.type === trueAnswers.type;
+
+    if (reasoningCorrect && typeCorrect) {
+      els.feedback.className = 'success';
+      let msg = `<strong>Correct.</strong><div class="small">`;
+      if (currentCase.type === 'elastic') {
+        msg += `Your values show total momentum conserved and total kinetic energy approximately conserved, so the collision is elastic.`;
+      } else if (currentCase.type === 'inelastic') {
+        msg += `Your values show total momentum conserved, but total kinetic energy decreases, so the collision is inelastic.`;
+      } else {
+        msg += `Your values show total momentum conserved, total kinetic energy decreases, and the carts share the same final velocity, so the collision is completely inelastic.`;
+      }
+      msg += `</div>`;
+      els.feedback.innerHTML = msg;
+    } else {
+      els.feedback.className = 'error';
+      const momentumHint = trueAnswers.momentum === 'yes' ? 'Momentum should be conserved.' : 'Momentum should not be conserved.';
+      const energyHint = trueAnswers.energy === 'yes' ? 'Kinetic energy should be conserved.' : 'Kinetic energy should decrease.';
+      let typeHint = '';
+      if (result.sticky) typeHint = 'The carts have the same final velocity after collision.';
+      else if (trueAnswers.type === 'elastic') typeHint = 'The carts separate and kinetic energy is conserved.';
+      else typeHint = 'The carts separate, but kinetic energy is not conserved.';
+
+      els.feedback.innerHTML = `<strong>Not yet.</strong><div class="small">${studentChoices.momentum !== trueAnswers.momentum ? momentumHint + ' ' : ''}${studentChoices.energy !== trueAnswers.energy ? energyHint + ' ' : ''}${studentChoices.type !== trueAnswers.type ? typeHint : ''}</div>`;
+    }
+  }
+
+  function setChoice(group, value) {
+    studentChoices[group] = value;
+    document.querySelectorAll(`.choice[data-group="${group}"]`).forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.value === value);
+    });
+  }
+
+  function pointerToGraphIndex(evt) {
+    const rect = els.graph.getBoundingClientRect();
+    const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+    const xPx = clientX - rect.left;
+    const marginLeft = 64;
+    const marginRight = 24;
+    const innerW = els.graph.width - marginLeft - marginRight;
+    const scaleX = els.graph.width / rect.width;
+    const canvasX = xPx * scaleX;
+    const t = Math.max(0, Math.min(totalDuration, (canvasX - marginLeft) / innerW * totalDuration));
+    const maxVisibleIndex = Math.max(0, revealedCount - 1);
+    return Math.min(maxVisibleIndex, Math.max(0, Math.round(t / dt)));
+  }
+
+  function graphMove(evt) {
+    hoverIndex = pointerToGraphIndex(evt);
+    drawGraph();
+  }
+
+  function graphLeave() {
+    hoverIndex = Math.max(0, revealedCount - 1);
+    drawGraph();
+  }
+
+  els.caseSelect.addEventListener('change', () => loadCase(els.caseSelect.value));
+  els.teacherToggle.addEventListener('click', () => {
+    teacherMode = !teacherMode;
+    els.teacherToggle.classList.toggle('active', teacherMode);
+    updateTeacherPanel();
+  });
+  els.playBtn.addEventListener('click', togglePlay);
+  els.replayBtn.addEventListener('click', replayRun);
+  els.resetBtn.addEventListener('click', resetAnswersOnly);
+  els.slowBtn.addEventListener('click', () => {
+    slowMotion = !slowMotion;
+    els.slowBtn.textContent = `Slow motion: ${slowMotion ? 'On' : 'Off'}`;
+    els.slowBtn.classList.toggle('active', slowMotion);
+  });
+  els.captureBeforeBtn.addEventListener('click', () => capture(true));
+  els.captureAfterBtn.addEventListener('click', () => capture(false));
+  els.calcBtn.addEventListener('click', calculate);
+  els.submitBtn.addEventListener('click', submit);
+  document.querySelectorAll('.choice').forEach(btn => {
+    btn.addEventListener('click', () => setChoice(btn.dataset.group, btn.dataset.value));
+  });
+
+  els.graph.addEventListener('mousemove', graphMove);
+  els.graph.addEventListener('mouseleave', graphLeave);
+  els.graph.addEventListener('touchstart', (e) => { graphMove(e); e.preventDefault(); }, { passive: false });
+  els.graph.addEventListener('touchmove', (e) => { graphMove(e); e.preventDefault(); }, { passive: false });
+  els.graph.addEventListener('touchend', graphLeave);
+
+  setupCases();
+  loadCase(cases[0].id);
+})();
+</script>
+</body>
+</html>

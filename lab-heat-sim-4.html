@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thermal Equilibrium Simulation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Custom styles for thermometers and containers */
+        .thermometer {
+            width: 20px;
+            height: 150px;
+            background: #f0f0f0;
+            border-radius: 10px 10px 0 0;
+            position: relative;
+            margin: 0 auto;
+            overflow: hidden;
+        }
+        
+        .thermometer-bulb {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: -20px;
+            overflow: hidden;
+        }
+        
+        .thermometer-liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            transition: height 1.5s ease-in-out;
+        }
+        
+        .thermometer-bulb-liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            height: 100%;
+            transition: all 1.5s ease-in-out;
+        }
+        
+        .substance-container {
+            position: relative;
+            width: 100px;
+            height: 150px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .container-liquid {
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            transition: all 1.5s ease-in-out;
+        }
+        
+        .steam {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            filter: blur(4px);
+            opacity: 0;
+            transition: opacity 0.3s, bottom 2s ease-out;
+        }
+        
+        /* Dark mode support */
+        .dark .thermometer, .dark .thermometer-bulb {
+            background: #374151;
+        }
+        
+        /* Temperature color classes */
+        .very-cold { background: #00aaff; }
+        .cold { background: #00ccff; }
+        .cool { background: #77ddff; }
+        .warm { background: #ffcc00; }
+        .hot { background: #ff7700; }
+        .very-hot { background: #ff0000; }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            background: #5D5CDE;
+            cursor: pointer;
+            border-radius: 50%;
+        }
+
+        /* Animation for mixing substances */
+        @keyframes mix {
+            0% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-20px) rotate(180deg); }
+            100% { transform: translateY(0) rotate(360deg); }
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white dark:bg-gray-900 transition-colors duration-300 min-h-screen">
+    <div class="container mx-auto px-4 py-6 max-w-6xl">
+        <h1 class="text-3xl font-bold text-center text-gray-900 dark:text-white mb-6">
+            Thermal Equilibrium Simulation
+        </h1>
+        <p class="text-center text-gray-700 dark:text-gray-300 mb-8">
+            Explore how substances with different temperatures reach equilibrium when mixed
+        </p>
+        
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Controls Panel -->
+            <div class="bg-gray-100 dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">
+                    Substance Properties
+                </h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Substance 1 Controls -->
+                    <div class="bg-white dark:bg-gray-700 p-4 rounded-lg shadow">
+                        <h3 class="text-lg font-medium text-gray-800 dark:text-white mb-3">
+                            Substance 1
+                        </h3>
+                        
+                        <div class="mb-4">
+                            <label class="block text-gray-700 dark:text-gray-300 mb-2" for="material1">
+                                Material
+                            </label>
+                            <select id="material1" class="w-full px-3 py-2 text-base bg-gray-50 dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded-md text-gray-900 dark:text-white">
+                                <option value="water">Water (c = 4184 J/kg·°C)</option>
+                                <option value="iron">Iron (c = 450 J/kg·°C)</option>
+                                <option value="aluminum">Aluminum (c = 900 J/kg·°C)</option>
+                                <option value="sand">Sand (c = 830 J/kg·°C)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-gray-700 dark:text-gray-300 mb-2" for="temp1">
+                                Initial Temperature: <span id="temp1Value">20</span>°C
+                            </label>
+                            <input type="range" id="temp1" min="0" max="100" value="20" 
+                                   class="w-full h-2 bg-gray-200 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        
+                        <div class="mb-2">
+                            <label class="block text-gray-700 dark:text-gray-300 mb-2" for="mass1">
+                                Mass: <span id="mass1Value">1.0</span> kg
+                            </label>
+                            <input type="range" id="mass1" min="0.1" max="5" step="0.1" value="1" 
+                                   class="w-full h-2 bg-gray-200 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                    </div>
+                    
+                    <!-- Substance 2 Controls -->
+                    <div class="bg-white dark:bg-gray-700 p-4 rounded-lg shadow">
+                        <h3 class="text-lg font-medium text-gray-800 dark:text-white mb-3">
+                            Substance 2
+                        </h3>
+                        
+                        <div class="mb-4">
+                            <label class="block text-gray-700 dark:text-gray-300 mb-2" for="material2">
+                                Material
+                            </label>
+                            <select id="material2" class="w-full px-3 py-2 text-base bg-gray-50 dark:bg-gray-600 border border-gray-300 dark:border-gray-500 rounded-md text-gray-900 dark:text-white">
+                                <option value="water">Water (c = 4184 J/kg·°C)</option>
+                                <option value="iron" selected>Iron (c = 450 J/kg·°C)</option>
+                                <option value="aluminum">Aluminum (c = 900 J/kg·°C)</option>
+                                <option value="sand">Sand (c = 830 J/kg·°C)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="block text-gray-700 dark:text-gray-300 mb-2" for="temp2">
+                                Initial Temperature: <span id="temp2Value">80</span>°C
+                            </label>
+                            <input type="range" id="temp2" min="0" max="100" value="80" 
+                                   class="w-full h-2 bg-gray-200 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        
+                        <div class="mb-2">
+                            <label class="block text-gray-700 dark:text-gray-300 mb-2" for="mass2">
+                                Mass: <span id="mass2Value">1.0</span> kg
+                            </label>
+                            <input type="range" id="mass2" min="0.1" max="5" step="0.1" value="1" 
+                                   class="w-full h-2 bg-gray-200 dark:bg-gray-600 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-6 flex justify-center">
+                    <button id="mixButton" 
+                            class="px-6 py-3 bg-primary hover:bg-primary/90 text-white font-semibold rounded-lg shadow-lg transition duration-300 flex items-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M5 2a1 1 0 011 1v1h1a1 1 0 010 2H6v1a1 1 0 01-2 0V6H3a1 1 0 010-2h1V3a1 1 0 011-1zm0 10a1 1 0 011 1v1h1a1 1 0 110 2H6v1a1 1 0 11-2 0v-1H3a1 1 0 110-2h1v-1a1 1 0 011-1z" clip-rule="evenodd" />
+                            <path d="M12.293 8.293a1 1 0 011.414 0l2 2a1 1 0 010 1.414l-2 2a1 1 0 01-1.414-1.414L13.586 11H9a1 1 0 110-2h4.586l-1.293-1.293a1 1 0 010-1.414z" />
+                        </svg>
+                        Mix Substances
+                    </button>
+                </div>
+                
+                <!-- Educational Information -->
+                <div class="mt-6 bg-white dark:bg-gray-700 p-4 rounded-lg shadow">
+                    <h3 class="text-md font-medium text-gray-800 dark:text-white mb-2">
+                        Heat Transfer Formula
+                    </h3>
+                    <div class="text-gray-600 dark:text-gray-300 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg overflow-x-auto text-center">
+                        <p class="mb-1">When substances at different temperatures mix:</p>
+                        <p class="text-sm md:text-base">T<sub>final</sub> = (m<sub>1</sub>c<sub>1</sub>T<sub>1</sub> + m<sub>2</sub>c<sub>2</sub>T<sub>2</sub>) / (m<sub>1</sub>c<sub>1</sub> + m<sub>2</sub>c<sub>2</sub>)</p>
+                    </div>
+                    <div id="calculationSteps" class="mt-3 p-2 text-sm text-gray-600 dark:text-gray-400"></div>
+                </div>
+            </div>
+            
+            <!-- Visualization Panel -->
+            <div class="bg-gray-100 dark:bg-gray-800 p-6 rounded-lg shadow-md">
+                <h2 class="text-xl font-semibold text-gray-800 dark:text-white mb-4">
+                    Simulation Results
+                </h2>
+                
+                <div class="flex justify-between mb-6">
+                    <!-- Containers & Thermometers -->
+                    <div class="flex flex-col items-center">
+                        <div id="container1" class="substance-container bg-white dark:bg-gray-700 mb-2">
+                            <div id="liquid1" class="container-liquid cool" style="height: 50%;"></div>
+                        </div>
+                        <div class="mt-2 flex flex-col items-center">
+                            <p class="text-sm font-medium text-gray-700 dark:text-gray-300" id="substance1Label">Water</p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400" id="substance1Temp">20°C</p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400" id="substance1Mass">1.0 kg</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Mixed Container (initially hidden) -->
+                    <div class="flex flex-col items-center opacity-0 transition-opacity duration-500" id="mixedContainer">
+                        <div class="substance-container bg-white dark:bg-gray-700 mb-2" style="width: 120px;">
+                            <div id="mixedLiquid" class="container-liquid warm" style="height: 70%;"></div>
+                            <!-- Steam particles container -->
+                            <div id="steamContainer" class="absolute w-full h-16 top-0 left-0"></div>
+                        </div>
+                        <div class="mt-2 flex flex-col items-center">
+                            <p class="text-sm font-medium text-gray-700 dark:text-gray-300">Mixed</p>
+                            <p class="text-sm font-bold text-gray-800 dark:text-gray-200" id="finalTempDisplay">--°C</p>
+                            <div id="equilibriumStatus" class="mt-1 text-xs italic text-gray-500 dark:text-gray-400 hidden">
+                                Thermal Equilibrium Reached
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Substance 2 -->
+                    <div class="flex flex-col items-center">
+                        <div id="container2" class="substance-container bg-white dark:bg-gray-700 mb-2">
+                            <div id="liquid2" class="container-liquid very-hot" style="height: 50%;"></div>
+                        </div>
+                        <div class="mt-2 flex flex-col items-center">
+                            <p class="text-sm font-medium text-gray-700 dark:text-gray-300" id="substance2Label">Iron</p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400" id="substance2Temp">80°C</p>
+                            <p class="text-xs text-gray-600 dark:text-gray-400" id="substance2Mass">1.0 kg</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Temperature Graph -->
+                <div class="bg-white dark:bg-gray-700 rounded-lg p-3 shadow">
+                    <h3 class="text-md font-medium text-gray-800 dark:text-white mb-2">
+                        Temperature Over Time
+                    </h3>
+                    <div class="h-64">
+                        <canvas id="temperatureGraph"></canvas>
+                    </div>
+                </div>
+                
+                <!-- Material properties explanation -->
+                <div class="mt-4 p-3 bg-blue-50 dark:bg-blue-900/30 rounded-lg text-sm">
+                    <h3 class="font-medium text-blue-800 dark:text-blue-300 mb-1">Did You Know?</h3>
+                    <p class="text-blue-700 dark:text-blue-200" id="materialInsight">
+                        Water has a much higher specific heat capacity (4184 J/kg·°C) than metals like iron (450 J/kg·°C). 
+                        This means water resists temperature change more than metals when the same amount of heat is added.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize dark mode based on user preference
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+
+        // Material properties - specific heat capacities in J/kg·°C
+        const specificHeatCapacity = {
+            water: 4184,
+            iron: 450,
+            aluminum: 900,
+            sand: 830
+        };
+        
+        // Material descriptions for educational insights
+        const materialInsights = {
+            water: "Water has a much higher specific heat capacity (4184 J/kg·°C) than most materials. This is why bodies of water maintain stable temperatures and help moderate Earth's climate.",
+            iron: "Iron has a relatively low specific heat capacity (450 J/kg·°C), which is why metal objects heat up and cool down quickly compared to water.",
+            aluminum: "Aluminum's specific heat capacity (900 J/kg·°C) is higher than iron but much lower than water. This property makes it useful in cookware that needs to respond quickly to temperature changes.",
+            sand: "Sand's specific heat capacity (830 J/kg·°C) is why beaches cool down quickly after sunset, while nearby water bodies remain warmer for longer."
+        };
+
+        // DOM elements
+        const temp1Slider = document.getElementById('temp1');
+        const temp2Slider = document.getElementById('temp2');
+        const mass1Slider = document.getElementById('mass1');
+        const mass2Slider = document.getElementById('mass2');
+        const temp1Value = document.getElementById('temp1Value');
+        const temp2Value = document.getElementById('temp2Value');
+        const mass1Value = document.getElementById('mass1Value');
+        const mass2Value = document.getElementById('mass2Value');
+        const material1Select = document.getElementById('material1');
+        const material2Select = document.getElementById('material2');
+        const mixButton = document.getElementById('mixButton');
+        const substance1Label = document.getElementById('substance1Label');
+        const substance2Label = document.getElementById('substance2Label');
+        const substance1Temp = document.getElementById('substance1Temp');
+        const substance2Temp = document.getElementById('substance2Temp');
+        const substance1Mass = document.getElementById('substance1Mass');
+        const substance2Mass = document.getElementById('substance2Mass');
+        const liquid1 = document.getElementById('liquid1');
+        const liquid2 = document.getElementById('liquid2');
+        const mixedLiquid = document.getElementById('mixedLiquid');
+        const mixedContainer = document.getElementById('mixedContainer');
+        const finalTempDisplay = document.getElementById('finalTempDisplay');
+        const calculationSteps = document.getElementById('calculationSteps');
+        const materialInsight = document.getElementById('materialInsight');
+        const equilibriumStatus = document.getElementById('equilibriumStatus');
+
+        // Initialize temperature graph
+        const ctx = document.getElementById('temperatureGraph').getContext('2d');
+        const temperatureGraph = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: Array.from({length: 11}, (_, i) => i), // 0 to 10 seconds
+                datasets: [
+                    {
+                        label: 'Substance 1',
+                        data: [],
+                        borderColor: 'rgba(59, 130, 246, 1)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.2)',
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Substance 2',
+                        data: [],
+                        borderColor: 'rgba(239, 68, 68, 1)',
+                        backgroundColor: 'rgba(239, 68, 68, 0.2)',
+                        tension: 0.4
+                    },
+                    {
+                        label: 'Mixed Temperature',
+                        data: [],
+                        borderColor: 'rgba(139, 92, 246, 1)',
+                        backgroundColor: 'rgba(139, 92, 246, 0.2)',
+                        tension: 0.4,
+                        borderDash: [5, 5]
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Time (seconds)',
+                            color: document.documentElement.classList.contains('dark') ? '#D1D5DB' : '#4B5563'
+                        },
+                        ticks: {
+                            color: document.documentElement.classList.contains('dark') ? '#9CA3AF' : '#6B7280'
+                        },
+                        grid: {
+                            color: document.documentElement.classList.contains('dark') ? 'rgba(75, 85, 99, 0.3)' : 'rgba(209, 213, 219, 0.5)'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Temperature (°C)',
+                            color: document.documentElement.classList.contains('dark') ? '#D1D5DB' : '#4B5563'
+                        },
+                        ticks: {
+                            color: document.documentElement.classList.contains('dark') ? '#9CA3AF' : '#6B7280'
+                        },
+                        grid: {
+                            color: document.documentElement.classList.contains('dark') ? 'rgba(75, 85, 99, 0.3)' : 'rgba(209, 213, 219, 0.5)'
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: document.documentElement.classList.contains('dark') ? '#D1D5DB' : '#4B5563'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Update UI based on input changes
+        function updateUI() {
+            // Update displayed values
+            temp1Value.textContent = temp1Slider.value;
+            temp2Value.textContent = temp2Slider.value;
+            mass1Value.textContent = mass1Slider.value;
+            mass2Value.textContent = mass2Slider.value;
+            
+            // Update substance labels
+            const material1Name = material1Select.options[material1Select.selectedIndex].text.split(' ')[0];
+            const material2Name = material2Select.options[material2Select.selectedIndex].text.split(' ')[0];
+            
+            substance1Label.textContent = material1Name;
+            substance2Label.textContent = material2Name;
+            substance1Temp.textContent = `${temp1Slider.value}°C`;
+            substance2Temp.textContent = `${temp2Slider.value}°C`;
+            substance1Mass.textContent = `${mass1Slider.value} kg`;
+            substance2Mass.textContent = `${mass2Slider.value} kg`;
+            
+            // Update material insight text
+            if (material1Select.value === material2Select.value) {
+                materialInsight.textContent = materialInsights[material1Select.value];
+            } else {
+                materialInsight.textContent = `Comparing ${material1Name} (c=${specificHeatCapacity[material1Select.value]} J/kg·°C) and ${material2Name} (c=${specificHeatCapacity[material2Select.value]} J/kg·°C) shows how different materials respond to heat transfer at different rates.`;
+            }
+            
+            // Update container colors based on temperature
+            updateLiquidColor(liquid1, parseFloat(temp1Slider.value));
+            updateLiquidColor(liquid2, parseFloat(temp2Slider.value));
+            
+            // Update container heights based on mass
+            liquid1.style.height = `${Math.min(parseFloat(mass1Slider.value) / 5 * 100, 100)}%`;
+            liquid2.style.height = `${Math.min(parseFloat(mass2Slider.value) / 5 * 100, 100)}%`;
+        }
+
+        // Get appropriate CSS class for a temperature
+        function getTemperatureClass(temp) {
+            if (temp < 10) return 'very-cold';
+            if (temp < 25) return 'cold';
+            if (temp < 50) return 'cool';
+            if (temp < 75) return 'warm';
+            if (temp < 90) return 'hot';
+            return 'very-hot';
+        }
+
+        // Update liquid color based on temperature
+        function updateLiquidColor(element, temp) {
+            // Remove all temperature classes
+            element.classList.remove('very-cold', 'cold', 'cool', 'warm', 'hot', 'very-hot');
+            // Add appropriate temperature class
+            element.classList.add(getTemperatureClass(temp));
+        }
+
+        // Calculate final temperature
+        function calculateFinalTemperature() {
+            const material1 = material1Select.value;
+            const material2 = material2Select.value;
+            const m1 = parseFloat(mass1Slider.value);
+            const m2 = parseFloat(mass2Slider.value);
+            const c1 = specificHeatCapacity[material1];
+            const c2 = specificHeatCapacity[material2];
+            const T1 = parseFloat(temp1Slider.value);
+            const T2 = parseFloat(temp2Slider.value);
+            
+            // T_final = (m₁c₁T₁ + m₂c₂T₂)/(m₁c₁ + m₂c₂)
+            const numerator = m1 * c1 * T1 + m2 * c2 * T2;
+            const denominator = m1 * c1 + m2 * c2;
+            const finalTemp = numerator / denominator;
+            
+            // Show calculation steps
+            calculationSteps.innerHTML = `
+                <div class="p-2 bg-gray-50 dark:bg-gray-800 rounded-md">
+                    <p class="font-semibold mb-1">Calculation:</p>
+                    <p>m₁ = ${m1} kg, c₁ = ${c1} J/kg·°C, T₁ = ${T1}°C</p>
+                    <p>m₂ = ${m2} kg, c₂ = ${c2} J/kg·°C, T₂ = ${T2}°C</p>
+                    <p class="mt-1">T_final = (${m1} × ${c1} × ${T1} + ${m2} × ${c2} × ${T2}) ÷ (${m1} × ${c1} + ${m2} × ${c2})</p>
+                    <p>T_final = ${numerator.toFixed(0)} ÷ ${denominator.toFixed(0)} = ${finalTemp.toFixed(2)}°C</p>
+                </div>
+            `;
+            
+            return finalTemp;
+        }
+
+        // Create a steam effect
+        function createSteamEffect() {
+            const steamContainer = document.getElementById('steamContainer');
+            
+            // Clear previous steam particles
+            steamContainer.innerHTML = '';
+            
+            // Create new steam particles
+            for (let i = 0; i < 12; i++) {
+                const steam = document.createElement('div');
+                steam.className = 'steam';
+                steam.style.left = `${Math.random() * 100}%`;
+                steam.style.bottom = '0';
+                steam.style.transform = `scale(${0.5 + Math.random()})`;
+                steamContainer.appendChild(steam);
+                
+                // Animate the steam particle
+                setTimeout(() => {
+                    steam.style.opacity = '0.7';
+                    steam.style.bottom = `${50 + Math.random() * 50}px`;
+                    
+                    // Fade out the steam particle
+                    setTimeout(() => {
+                        steam.style.opacity = '0';
+                    }, 1000 + Math.random() * 1000);
+                }, Math.random() * 500);
+            }
+        }
+
+        // Function to mix substances and update visualization
+        function mixSubstances() {
+            // Calculate final temperature
+            const finalTemp = calculateFinalTemperature();
+            
+            // Add mixing animation to button
+            mixButton.classList.add('animate-pulse');
+            setTimeout(() => {
+                mixButton.classList.remove('animate-pulse');
+            }, 2000);
+            
+            // Show mixed container with animation
+            mixedContainer.style.opacity = '1';
+            equilibriumStatus.classList.remove('hidden');
+            
+            // Update mixed container liquid color and height
+            updateLiquidColor(mixedLiquid, finalTemp);
+            
+            // Set mixed container height based on total mass
+            const totalMass = parseFloat(mass1Slider.value) + parseFloat(mass2Slider.value);
+            mixedLiquid.style.height = `${Math.min(totalMass / 10 * 100, 100)}%`;
+            
+            // Update final temperature display
+            finalTempDisplay.textContent = `${finalTemp.toFixed(1)}°C`;
+            
+            // Create steam effect if temperature is high
+            if (finalTemp > 60) {
+                createSteamEffect();
+                // Schedule repeated steam effects
+                const steamInterval = setInterval(() => {
+                    createSteamEffect();
+                }, 2500);
+                
+                // Clear interval after a few seconds
+                setTimeout(() => {
+                    clearInterval(steamInterval);
+                }, 8000);
+            }
+            
+            // Update temperature graph
+            updateTemperatureGraph(finalTemp);
+            
+            // Apply animation to the containers
+            liquid1.style.animation = 'mix 2s ease';
+            liquid2.style.animation = 'mix 2s ease';
+            
+            // Clear animation after it completes
+            setTimeout(() => {
+                liquid1.style.animation = '';
+                liquid2.style.animation = '';
+            }, 2000);
+        }
+
+        // Update temperature graph with animation
+        function updateTemperatureGraph(finalTemp) {
+            const temp1 = parseFloat(temp1Slider.value);
+            const temp2 = parseFloat(temp2Slider.value);
+            
+            // Clear previous data
+            temperatureGraph.data.datasets[0].data = [];
+            temperatureGraph.data.datasets[1].data = [];
+            temperatureGraph.data.datasets[2].data = [];
+            
+            // Generate new data points for animation
+            for (let i = 0; i <= 10; i++) {
+                if (i === 0) {
+                    // Initial temperatures
+                    temperatureGraph.data.datasets[0].data.push(temp1);
+                    temperatureGraph.data.datasets[1].data.push(temp2);
+                    temperatureGraph.data.datasets[2].data.push(null); // No mixed temperature yet
+                } else if (i < 5) {
+                    // Transition period - substances are mixing
+                    const progress = i / 5;
+                    temperatureGraph.data.datasets[0].data.push(temp1 + (finalTemp - temp1) * progress);
+                    temperatureGraph.data.datasets[1].data.push(temp2 + (finalTemp - temp2) * progress);
+                    
+                    if (i >= 2) {
+                        // Start showing the mixed temperature line after a delay
+                        temperatureGraph.data.datasets[2].data.push(finalTemp);
+                    } else {
+                        temperatureGraph.data.datasets[2].data.push(null);
+                    }
+                } else {
+                    // Final equilibrium
+                    temperatureGraph.data.datasets[0].data.push(finalTemp);
+                    temperatureGraph.data.datasets[1].data.push(finalTemp);
+                    temperatureGraph.data.datasets[2].data.push(finalTemp);
+                }
+            }
+            
+            // Update chart
+            temperatureGraph.update();
+        }
+
+        // Update datasets on the chart
+        function updateDatasetLabels() {
+            const material1Name = material1Select.options[material1Select.selectedIndex].text.split(' ')[0];
+            const material2Name = material2Select.options[material2Select.selectedIndex].text.split(' ')[0];
+            
+            temperatureGraph.data.datasets[0].label = material1Name;
+            temperatureGraph.data.datasets[1].label = material2Name;
+            temperatureGraph.update();
+        }
+
+        // Event listeners
+        temp1Slider.addEventListener('input', updateUI);
+        temp2Slider.addEventListener('input', updateUI);
+        mass1Slider.addEventListener('input', updateUI);
+        mass2Slider.addEventListener('input', updateUI);
+        material1Select.addEventListener('change', () => {
+            updateUI();
+            updateDatasetLabels();
+        });
+        material2Select.addEventListener('change', () => {
+            updateUI();
+            updateDatasetLabels();
+        });
+        mixButton.addEventListener('click', mixSubstances);
+        
+        // Initialize UI on page load
+        updateUI();
+        updateDatasetLabels();
+    </script>
+</body>
+</html>

@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Interference Simulator (Offline) — Pulses + Wave Trains</title>
+
+<style>
+  :root{
+    --bg:#0f172a;
+    --panel:#111c33;
+    --panel2:#1e293b;
+    --border:#23314f;
+    --text:#e5e7eb;
+    --muted:#94a3b8;
+    --blue:#60a5fa;
+    --red:#f87171;
+    --amber:#f59e0b;
+    --green:#10b981;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    padding:18px;
+    background:var(--bg);
+    color:var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, sans-serif;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:12px;
+  }
+  header{
+    max-width:980px;
+    text-align:center;
+  }
+  h1{ margin:6px 0 4px; color:var(--blue); font-size: clamp(20px, 2.6vw, 30px); }
+  p{ margin:0; color:#cbd5f5; font-size:0.95rem; line-height:1.35; }
+
+  .shell{
+    width:min(1020px, 100%);
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  .tabs{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  .tabbtn{
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--text);
+    padding:8px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    font-weight:800;
+    transition: transform .06s, opacity .15s, background .15s;
+  }
+  .tabbtn:hover{ opacity:.92; }
+  .tabbtn:active{ transform:scale(.98); }
+  .tabbtn.active{
+    background:rgba(96,165,250,0.14);
+    border-color: rgba(96,165,250,0.55);
+  }
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .leftgroup, .rightgroup{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+
+  .btn{
+    border:none;
+    font-weight:900;
+    padding:8px 12px;
+    border-radius:10px;
+    cursor:pointer;
+    transition: transform .06s, opacity .15s;
+    user-select:none;
+  }
+  .btn:active{ transform:scale(.98); }
+  .btn:hover{ opacity:.92; }
+  #playPauseBtn{ background:var(--green); color:#06261c; }
+  #speedBtn{ background:var(--blue); color:#071a2a; }
+  #resetBtn{ background:var(--amber); color:#2a1a03; }
+
+  .subpanel{
+    background:var(--panel2);
+    border:1px solid rgba(148,163,184,0.25);
+    border-radius:12px;
+    padding:10px 12px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .subpanel h3{
+    margin:0;
+    font-size:0.85rem;
+    color:var(--muted);
+    text-transform:uppercase;
+    letter-spacing:.08em;
+  }
+
+  .row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+  .radio{
+    display:flex;
+    gap:12px;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+  label{ cursor:pointer; user-select:none; }
+  input[type="radio"]{ transform: translateY(1px); }
+
+  .sliderwrap{
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+    align-items:center;
+  }
+  input[type="range"]{
+    width:min(520px, 70vw);
+    accent-color: var(--blue);
+    cursor:pointer;
+  }
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    padding:6px 10px;
+    border-radius:999px;
+    border:1px solid rgba(148,163,184,0.25);
+    background: rgba(15,23,42,0.35);
+    color:#dbeafe;
+    font-weight:800;
+    font-size:0.9rem;
+  }
+  .hint{
+    color:var(--muted);
+    font-size:0.9rem;
+    line-height:1.35;
+  }
+
+  .snapbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+  }
+  .snap{
+    padding:6px 10px;
+    border-radius:10px;
+    border:1px solid rgba(148,163,184,0.25);
+    background: rgba(15,23,42,0.25);
+    color:var(--text);
+    font-weight:900;
+    cursor:pointer;
+  }
+  .snap:hover{ opacity:.92; }
+  .snap:active{ transform:scale(.98); }
+
+  canvas{
+    width:100%;
+    height:auto;
+    background:var(--panel2);
+    border-radius:12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.32);
+    border:1px solid rgba(148,163,184,0.15);
+  }
+
+  .footerline{
+    color:var(--muted);
+    font-size:0.85rem;
+    text-align:center;
+    margin-top:2px;
+  }
+
+  .hidden{ display:none !important; }
+</style>
+</head>
+
+<body>
+<header>
+  <h1>Interference Simulator (Offline)</h1>
+  <p>
+    Blue + Red are individual waves. White is the resultant (sum).<br>
+    Use <b>Page 1</b> to establish superposition. Use <b>Page 2</b> to teach <b>constructive/destructive interference via path difference</b> (Δ in units of λ).
+  </p>
+</header>
+
+<div class="shell">
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tabbtn active" id="tab1" type="button">Page 1: Pulses (Superposition)</button>
+    <button class="tabbtn" id="tab2" type="button">Page 2: Wave Trains (Path Difference)</button>
+  </div>
+
+  <!-- Global Controls -->
+  <div class="panel">
+    <div class="leftgroup">
+      <button class="btn" id="playPauseBtn" type="button">Pause</button>
+      <button class="btn" id="speedBtn" type="button">Slow: OFF</button>
+      <button class="btn" id="resetBtn" type="button">Reset</button>
+    </div>
+    <div class="rightgroup">
+      <span class="pill" id="statusPill">Ready</span>
+    </div>
+  </div>
+
+  <!-- Page 1 Controls -->
+  <div class="subpanel" id="page1Controls">
+    <h3>Page 1 controls</h3>
+    <div class="row">
+      <div class="radio">
+        <label><input type="radio" name="p1mode" value="constructive" checked> Constructive (same sign)</label>
+        <label><input type="radio" name="p1mode" value="destructive"> Destructive (opposite sign)</label>
+      </div>
+      <div class="hint">
+        Teaching move: pause at overlap → ask “blue + red = white” at a point.
+      </div>
+    </div>
+  </div>
+
+  <!-- Page 2 Controls -->
+  <div class="subpanel hidden" id="page2Controls">
+    <h3>Page 2 controls</h3>
+
+    <div class="sliderwrap">
+      <div class="pill">Path difference: <span id="deltaReadout">0.00</span> λ</div>
+      <input id="deltaSlider" type="range" min="0" max="2" step="0.01" value="0">
+      <div class="pill" id="classifyPill">Constructive (Δ = nλ)</div>
+    </div>
+
+    <div class="snapbar">
+      <span class="hint">Snap Δ/λ:</span>
+      <button class="snap" type="button" data-snap="0">0</button>
+      <button class="snap" type="button" data-snap="0.5">0.5</button>
+      <button class="snap" type="button" data-snap="1">1.0</button>
+      <button class="snap" type="button" data-snap="1.5">1.5</button>
+      <button class="snap" type="button" data-snap="2">2.0</button>
+    </div>
+
+    <div class="hint">
+      Interpret the slider as “how much extra distance one wave travelled”, measured in wavelengths (λ).<br>
+      Rules: <b>constructive</b> when Δ = nλ; <b>destructive</b> when Δ = (n + 1/2)λ.
+    </div>
+  </div>
+
+  <!-- Canvas -->
+  <canvas id="canvas" width="980" height="360"></canvas>
+
+  <div class="footerline">
+    Tip: Reset pauses at the start so you can explain the setup before running.
+  </div>
+</div>
+
+<script>
+/* =========================
+   State + UI
+   ========================= */
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+
+let currentPage = 1;           // 1 = pulses, 2 = wave trains
+let playing = true;
+let slowMotion = false;
+
+let t = 0;                     // time-like parameter
+const baseDt = 1.0;
+const slowFactor = 0.20;
+
+let p1mode = "constructive";   // affects sign of second pulse
+let deltaLambda = 0.0;         // Page 2: Δ measured in units of λ
+
+const tab1 = document.getElementById("tab1");
+const tab2 = document.getElementById("tab2");
+
+const page1Controls = document.getElementById("page1Controls");
+const page2Controls = document.getElementById("page2Controls");
+
+const playPauseBtn = document.getElementById("playPauseBtn");
+const speedBtn = document.getElementById("speedBtn");
+const resetBtn = document.getElementById("resetBtn");
+const statusPill = document.getElementById("statusPill");
+
+const deltaSlider = document.getElementById("deltaSlider");
+const deltaReadout = document.getElementById("deltaReadout");
+const classifyPill = document.getElementById("classifyPill");
+
+function updateGlobalUI(){
+  playPauseBtn.textContent = playing ? "Pause" : "Play";
+  speedBtn.textContent = slowMotion ? "Slow: ON" : "Slow: OFF";
+  statusPill.textContent = (currentPage === 1)
+    ? `Page 1 | ${playing ? "Playing" : "Paused"} | ${slowMotion ? "Slow" : "Normal"}`
+    : `Page 2 | ${playing ? "Playing" : "Paused"} | ${slowMotion ? "Slow" : "Normal"} | Δ=${deltaLambda.toFixed(2)}λ`;
+}
+
+function setPage(page){
+  currentPage = page;
+  tab1.classList.toggle("active", page === 1);
+  tab2.classList.toggle("active", page === 2);
+  page1Controls.classList.toggle("hidden", page !== 1);
+  page2Controls.classList.toggle("hidden", page !== 2);
+  // Immediate redraw for responsiveness
+  updateGlobalUI();
+  draw();
+}
+
+tab1.addEventListener("click", ()=>setPage(1));
+tab2.addEventListener("click", ()=>setPage(2));
+
+document.querySelectorAll('input[name="p1mode"]').forEach(r=>{
+  r.addEventListener("change", ()=>{
+    p1mode = r.value;
+    draw();
+  });
+});
+
+playPauseBtn.addEventListener("click", ()=>{
+  playing = !playing;
+  updateGlobalUI();
+  draw();
+});
+speedBtn.addEventListener("click", ()=>{
+  slowMotion = !slowMotion;
+  updateGlobalUI();
+});
+resetBtn.addEventListener("click", ()=>{
+  t = 0;
+  playing = false;        // reset means "ready to explain", not auto-run
+  // page-specific reset
+  if(currentPage === 2){
+    deltaLambda = 0;
+    deltaSlider.value = "0";
+    updateDeltaUI();
+  }
+  updateGlobalUI();
+  draw();
+});
+
+/* Page 2 slider */
+function classifyDelta(delta){
+  // delta is in units of λ
+  // Constructive near integer; destructive near half-integer; else partial
+  const tol = 0.03;
+
+  const nearestInt = Math.round(delta);
+  const distInt = Math.abs(delta - nearestInt);
+
+  const nearestHalf = Math.round(delta - 0.5) + 0.5;
+  const distHalf = Math.abs(delta - nearestHalf);
+
+  if(distInt <= tol) return { label: "Constructive (Δ = nλ)", kind: "constructive" };
+  if(distHalf <= tol) return { label: "Destructive (Δ = (n + 1/2)λ)", kind: "destructive" };
+  return { label: "Partial interference", kind: "partial" };
+}
+
+function updateDeltaUI(){
+  deltaReadout.textContent = Number(deltaLambda).toFixed(2);
+  const c = classifyDelta(deltaLambda);
+  classifyPill.textContent = c.label;
+
+  // Subtle visual cue (still offline)
+  if(c.kind === "constructive"){
+    classifyPill.style.borderColor = "rgba(16,185,129,0.75)";
+    classifyPill.style.background = "rgba(16,185,129,0.12)";
+    classifyPill.style.color = "#d1fae5";
+  } else if(c.kind === "destructive"){
+    classifyPill.style.borderColor = "rgba(248,113,113,0.75)";
+    classifyPill.style.background = "rgba(248,113,113,0.12)";
+    classifyPill.style.color = "#fee2e2";
+  } else {
+    classifyPill.style.borderColor = "rgba(96,165,250,0.55)";
+    classifyPill.style.background = "rgba(96,165,250,0.12)";
+    classifyPill.style.color = "#dbeafe";
+  }
+}
+
+deltaSlider.addEventListener("input", ()=>{
+  deltaLambda = Number(deltaSlider.value);
+  updateDeltaUI();
+  updateGlobalUI();
+  draw();
+});
+
+document.querySelectorAll(".snap").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const v = Number(btn.getAttribute("data-snap"));
+    deltaLambda = v;
+    deltaSlider.value = String(v);
+    updateDeltaUI();
+    updateGlobalUI();
+    draw();
+  });
+});
+
+/* =========================
+   Drawing helpers
+   ========================= */
+function clear(){
+  ctx.clearRect(0,0,canvas.width, canvas.height);
+}
+
+function drawMidline(midY){
+  ctx.save();
+  ctx.strokeStyle = "rgba(148,163,184,0.35)";
+  ctx.lineWidth = 1;
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.moveTo(0, midY);
+  ctx.lineTo(canvas.width, midY);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawLabel(text, x, y, color="rgba(226,232,240,0.88)"){
+  ctx.save();
+  ctx.fillStyle = color;
+  ctx.font = "14px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText(text, x, y);
+  ctx.restore();
+}
+
+function gaussianEnvelope(x, sigma){
+  // 0..1
+  return Math.exp(-(x*x)/(2*sigma*sigma));
+}
+
+function clamp(v, lo, hi){ return Math.max(lo, Math.min(hi, v)); }
+
+/* =========================
+   Page 1: Pulses (superposition)
+   ========================= */
+function pulse(x, center, amp=55){
+  const width = 52;
+  return amp * Math.exp(-((x-center)**2)/(2*width*width));
+}
+
+function drawPage1(){
+  clear();
+  const midY = canvas.height/2;
+  drawMidline(midY);
+
+  const speed = 1.25;
+  const c1 = 230 + speed * t;
+  const c2 = canvas.width - 230 - speed * t;
+
+  const sign = (p1mode === "constructive") ? 1 : -1;
+
+  // Individual waves (dashed)
+  ctx.setLineDash([7,7]);
+  ctx.lineWidth = 2;
+
+  // Blue pulse
+  ctx.strokeStyle = "#60a5fa";
+  ctx.beginPath();
+  for(let x=0; x<=canvas.width; x++){
+    const y = pulse(x, c1);
+    if(x===0) ctx.moveTo(x, midY-y);
+    else ctx.lineTo(x, midY-y);
+  }
+  ctx.stroke();
+
+  // Red pulse
+  ctx.strokeStyle = "#f87171";
+  ctx.beginPath();
+  for(let x=0; x<=canvas.width; x++){
+    const y = sign * pulse(x, c2);
+    if(x===0) ctx.moveTo(x, midY-y);
+    else ctx.lineTo(x, midY-y);
+  }
+  ctx.stroke();
+
+  // Resultant (solid)
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "white";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for(let x=0; x<=canvas.width; x++){
+    const y = pulse(x, c1) + sign * pulse(x, c2);
+    if(x===0) ctx.moveTo(x, midY-y);
+    else ctx.lineTo(x, midY-y);
+  }
+  ctx.stroke();
+
+  // Marker point (center) readout to support “add at a point”
+  const x0 = Math.round(canvas.width*0.55);
+  const y1 = pulse(x0, c1);
+  const y2 = sign * pulse(x0, c2);
+  const ys = y1 + y2;
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(226,232,240,0.22)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x0, 0);
+  ctx.lineTo(x0, canvas.height);
+  ctx.stroke();
+  ctx.restore();
+
+  // Dots
+  function dot(x, y, color){
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.arc(x, y, 4, 0, Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+  dot(x0, midY - y1, "#60a5fa");
+  dot(x0, midY - y2, "#f87171");
+  dot(x0, midY - ys, "white");
+
+  drawLabel(`At x = marker: blue ${y1.toFixed(1)} + red ${y2.toFixed(1)} = white ${ys.toFixed(1)}`, 14, 24);
+}
+
+/* =========================
+   Page 2: Wave trains (path difference)
+   ========================= */
+function drawWavelengthBracket(xStart, y, lambdaPx){
+  // bracket + "λ"
+  ctx.save();
+  ctx.strokeStyle = "rgba(226,232,240,0.55)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(xStart, y);
+  ctx.lineTo(xStart + lambdaPx, y);
+  ctx.stroke();
+
+  // end ticks
+  ctx.beginPath();
+  ctx.moveTo(xStart, y-6);
+  ctx.lineTo(xStart, y+6);
+  ctx.moveTo(xStart + lambdaPx, y-6);
+  ctx.lineTo(xStart + lambdaPx, y+6);
+  ctx.stroke();
+
+  ctx.fillStyle = "rgba(226,232,240,0.9)";
+  ctx.font = "14px system-ui, -apple-system, Segoe UI, sans-serif";
+  ctx.fillText("λ", xStart + lambdaPx/2 - 4, y - 10);
+  ctx.restore();
+}
+
+function waveTrain(x, centerX, k, phase, amp, envSigma){
+  // sine wave with gaussian envelope
+  const env = gaussianEnvelope(x - centerX, envSigma);
+  return amp * Math.sin(k*x + phase) * env;
+}
+
+function drawPage2(){
+  clear();
+  const midY = canvas.height/2;
+  drawMidline(midY);
+
+  // Choose pixel wavelength so students see a clean λ scale.
+  const lambdaPx = 130;
+  const k = (2*Math.PI) / lambdaPx;
+
+  // How fast the packets move
+  const v = 2.2; // px per frame-ish (scaled by dt via t)
+  const xLeft0 = 240;                   // starting centers
+  const xRight0 = canvas.width - 240;
+
+  // Centers move toward each other
+  const xLeftCenter  = xLeft0  + v * t;
+  const xRightCenter = xRight0 - v * t;
+
+  // Convert Δ (in λ units) into an internal phase offset for the red train.
+  // (We never show 2π to students; UI stays in Δ/λ.)
+  const phaseOffsetRed = 2*Math.PI * deltaLambda;
+
+  const amp = 48;
+  const envSigma = 170; // controls packet length
+
+  // Blue from left, Red from right
+  ctx.setLineDash([7,7]);
+  ctx.lineWidth = 2;
+
+  // Blue wave train (phase set so it looks stable at start)
+  ctx.strokeStyle = "#60a5fa";
+  ctx.beginPath();
+  for(let x=0; x<=canvas.width; x++){
+    // phase includes time drift (travelling packet) by shifting the envelope center
+    // and adding a modest time term inside the sine for visual motion.
+    const y = waveTrain(x, xLeftCenter, k, -k*(v*t) /* travelling feel */, amp, envSigma);
+    if(x===0) ctx.moveTo(x, midY - y);
+    else ctx.lineTo(x, midY - y);
+  }
+  ctx.stroke();
+
+  // Red wave train (shifted by path difference slider)
+  ctx.strokeStyle = "#f87171";
+  ctx.beginPath();
+  for(let x=0; x<=canvas.width; x++){
+    // travelling from right (opposite direction feel): +k*(v*t)
+    const y = waveTrain(x, xRightCenter, k, +k*(v*t) + phaseOffsetRed, amp, envSigma);
+    if(x===0) ctx.moveTo(x, midY - y);
+    else ctx.lineTo(x, midY - y);
+  }
+  ctx.stroke();
+
+  // Resultant
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "white";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for(let x=0; x<=canvas.width; x++){
+    const yB = waveTrain(x, xLeftCenter,  k, -k*(v*t), amp, envSigma);
+    const yR = waveTrain(x, xRightCenter, k, +k*(v*t) + phaseOffsetRed, amp, envSigma);
+    const yS = yB + yR;
+    if(x===0) ctx.moveTo(x, midY - yS);
+    else ctx.lineTo(x, midY - yS);
+  }
+  ctx.stroke();
+
+  // Teach-support visuals:
+  // (1) λ bracket
+  drawWavelengthBracket(60, canvas.height - 34, lambdaPx);
+
+  // (2) Marker line at center + instantaneous readout at that point
+  const x0 = Math.round(canvas.width / 2);
+  const yBlue = waveTrain(x0, xLeftCenter,  k, -k*(v*t), amp, envSigma);
+  const yRed  = waveTrain(x0, xRightCenter, k, +k*(v*t) + phaseOffsetRed, amp, envSigma);
+  const ySum  = yBlue + yRed;
+
+  ctx.save();
+  ctx.strokeStyle = "rgba(226,232,240,0.22)";
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(x0, 0);
+  ctx.lineTo(x0, canvas.height);
+  ctx.stroke();
+  ctx.restore();
+
+  function dot(x,y,color){
+    ctx.save();
+    ctx.fillStyle=color;
+    ctx.beginPath();
+    ctx.arc(x,y,4,0,Math.PI*2);
+    ctx.fill();
+    ctx.restore();
+  }
+  dot(x0, midY - yBlue, "#60a5fa");
+  dot(x0, midY - yRed,  "#f87171");
+  dot(x0, midY - ySum,  "white");
+
+  // (3) Short on-canvas prompt
+  drawLabel(`Marker: blue ${yBlue.toFixed(1)} + red ${yRed.toFixed(1)} = white ${ySum.toFixed(1)}`, 14, 24);
+
+  // Loop safety: when packets leave view, restart
+  // (Keep in draw to avoid separate state machine)
+  const offscreen =
+    (xLeftCenter  > canvas.width + 220) ||
+    (xRightCenter < -220);
+  if(offscreen){
+    // softly restart to keep demo self-contained
+    t = 0;
+  }
+}
+
+/* =========================
+   Animation loop
+   ========================= */
+function draw(){
+  if(currentPage === 1) drawPage1();
+  else drawPage2();
+}
+
+function animate(){
+  if(playing){
+    const dt = slowMotion ? baseDt * slowFactor : baseDt;
+    t += dt;
+    // keep t bounded for numerical sanity (page 2 handles restart too)
+    if(t > 100000) t = 0;
+  }
+  draw();
+  requestAnimationFrame(animate);
+}
+
+/* Init */
+updateDeltaUI();
+updateGlobalUI();
+draw();
+animate();
+</script>
+
+</body>
+</html>

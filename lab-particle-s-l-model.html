@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Solids vs Liquids – Venn Matching Game</title>
+<style>
+  :root {
+    --solid: #3B82F6;
+    --liquid: #10B981;
+    --chip-bg: #F3F4F6;
+    --chip-text: #111827;
+    --drop-hover: #FBBF24;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: #F9FAFB;
+    color: #1F2937;
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100vh;
+  }
+  header { padding: 16px 12px; text-align: center; }
+  h1 { margin: 0 0 6px; font-size: clamp(22px, 3.5vw, 28px); }
+  p { margin: 0; color: #4B5563; }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; padding: 0 12px; }
+  button {
+    padding: 10px 16px;
+    border-radius: 8px;
+    border: 1px solid #D1D5DB;
+    background: #fff;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.2s, box-shadow 0.2s;
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  }
+  button:hover { background-color: #F9FAFB; }
+  button.primary { background: #1F2937; color: #fff; border-color: #1F2937; }
+  button.primary:hover { background: #374151; }
+  button:disabled { opacity: .5; cursor: not-allowed; }
+
+  .wrap { width: min(1000px, 96vw); margin: 16px auto 24px; }
+
+  .hintbox {
+    border: 2px dashed #D1D5DB;
+    background: #fff;
+    border-radius: 14px;
+    padding: 16px;
+    margin-bottom: 24px;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; min-height: 40px; }
+  .chip {
+    user-select: none;
+    background: var(--chip-bg);
+    color: var(--chip-text);
+    padding: 10px 14px;
+    border-radius: 999px;
+    border: 1px solid #E5E7EB;
+    box-shadow: 0 1px 2px rgba(0,0,0,.05);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: grab;
+    transition: all 0.2s ease-in-out;
+  }
+  .chip.dragging { opacity: .6; transform: scale(.95); box-shadow: 0 4px 8px rgba(0,0,0,.1); }
+  .chip.correct { background: #D1FAE5; border-color: #6EE7B7; color: #065F46; }
+  .chip.incorrect { background: #FEE2E2; border-color: #FCA5A5; color: #991B1B; }
+
+  /* Venn board: Centered layout */
+  .board { display: grid; place-items: center; }
+  .venn {
+    position: relative;
+    width: min(800px, 94vw);
+    aspect-ratio: 4 / 2.5; /* Adjusted for better spacing */
+    background: transparent;
+  }
+
+  /* Two visible circles with a clean overlap */
+  .circle {
+    position: absolute;
+    inset: auto;
+    width: 58%; /* Increased size for a larger overlap */
+    aspect-ratio: 1/1;
+    top: 5%;
+    border-radius: 50%;
+    background: transparent;
+    pointer-events: none; /* Circles are purely visual */
+  }
+  .circle.solid { left: 5%; border: 4px solid var(--solid); }
+  .circle.liquid { right: 5%; border: 4px solid var(--liquid); }
+
+  /* Precisely positioned drop zones that do not overlap */
+  .zone {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* Positioning calculated to fit within visual circles */
+  .zone.solid { top: 12%; left: 3%; width: 35%; height: 80%; }
+  .zone.liquid { top: 12%; right: 3%; width: 35%; height: 80%; }
+  .zone.both { top: 20%; left: 50%; transform: translateX(-50%); width: 24%; height: 60%; }
+
+  .zone.hover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 14px;
+    outline: 3px dashed var(--drop-hover);
+    background: rgba(251, 191, 36, 0.1);
+  }
+
+  /* Labels anchored outside top arcs */
+  .zone-label {
+    position: absolute;
+    top: 0;
+    font-size: clamp(16px, 3vw, 20px);
+    font-weight: 700;
+    text-shadow: 0 1px 1px #fff;
+  }
+  .zone-label.solid { left: 15%; color: var(--solid); }
+  .zone-label.liquid { right: 15%; color: var(--liquid); }
+  
+  /* Organized slots in each zone */
+  .slotgrid {
+    display: grid;
+    gap: 8px;
+    width: 100%;
+    height: 100%;
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(4, 1fr); /* Guarantees 4 rows */
+  }
+  
+  .slot {
+    min-height: 40px;
+    width: 100%;
+    border: 1px dashed rgba(0,0,0,.12);
+    border-radius: 10px;
+    background: rgba(255,255,255,.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4px 6px;
+    transition: background-color 0.2s;
+  }
+
+  .score { margin-top: 10px; text-align: center; font-weight: 700; font-size: 1.1rem; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Sort the Facts: Solids vs. Liquids</h1>
+    <p>Drag each property into the correct part of the Venn diagram.</p>
+  </header>
+
+  <div class="controls">
+    <button id="btnCheck" class="primary">Check Answers</button>
+    <button id="btnReset">Reset</button>
+    <button id="btnShow">Show Solution</button>
+  </div>
+
+  <div class="wrap">
+    <section class="hintbox" aria-label="Hint Box">
+      <div class="chips" id="pool"></div>
+    </section>
+
+    <section class="board">
+      <div class="venn" role="application" aria-label="Venn diagram drop area">
+        <!-- Visual-only circles -->
+        <div class="circle solid" aria-hidden="true"></div>
+        <div class="circle liquid" aria-hidden="true"></div>
+
+        <!-- Labels -->
+        <div class="zone-label solid">Solids</div>
+        <div class="zone-label liquid">Liquids</div>
+
+        <!-- Functional drop zones -->
+        <div class="zone solid" data-zone="solid">
+          <div class="slotgrid" aria-label="Solids slots"></div>
+        </div>
+        <div class="zone both" data-zone="both" aria-label="Both (overlap)">
+          <div class="slotgrid"></div>
+        </div>
+        <div class="zone liquid" data-zone="liquid">
+          <div class="slotgrid" aria-label="Liquids slots"></div>
+        </div>
+      </div>
+      <div class="score" id="score" aria-live="polite"></div>
+    </section>
+  </div>
+
+<script>
+(function(){
+  // --- Game Data ---
+  // The 'answer' property determines the correct drop zone.
+  const hints = [
+    { id: 'irregular', text: 'Arranged irregularly', answer: 'liquid' },
+    { id: 'vibrate', text: 'Vibrate in fixed positions', answer: 'solid' },
+    { id: 'regular', text: 'Arranged regularly', answer: 'solid' },
+    { id: 'slide', text: 'Can slide over one another', answer: 'liquid' },
+    { id: 'smallspaces', text: 'Spaces between particles are small', answer: 'both' },
+    { id: 'packed', text: 'Packed tightly together', answer: 'both' } // Corrected based on reference doc
+  ];
+
+  // --- DOM Elements ---
+  const pool = document.getElementById('pool');
+  const zones = Array.from(document.querySelectorAll('.zone'));
+  const scoreEl = document.getElementById('score');
+  const btnCheck = document.getElementById('btnCheck');
+  const btnReset = document.getElementById('btnReset');
+  const btnShow = document.getElementById('btnShow');
+
+  // --- Functions ---
+  function createChip(hintData) {
+    const el = document.createElement('div');
+    el.className = 'chip';
+    el.textContent = hintData.text;
+    el.setAttribute('draggable', 'true');
+    el.dataset.id = hintData.id;
+    el.dataset.answer = hintData.answer;
+    el.tabIndex = 0; // for keyboard accessibility
+    el.role = 'button';
+    return el;
+  }
+
+  function populate() {
+    pool.innerHTML = '';
+    // Shuffle hints for variety each time
+    const shuffled = [...hints].sort(() => Math.random() - 0.5);
+    shuffled.forEach(h => pool.appendChild(createChip(h)));
+
+    zones.forEach(zone => {
+      const grid = zone.querySelector('.slotgrid');
+      grid.innerHTML = '';
+      // Create 4 tidy slots per zone
+      for (let i = 0; i < 4; i++) {
+        const slot = document.createElement('div');
+        slot.className = 'slot';
+        grid.appendChild(slot);
+      }
+      zone.classList.remove('hover');
+    });
+    scoreEl.textContent = '';
+    resetStyles();
+  }
+
+  // --- Drag & Drop Logic ---
+  let dragged = null;
+
+  document.addEventListener('dragstart', e => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    dragged = chip;
+    setTimeout(() => chip.classList.add('dragging'), 0); // Use timeout to avoid visual glitch
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', chip.dataset.id);
+  });
+
+  document.addEventListener('dragend', () => {
+    if (dragged) {
+      dragged.classList.remove('dragging');
+      dragged = null;
+    }
+  });
+
+  document.addEventListener('dragover', e => {
+    e.preventDefault();
+    const zone = e.target.closest('.zone');
+    if (zone) {
+        e.dataTransfer.dropEffect = 'move';
+    }
+  });
+  
+  document.addEventListener('dragenter', e => {
+    const zone = e.target.closest('.zone');
+    if (zone) zone.classList.add('hover');
+  });
+
+  document.addEventListener('dragleave', e => {
+    const zone = e.target.closest('.zone');
+    if (zone) zone.classList.remove('hover');
+  });
+
+  document.addEventListener('drop', e => {
+    e.preventDefault();
+    const zone = e.target.closest('.zone');
+    if (zone) zone.classList.remove('hover');
+    if (!dragged) return;
+
+    // Find an empty slot to place the chip in
+    const grid = zone.querySelector('.slotgrid');
+    const emptySlot = Array.from(grid.children).find(s => s.classList.contains('slot') && s.children.length === 0);
+    if (emptySlot) {
+        emptySlot.appendChild(dragged);
+    } else {
+        // As a fallback, if all slots are full, append to the grid.
+        grid.appendChild(dragged);
+    }
+    dragged = null;
+  });
+
+  // --- Accessibility & Other Events ---
+  // Double-click to return a chip to the starting pool
+  document.addEventListener('dblclick', e => {
+    const chip = e.target.closest('.chip');
+    // Only move it if it's not already in the pool
+    if (chip && !pool.contains(chip)) {
+        const emptySlot = Array.from(pool.children).find(c => c.children.length === 0);
+        pool.appendChild(chip);
+        chip.classList.remove('correct', 'incorrect');
+    }
+  });
+
+  // --- Game Logic Functions ---
+  function getCurrentZone(chip) {
+    const zone = chip.closest('.zone');
+    return zone ? zone.dataset.zone : 'pool';
+  }
+
+  function gradeAnswers() {
+    let correctCount = 0;
+    const chipsInPlay = document.querySelectorAll('.slot .chip');
+    
+    if (chipsInPlay.length === 0 && pool.children.length > 0) {
+        scoreEl.textContent = 'Drag the properties into the diagram to get a score!';
+        return;
+    }
+
+    hints.forEach(hint => {
+      const chip = document.querySelector(`.chip[data-id="${hint.id}"]`);
+      if (chip) {
+        const isCorrect = hint.answer === getCurrentZone(chip);
+        chip.classList.toggle('correct', isCorrect);
+        chip.classList.toggle('incorrect', !isCorrect);
+        if (isCorrect) correctCount++;
+      }
+    });
+    scoreEl.textContent = `Score: ${correctCount} / ${hints.length}`;
+  }
+
+  function resetStyles() {
+    document.querySelectorAll('.chip').forEach(ch => ch.classList.remove('correct', 'incorrect'));
+  }
+
+  function showSolution() {
+    resetStyles();
+    hints.forEach(hint => {
+      const chip = document.querySelector(`.chip[data-id="${hint.id}"]`);
+      if(chip){
+        const destinationZone = document.querySelector(`.zone[data-zone="${hint.answer}"]`);
+        if(destinationZone){
+            const grid = destinationZone.querySelector('.slotgrid');
+            const emptySlot = Array.from(grid.children).find(s => s.classList.contains('slot') && s.children.length === 0);
+            if(emptySlot) emptySlot.appendChild(chip);
+            else grid.appendChild(chip); // Fallback
+        }
+      }
+    });
+    gradeAnswers();
+  }
+
+  // --- Event Listeners for Buttons ---
+  btnCheck.addEventListener('click', gradeAnswers);
+  btnReset.addEventListener('click', populate);
+  btnShow.addEventListener('click', showSolution);
+
+  // --- Initial Setup ---
+  populate();
+})();
+</script>
+</body>
+</html>

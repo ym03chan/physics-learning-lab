@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cooling and Heat Retention Experiment</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#5D5CDE',
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        .thermometer {
+            width: 30px;
+            border-radius: 30px;
+            overflow: hidden;
+            background-color: #f3f4f6;
+            position: relative;
+        }
+        
+        .thermometer-liquid {
+            background: linear-gradient(to top, #f87171, #ef4444);
+            width: 100%;
+            transition: height 0.5s ease-out;
+            position: absolute;
+            bottom: 0;
+            border-radius: 0 0 30px 30px;
+        }
+        
+        .thermometer-marks {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 10px 0;
+        }
+        
+        .thermometer-mark {
+            width: 10px;
+            height: 1px;
+            background-color: rgba(0, 0, 0, 0.2);
+            margin-left: 30px;
+        }
+        
+        .thermometer-mark-text {
+            position: absolute;
+            left: 45px;
+            font-size: 12px;
+            transform: translateY(-50%);
+        }
+        
+        .material-container {
+            position: relative;
+            width: 150px;
+            height: 200px;
+            border-radius: 10px;
+            overflow: hidden;
+            transition: background-color 0.5s;
+        }
+
+        .material-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            background: radial-gradient(circle, rgba(255,170,0,0.4) 0%, rgba(255,0,0,0) 70%);
+            transition: opacity 0.5s;
+        }
+        
+        .steam {
+            position: absolute;
+            top: -20px;
+            left: 0;
+            width: 100%;
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .steam-particle {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            animation: steam-rise 2s ease-out infinite;
+        }
+        
+        @keyframes steam-rise {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-100px) scale(2);
+                opacity: 0;
+            }
+        }
+        
+        .heater {
+            width: 150px;
+            height: 30px;
+            border-radius: 5px;
+            background: #6b7280;
+            position: relative;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+        
+        .heater-glow {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to right, #f87171, #ef4444);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .dark .thermometer {
+            background-color: #374151;
+        }
+        
+        .dark .thermometer-mark {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Add responsive styles */
+        @media (max-width: 768px) {
+            .experiment-container {
+                flex-direction: column;
+            }
+            
+            .experiment-controls, .experiment-visualization {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body class="transition-colors duration-300">
+    <div class="min-h-screen p-4 bg-white dark:bg-gray-900 dark:text-white">
+        <div class="max-w-6xl mx-auto">
+            <h1 class="text-3xl font-bold text-center mb-6">Cooling and Heat Retention Experiment</h1>
+            
+            <div class="flex flex-col lg:flex-row gap-8 experiment-container">
+                <!-- Left side - Controls -->
+                <div class="w-full lg:w-1/3 experiment-controls">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                        <h2 class="text-xl font-semibold mb-4">Experiment Controls</h2>
+                        
+                        <!-- Material Selection -->
+                        <div class="mb-4">
+                            <label for="material" class="block text-sm font-medium mb-2">Select Material:</label>
+                            <select id="material" class="w-full p-2 border rounded text-base dark:bg-gray-700 dark:border-gray-600">
+                                <option value="water">Water (c = 4184 J/kg·°C)</option>
+                                <option value="iron">Iron (c = 450 J/kg·°C)</option>
+                                <option value="aluminum">Aluminum (c = 900 J/kg·°C)</option>
+                                <option value="sand">Sand (c = 830 J/kg·°C)</option>
+                            </select>
+                        </div>
+                        
+                        <!-- Temperature Control -->
+                        <div class="mb-6">
+                            <label for="targetTemp" class="block text-sm font-medium mb-2">
+                                Target Temperature: <span id="targetTempDisplay">80</span>°C
+                            </label>
+                            <input type="range" id="targetTemp" min="30" max="100" value="80" 
+                                class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700">
+                        </div>
+                        
+                        <!-- Ambient Temperature Control -->
+                        <div class="mb-6">
+                            <label for="ambientTemp" class="block text-sm font-medium mb-2">
+                                Ambient Temperature: <span id="ambientTempDisplay">25</span>°C
+                            </label>
+                            <input type="range" id="ambientTemp" min="5" max="35" value="25" 
+                                class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer dark:bg-gray-700">
+                        </div>
+
+                        <!-- Current Status -->
+                        <div class="p-3 mb-6 bg-gray-100 dark:bg-gray-700 rounded-lg">
+                            <p class="text-sm mb-1">Current Temperature: <span id="currentTemp" class="font-bold">25.0</span>°C</p>
+                            <p class="text-sm mb-1">Heating/Cooling Status: <span id="statusText" class="font-bold">Ready</span></p>
+                            <p class="text-sm">Elapsed Time: <span id="elapsedTime" class="font-bold">0</span> seconds</p>
+                        </div>
+                        
+                        <!-- Buttons -->
+                        <div class="flex flex-wrap gap-2">
+                            <button id="startHeatingBtn" class="px-4 py-2 bg-primary text-white rounded hover:bg-opacity-90 transition-colors">
+                                Start Heating
+                            </button>
+                            <button id="startCoolingBtn" class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-opacity-90 transition-colors disabled:opacity-50" disabled>
+                                Start Cooling
+                            </button>
+                            <button id="resetBtn" class="px-4 py-2 bg-gray-300 dark:bg-gray-600 text-gray-800 dark:text-white rounded hover:bg-opacity-90 transition-colors">
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right side - Visualization -->
+                <div class="w-full lg:w-2/3 experiment-visualization">
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6 mb-4">
+                        <h2 class="text-xl font-semibold mb-4">Visualization</h2>
+                        
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-8 mb-8">
+                            <!-- Material Container -->
+                            <div class="flex flex-col items-center">
+                                <div id="materialContainer" class="material-container bg-blue-400 dark:bg-blue-600 border-2 border-gray-300 dark:border-gray-700">
+                                    <div class="material-glow" id="materialGlow"></div>
+                                    <div class="steam" id="steam"></div>
+                                </div>
+                                <div class="heater mt-2">
+                                    <div class="heater-glow" id="heaterGlow"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Thermometer -->
+                            <div class="flex items-center justify-center h-[270px]">
+                                <div class="thermometer h-[250px] border border-gray-300 dark:border-gray-600">
+                                    <div class="thermometer-liquid" id="thermometerLiquid" style="height: 0%"></div>
+                                    <div class="thermometer-marks">
+                                        <div class="thermometer-mark" style="transform: translateY(0%)">
+                                            <span class="thermometer-mark-text">100°C</span>
+                                        </div>
+                                        <div class="thermometer-mark" style="transform: translateY(0%)">
+                                            <span class="thermometer-mark-text">80°C</span>
+                                        </div>
+                                        <div class="thermometer-mark" style="transform: translateY(0%)">
+                                            <span class="thermometer-mark-text">60°C</span>
+                                        </div>
+                                        <div class="thermometer-mark" style="transform: translateY(0%)">
+                                            <span class="thermometer-mark-text">40°C</span>
+                                        </div>
+                                        <div class="thermometer-mark" style="transform: translateY(0%)">
+                                            <span class="thermometer-mark-text">20°C</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Graph -->
+                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                        <h2 class="text-xl font-semibold mb-4">Temperature vs. Time</h2>
+                        <div class="h-[300px]">
+                            <canvas id="tempGraph"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Educational Info Box -->
+            <div class="mt-8 bg-white dark:bg-gray-800 rounded-lg shadow-md p-6">
+                <h2 class="text-xl font-semibold mb-4">Educational Information</h2>
+                <div class="text-sm space-y-2">
+                    <p><strong>Specific Heat Capacity</strong> determines how much energy is needed to raise the temperature of 1 kg of a material by 1°C.</p>
+                    <p><strong>High Specific Heat</strong> (like water) means the material retains heat longer and cools slowly.</p>
+                    <p><strong>Low Specific Heat</strong> (like metals) means the material heats up and cools down quickly.</p>
+                    <p>The cooling process follows <strong>Newton's Law of Cooling</strong>: the rate of cooling is proportional to the temperature difference between the object and its surroundings.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Initialize dark mode
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.classList.add('dark');
+        }
+        
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+            if (event.matches) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
+            }
+        });
+        
+        // Define material properties
+        const materials = {
+            water: { 
+                specificHeat: 4184, 
+                color: {
+                    light: 'bg-blue-400',
+                    dark: 'bg-blue-600'
+                },
+                label: 'Water',
+                coolingRate: 0.0003 // k value for Newton's Law of Cooling
+            },
+            iron: { 
+                specificHeat: 450, 
+                color: {
+                    light: 'bg-gray-500',
+                    dark: 'bg-gray-600'
+                },
+                label: 'Iron',
+                coolingRate: 0.0025 // Much faster cooling than water
+            },
+            aluminum: { 
+                specificHeat: 900, 
+                color: {
+                    light: 'bg-gray-300',
+                    dark: 'bg-gray-400'
+                },
+                label: 'Aluminum',
+                coolingRate: 0.0015 // Faster than water, slower than iron
+            },
+            sand: { 
+                specificHeat: 830, 
+                color: {
+                    light: 'bg-yellow-300',
+                    dark: 'bg-yellow-500'
+                },
+                label: 'Sand',
+                coolingRate: 0.0017 // Similar to aluminum
+            }
+        };
+        
+        // Get DOM elements
+        const materialSelect = document.getElementById('material');
+        const materialContainer = document.getElementById('materialContainer');
+        const materialGlow = document.getElementById('materialGlow');
+        const steam = document.getElementById('steam');
+        const thermometerLiquid = document.getElementById('thermometerLiquid');
+        const targetTempSlider = document.getElementById('targetTemp');
+        const targetTempDisplay = document.getElementById('targetTempDisplay');
+        const ambientTempSlider = document.getElementById('ambientTemp');
+        const ambientTempDisplay = document.getElementById('ambientTempDisplay');
+        const currentTempDisplay = document.getElementById('currentTemp');
+        const statusTextDisplay = document.getElementById('statusText');
+        const elapsedTimeDisplay = document.getElementById('elapsedTime');
+        const startHeatingBtn = document.getElementById('startHeatingBtn');
+        const startCoolingBtn = document.getElementById('startCoolingBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const heaterGlow = document.getElementById('heaterGlow');
+        
+        // Initialize state
+        let currentMaterial = 'water';
+        let currentTemp = parseFloat(ambientTempSlider.value);
+        let targetTemp = parseFloat(targetTempSlider.value);
+        let ambientTemp = parseFloat(ambientTempSlider.value);
+        let heatingActive = false;
+        let coolingActive = false;
+        let simulationInterval;
+        let startTime = 0;
+        let elapsedTime = 0;
+        
+        // Setup Chart.js
+        const ctx = document.getElementById('tempGraph').getContext('2d');
+        const tempChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [0],
+                datasets: [{
+                    label: 'Temperature (°C)',
+                    data: [ambientTemp],
+                    borderColor: '#5D5CDE',
+                    backgroundColor: 'rgba(93, 92, 222, 0.1)',
+                    tension: 0.4,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Time (seconds)'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Temperature (°C)'
+                        },
+                        min: 0,
+                        max: 120
+                    }
+                },
+                animation: {
+                    duration: 0 // Disable animations for better performance
+                },
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                }
+            }
+        });
+        
+        // Set up steam particles
+        function createSteamParticles() {
+            steam.innerHTML = '';
+            for (let i = 0; i < 15; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('steam-particle');
+                particle.style.width = `${Math.random() * 10 + 5}px`;
+                particle.style.height = `${Math.random() * 10 + 5}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.animationDelay = `${Math.random() * 2}s`;
+                particle.style.animationDuration = `${Math.random() * 2 + 1}s`;
+                steam.appendChild(particle);
+            }
+        }
+        createSteamParticles();
+        
+        // Update UI based on selected material
+        function updateMaterialUI() {
+            const isDarkMode = document.documentElement.classList.contains('dark');
+            const material = materials[currentMaterial];
+            
+            // Remove all background classes
+            materialContainer.className = 'material-container border-2 border-gray-300 dark:border-gray-700';
+            
+            // Add the appropriate background color
+            materialContainer.classList.add(isDarkMode ? material.color.dark : material.color.light);
+            
+            updateTemperatureDisplay();
+        }
+        
+        function updateTemperatureDisplay() {
+            // Update thermometer
+            const tempRange = 100 - 0; // 0°C to 100°C range
+            const tempPercent = ((currentTemp - 0) / tempRange) * 100;
+            thermometerLiquid.style.height = `${Math.min(Math.max(tempPercent, 0), 100)}%`;
+            
+            // Update temperature display
+            currentTempDisplay.textContent = currentTemp.toFixed(1);
+            
+            // Update material visual effects based on temperature
+            const heatRatio = (currentTemp - ambientTemp) / (100 - ambientTemp);
+            materialGlow.style.opacity = Math.max(heatRatio - 0.2, 0);
+            
+            // Show steam only for water and only when hot
+            if (currentMaterial === 'water' && currentTemp > 60) {
+                steam.style.opacity = (currentTemp - 60) / 40; // Gradually show steam above 60°C
+            } else {
+                steam.style.opacity = 0;
+            }
+        }
+        
+        // Update the chart with new data
+        function updateChart(time, temp) {
+            // Only add data point every second to avoid too many points
+            if (Math.floor(time) > tempChart.data.labels.length - 1) {
+                tempChart.data.labels.push(Math.floor(time));
+                tempChart.data.datasets[0].data.push(temp);
+                tempChart.update();
+            }
+        }
+        
+        // Reset the chart
+        function resetChart() {
+            tempChart.data.labels = [0];
+            tempChart.data.datasets[0].data = [currentTemp];
+            tempChart.update();
+        }
+        
+        // Simulation functions
+        function startHeating() {
+            if (heatingActive) return;
+            
+            heatingActive = true;
+            coolingActive = false;
+            startTime = Date.now();
+            elapsedTime = 0;
+            
+            statusTextDisplay.textContent = 'Heating';
+            startHeatingBtn.disabled = true;
+            startCoolingBtn.disabled = true;
+            
+            // Show heater glow
+            heaterGlow.style.opacity = 1;
+            
+            resetChart();
+            
+            simulationInterval = setInterval(() => {
+                const now = Date.now();
+                elapsedTime = (now - startTime) / 1000; // elapsed time in seconds
+                elapsedTimeDisplay.textContent = Math.floor(elapsedTime);
+                
+                // Simulate heating - faster at first, slower as it approaches target
+                const tempDiff = targetTemp - currentTemp;
+                if (tempDiff > 0.1) {
+                    // Heating rate is faster for low specific heat materials
+                    const heatingRate = 0.03 * (4184 / materials[currentMaterial].specificHeat);
+                    currentTemp += Math.min(tempDiff * 0.05, heatingRate);
+                    updateTemperatureDisplay();
+                    updateChart(elapsedTime, currentTemp);
+                } else {
+                    // Target temperature reached
+                    currentTemp = targetTemp;
+                    updateTemperatureDisplay();
+                    updateChart(elapsedTime, currentTemp);
+                    clearInterval(simulationInterval);
+                    
+                    heatingActive = false;
+                    startHeatingBtn.disabled = false;
+                    startCoolingBtn.disabled = false;
+                    statusTextDisplay.textContent = 'Ready to Cool';
+                }
+            }, 100);
+        }
+        
+        function startCooling() {
+            if (coolingActive) return;
+            
+            coolingActive = true;
+            heatingActive = false;
+            startTime = Date.now();
+            elapsedTime = 0;
+            
+            statusTextDisplay.textContent = 'Cooling';
+            startHeatingBtn.disabled = true;
+            startCoolingBtn.disabled = true;
+            
+            // Hide heater glow
+            heaterGlow.style.opacity = 0;
+            
+            resetChart();
+            
+            const initialTemp = currentTemp;
+            const coolingRate = materials[currentMaterial].coolingRate;
+            
+            simulationInterval = setInterval(() => {
+                const now = Date.now();
+                elapsedTime = (now - startTime) / 1000; // elapsed time in seconds
+                elapsedTimeDisplay.textContent = Math.floor(elapsedTime);
+                
+                // Newton's Law of Cooling: T = T_ambient + (T_initial - T_ambient) * e^(-kt)
+                currentTemp = ambientTemp + (initialTemp - ambientTemp) * Math.exp(-coolingRate * elapsedTime);
+                
+                updateTemperatureDisplay();
+                updateChart(elapsedTime, currentTemp);
+                
+                // Stop if we've reached ambient temperature or after 5 minutes simulation time
+                if (Math.abs(currentTemp - ambientTemp) < 0.5 || elapsedTime > 300) {
+                    clearInterval(simulationInterval);
+                    coolingActive = false;
+                    startHeatingBtn.disabled = false;
+                    startCoolingBtn.disabled = false;
+                    statusTextDisplay.textContent = 'Cooling Complete';
+                }
+            }, 100);
+        }
+        
+        function resetSimulation() {
+            clearInterval(simulationInterval);
+            heatingActive = false;
+            coolingActive = false;
+            currentTemp = ambientTemp;
+            elapsedTime = 0;
+            elapsedTimeDisplay.textContent = '0';
+            
+            startHeatingBtn.disabled = false;
+            startCoolingBtn.disabled = false;
+            statusTextDisplay.textContent = 'Ready';
+            
+            heaterGlow.style.opacity = 0;
+            
+            updateTemperatureDisplay();
+            resetChart();
+        }
+        
+        // Event listeners
+        materialSelect.addEventListener('change', () => {
+            currentMaterial = materialSelect.value;
+            updateMaterialUI();
+        });
+        
+        targetTempSlider.addEventListener('input', () => {
+            targetTemp = parseFloat(targetTempSlider.value);
+            targetTempDisplay.textContent = targetTemp;
+        });
+        
+        ambientTempSlider.addEventListener('input', () => {
+            ambientTemp = parseFloat(ambientTempSlider.value);
+            ambientTempDisplay.textContent = ambientTemp;
+            
+            // If not in simulation, update current temperature to match ambient
+            if (!heatingActive && !coolingActive) {
+                currentTemp = ambientTemp;
+                updateTemperatureDisplay();
+                resetChart();
+            }
+        });
+        
+        startHeatingBtn.addEventListener('click', startHeating);
+        startCoolingBtn.addEventListener('click', startCooling);
+        resetBtn.addEventListener('click', resetSimulation);
+        
+        // Initialize
+        updateMaterialUI();
+    </script>
+</body>
+</html>
