@@ -1,0 +1,85 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>Gravitation · Physics Learning Lab</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eff4f9;color:#152f4c;font:16px/1.48 system-ui,sans-serif}body:not(.zh) [lang=zh-Hant],.zh [lang=en]{display:none}main{max-width:840px;margin:auto;padding:18px}nav,aside,.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}nav a{margin-right:auto}a{color:#1756a2;font-weight:650;text-decoration:none}header,section{border-radius:17px;padding:21px 25px;margin-top:14px;background:white;border:1px solid #dce5ef}header{background:#102c49;color:white}header b{color:#89e2d8}h1,h2,p{margin:5px 0 10px}h1{font-size:30px}h2{font-size:19px}button,.go,summary{font:600 15px system-ui;cursor:pointer;border:1px solid #cfdeed;border-radius:10px;padding:11px 14px;color:#154e8a;background:#fff}.go,#check{background:#1458b2;color:white;border:0;display:inline-block}textarea,input{width:100%;font:inherit;color:inherit;padding:8px;background:#f7fafd;border:1px solid #b4c9dd;border-radius:7px}textarea{resize:vertical;display:block}table{border-collapse:collapse;width:100%;margin:12px 0;table-layout:fixed}th{font-size:14px}td,th{padding:4px;text-align:center}td input{text-align:center;min-width:0}input.bad{border:2px solid #bb4715;background:#fff4ea}input.ok{border-color:#088165}output{display:block;color:#125a55;font-weight:600;margin:8px 0}details{margin-top:12px}small{color:#4a647d}svg{display:block;width:100%;background:#102c49;border-radius:12px;margin:12px 0}button[aria-pressed=true]{background:#12685d;color:white} @media(max-width:540px){main{padding:9px}section,header{padding:14px}td,th{padding:2px;font-size:12px}input{padding:7px 0;font-size:16px}}
+@media print{@page{size:A4;margin:10mm}body,header{background:white;color:black;font-size:10pt}header b{color:black}main{padding:0}nav,details,button,.go,output,aside,svg{display:none!important}header,section{margin-top:4px;padding:7px 11px;break-inside:avoid}h1{font-size:16pt}h2{font-size:12pt}textarea{height:46px}td,th,input{padding:2px}input{height:24px}table,p,h2{margin:4px 0}}
+</style><body><main><nav><a href="index.html#mechanics">← <span lang="en">Physics</span><span lang="zh-Hant">物理</span></a><button id=langBtn><span lang="en">繁中</span><span lang="zh-Hant">English</span></button><button onclick="print()"><span lang="en">Print</span><span lang="zh-Hant">列印</span></button></nav>
+<header><b><span lang="en">Gravitation</span><span lang="zh-Hant">萬有引力</span> · 15–20 <span lang="en">min</span><span lang="zh-Hant">分鐘</span></b><h1><span lang="en">Orbit Master</span><span lang="zh-Hant">軌道大師</span></h1><span lang="en">Work in pairs. Switch roles halfway through.</span><span lang="zh-Hant">二人一組，中途交換操作和記錄的角色。</span></header>
+<section><h2>01　<span lang="en">Predict</span><span lang="zh-Hant">預測</span></h2><p><span lang="en">Launch from the same point at the same angle. Will a faster shuttle pass closer to Luna or farther away? Sketch two paths first.</span><span lang="zh-Hant">從相同位置以相同角度發射。較快的飛船會更接近還是更遠離月球？先畫出兩條預測路徑。</span></p><textarea id="Prediction" aria-label="Prediction" rows="2"></textarea></section>
+<section><h2>02　<span lang="en">Test and record</span><span lang="zh-Hant">測試與記錄</span></h2><p><span lang="en">Run each speed below. The direction is fixed at 8° above horizontal. Record the minimum distance from Luna’s centre, then subtract its radius of 0.58 u to find the clearance. Here u is a game length unit.</span><span lang="zh-Hant">逐一測試以下速率。發射方向固定為水平向上 8°。記錄與月心的最短距離，減去月球半徑 0.58 u，求出距月面的最近距離。u 是遊戲的長度單位。</span></p>
+<small><span lang="en">Mission 01 gravity model with docking disabled. Dots mark the closest point to Luna. Each launch uses the same starting point.</span><span lang="zh-Hant">採用任務一的重力模型，停用停靠功能。圓點標示最接近月心的位置。每次起點相同。</span></small><aside><button data-v="1.5">1.5 u/s</button><button data-v="2">2 u/s</button><button data-v="3">3 u/s</button><button data-v="4">4 u/s</button></aside><svg role="img" aria-label="Luna and Earth with flight paths" viewBox="-6 -4 13 8"><circle cx=".1" cy="1.15" r=".58" fill="#cad6e1"/><circle cx="2.7" cy="-2.65" r=".38" fill="#56baf6"/><circle cx="-5.4" cy=".4" r=".1" fill="white"/><g fill="white" font-size=".38"><text x="-.3" y="2.23">Luna</text><text x="3.25" y="-2.5">Earth</text></g><g id="paths"/></svg><output id="reading" aria-live="polite"></output>
+
+<table><thead><tr><th>v₀ / u s⁻¹</th><th>r min / u</th><th>h min / u</th></tr></thead><tbody><tr><th>1.5</th><td><input aria-label="1.5 · r min / u" id="v0" inputmode="decimal" autocomplete="off"></td><td><input aria-label="1.5 · h min / u" id="v1" inputmode="decimal" autocomplete="off"></td></tr><tr><th>2</th><td><input aria-label="2 · r min / u" id="v2" inputmode="decimal" autocomplete="off"></td><td><input aria-label="2 · h min / u" id="v3" inputmode="decimal" autocomplete="off"></td></tr><tr><th>3</th><td><input aria-label="3 · r min / u" id="v4" inputmode="decimal" autocomplete="off"></td><td><input aria-label="3 · h min / u" id="v5" inputmode="decimal" autocomplete="off"></td></tr><tr><th>4</th><td><input aria-label="4 · r min / u" id="v6" inputmode="decimal" autocomplete="off"></td><td><input aria-label="4 · h min / u" id="v7" inputmode="decimal" autocomplete="off"></td></tr></tbody></table>
+
+<button id=check><span lang="en">Check readings</span><span lang="zh-Hant">核對數據</span></button><output aria-live=polite id=feedback></output>
+<details><summary><span lang="en">Hint</span><span lang="zh-Hant">提示</span></summary><p><span lang="en">Measure from the centre first. Surface clearance is r min − 0.58.</span><span lang="zh-Hant">先量度與月心的距離。離月面距離為 r min − 0.58。</span></p></details></section>
+<section><h2>03　<span lang="en">Explain with evidence</span><span lang="zh-Hant">用證據解釋</span></h2><p><span lang="en">Compare the two extreme speeds using your readings. Does the faster shuttle experience weaker gravitational acceleration at the launch point? Why do the paths differ?</span><span lang="zh-Hant">引用讀數比較最快與最慢的發射。速率較高時，發射點的重力加速度會較小嗎？為甚麼路徑不同？</span></p><textarea id="Evidence" aria-label="Evidence" rows="2"></textarea></section>
+<section><h2>04　<span lang="en">Try a new situation</span><span lang="zh-Hant">延伸應用</span></h2><p><span lang="en">Open Mission 01 in Orbit Master. Try two pulls in the same direction with different lengths. Why might the game’s Closest Pass differ from your table?</span><span lang="zh-Hant">打開軌道大師任務一。沿相同方向拉動兩次，改變拉動距離。為何遊戲的 Closest Pass 可能與表格不同？</span></p><a class="go" target="_blank" rel="noopener" href="orbit-master.html"><span lang="en">Open Orbit Master ↗</span><span lang="zh-Hant">開啟軌道大師 ↗</span></a><textarea id="Application" aria-label="Application" rows="2"></textarea><details><summary><span lang="en">Compare your explanation</span><span lang="zh-Hant">核對解釋</span></summary><p><span lang="en">For these launches the minimum centre distance rises from 0.66 to 1.33 u. Gravity at the start is identical because the positions are identical. The faster shuttle spends less time near Luna and bends less. This trend depends on the launch geometry. The game tracks the nearest body, allows docking and uses manual aiming.</span><span lang="zh-Hant">在這組發射中，與月心的最短距離由 0.66 增至 1.33 u。起點相同，初始重力加速度相同。較快的飛船在月球附近停留較短，偏轉較少。這趨勢取決於發射位置及方向。遊戲記錄與最近天體的距離，並有停靠及手動瞄準。</span></p></details></section>
+</main><script>
+const $=id=>document.getElementById(id),ans=[0.66,0.08,0.92,0.34,1.21,0.63,1.33,0.75],fields=["1.5 · r min / u","1.5 · h min / u","2 · r min / u","2 · h min / u","3 · r min / u","3 · h min / u","4 · r min / u","4 · h min / u"]
+function language(zh){document.body.classList.toggle('zh',zh);document.documentElement.lang=zh?'zh-Hant':'en';$('feedback').textContent=''}
+try{language(localStorage.getItem('lab-lang')==='zh')}catch{}
+$('langBtn').onclick=()=>{let zh=!document.body.classList.contains('zh');language(zh);try{localStorage.setItem('lab-lang',zh?'zh':'en')}catch{}}
+$('check').onclick=()=>{let misses=[];ans.forEach((x,i)=>{let el=$('v'+i),v=el.value.trim().replace('−','-'),ok=v!==''&&Math.abs(Number(v)-x)<=Math.max(.00001,.003*x);el.className=ok?'ok':'bad';el.setAttribute('aria-invalid',!ok);if(!ok)misses.push(fields[i])});let zh=document.body.classList.contains('zh');$('feedback').textContent=misses.length?(zh?'請再核對 ':'Check again: ')+misses.join(', '):(zh?'數據正確。現在用數據解釋。':'All values agree. Now explain your evidence.')}
+document.querySelectorAll('input').forEach(el=>el.oninput=()=>{el.className='';el.removeAttribute('aria-invalid');$('feedback').textContent=''})
+function sourcePosition(source        , time        )      {
+  if (!source.orbit) return source.position;
+  const angle = source.orbit.phase + source.orbit.speed * time;
+  return {
+    x: source.orbit.center.x + Math.cos(angle) * source.orbit.radius,
+    y: source.orbit.center.y + Math.sin(angle) * source.orbit.radius,
+  };
+}
+
+function gravity(position     , mission         , time        )      {
+  let x = 0;
+  let y = 0;
+  for (const source of mission.sources) {
+    const center = sourcePosition(source, time);
+    const dx = center.x - position.x;
+    const dy = center.y - position.y;
+    const distanceSq = Math.max(dx * dx + dy * dy, source.radius * source.radius * 0.72);
+    const distance = Math.sqrt(distanceSq);
+    const force = (0.92 * source.mu) / distanceSq;
+    x += (dx / distance) * force;
+    y += (dy / distance) * force;
+  }
+  return { x, y };
+}
+
+function integrate(state        , mission         , dt        )         {
+  const a = gravity(state, mission, state.time);
+  const x = state.x + state.vx * dt + a.x * dt * dt * 0.5;
+  const y = state.y + state.vy * dt + a.y * dt * dt * 0.5;
+  const b = gravity({ x, y }, mission, state.time + dt);
+  return {
+    x,
+    y,
+    vx: state.vx + (a.x + b.x) * 0.5 * dt,
+    vy: state.vy + (a.y + b.y) * 0.5 * dt,
+    time: state.time + dt,
+  };
+}
+const mission={sources:[{position:{x:.1,y:-1.15},radius:.58,mu:4.5},{position:{x:2.7,y:2.65},radius:.38,mu:1.2}]}
+function trace(v,a=8){
+let r=a*Math.PI/180,f={x:-5.4,y:-.4,vx:v*Math.cos(r),vy:v*Math.sin(r),time:0},path=[],min=99,hit=false,near
+for(let i=0;i<9000;i++){
+let d=Math.hypot(f.x-.1,f.y+1.15)
+if(d<min){min=d;near=f}
+if(i%10===0)path.push(f)
+if(d<=.58){hit=true;break}
+if(Math.hypot(f.x-2.7,f.y-2.65)<=.38||Math.abs(f.x)>8.2||Math.abs(f.y)>5.1)break
+f=integrate(f,mission,.002)
+}
+return {min,hit,near,path}}
+const runs=new Map()
+document.querySelectorAll('[data-v]').forEach(btn=>btn.onclick=()=>{
+let v=+btn.dataset.v,t=trace(v)
+runs.set(v,t)
+document.querySelectorAll('[data-v]').forEach(b=>b.setAttribute('aria-pressed',b===btn))
+$('paths').innerHTML=[...runs].map(([speed,{near,path}])=>{
+let color=speed===v?'#ffc657':'#82b3d9'
+return '<polyline fill="none" stroke="'+color+'" stroke-width=".043" points="'+path.map(p=>p.x.toFixed(3)+','+(-p.y).toFixed(3)).join(' ')+'"/><circle cx="'+near.x+'" cy="'+(-near.y)+'" r=".09" fill="'+color+'"/>'
+}).join('')
+$('reading').innerHTML='<span lang="en">Gold path</span><span lang="zh-Hant">金色路徑</span> · '+v+' u/s → r min = '+t.min.toFixed(2)+' u'
+})
+
+</script></body></html>
