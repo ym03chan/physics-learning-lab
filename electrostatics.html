@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Electrostatics lab · 5AB Physics</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ee;color:#192e30;font:16px/1.5 system-ui,sans-serif}main{max-width:1250px;margin:auto;padding:clamp(14px,3vw,42px)}header{border-bottom:2px solid #244547;margin-bottom:20px}small{font-weight:700;letter-spacing:.12em;color:#416260}h1,h2,h3,p{margin:0 0 .5em}h1{font:normal clamp(36px,5vw,64px)/1.15 Georgia,serif;margin:.12em 0 .25em}h2{font:normal 26px Georgia,serif}h3{font-size:17px}.layout{display:grid;grid-template-columns:minmax(225px,280px) minmax(0,1fr);gap:18px}.panel,article{background:#fffefa;border:1px solid #c9d3cd;border-radius:12px;padding:18px;margin-bottom:12px}label{display:block;font-weight:600;margin:8px 0}select,button,textarea{font:inherit;color:inherit;border:1px solid #93aaa3;background:white;border-radius:7px;padding:8px;min-height:44px}select,textarea{width:100%}button{cursor:pointer}button:hover{background:#ecf3ee}input[type=range]{width:100%;height:32px;accent-color:#147367;margin:0}output{float:right;color:#126458;font-variant-numeric:tabular-nums}.check{display:flex;gap:8px;align-items:center;min-height:44px;margin:0}.check input{width:20px;height:20px}.graphs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px}.graphs article{padding:12px;min-width:0}svg{display:block;width:100%;background:#f4f8f4;border-radius:7px}figcaption,.note{font-size:14px;color:#465f5b;margin-top:8px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:5px;border-bottom:1px solid #dce6df}td:first-child,th:first-child{text-align:left}section[hidden]{display:none}.scroll{overflow-x:auto}button.primary{background:#19695e;color:white} @media(max-width:730px){.layout{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:10px}.panel{margin-bottom:8px}}
+</style><main><header><small>5AB PHYSICS · ELECTRICITY</small><h1>Electrostatics lab</h1><p>Find the field at the probe. Then use its charge to predict the force.</p></header>
+<div class="layout"><aside class="controls"><div class="panel"><label>Experiment<select id="preset"><option>Single point charge</option><option>Two opposite charges</option><option>Symmetric equal charges</option><option>Three sources</option><option>3–4–5 triangle</option><option>Parallel plates</option></select></label><label>Display<select id="view"><option>Compare</option><option>Electric field</option><option>Force</option></select></label><button id="reset">Reset experiment</button></div><div class="panel"><h2>Adjust setup</h2><label>Edit object<select id="object"></select></label><div id="sliders"></div></div><div class="panel"><label class="check"><input type="checkbox" id="parts" checked>Individual vectors</label><label class="check"><input type="checkbox" id="resolve" checked>Resolve resultant</label><label class="check"><input type="checkbox" id="predict">Prediction mode</label></div></aside>
+<div><section class="panel" hidden id="challenge"><h2>Make a prediction</h2><label for="guess">Which way do E and F point? Give the signs of their components.</label><textarea id="guess" rows="2"></textarea><button class="primary" id="reveal" disabled>Check my prediction</button></section><div class="graphs" id="graphs"></div><section class="panel" id="working"></section></div></div></main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), K=9e9;
+const configs=[
+ [[-30,0,4]], [[-30,0,4],[30,0,-4]], [[-30,0,4],[30,0,4]],
+ [[-30,-10,4],[30,-10,-3],[0,30,2]], [[-20,-15,4],[20,-15,2]], []];
+let p,sources,voltage,gap,revealed;
+const plates=()=>el('preset').selectedIndex===5;
+function reset(){
+ const i=el('preset').selectedIndex;
+ sources=configs[i].map(([x,y,q])=>({x,y,q}));p={x:i===4?20:0,y:i===4?15:0,q:-2};gap=60;voltage=120;
+ el('object').innerHTML=['Probe',...sources.map((_,j)=>'Source '+(j+1)),...(plates()?['Plates']:[])].map(t=>'<option>'+t+'</option>').join('');
+ controls();changed();
+}
+function changed(){revealed=false;el('guess').value='';el('reveal').disabled=true;draw()}
+function controls(){
+ const i=el('object').selectedIndex, plateEdit=plates()&&i===1;
+ const obj=i===0?p:sources[i-1], box=el('sliders');box.replaceChildren();
+ function slider(label,min,max,value,unit,apply){
+ const row=document.createElement('label'), out=document.createElement('output'), input=document.createElement('input');
+ row.append(label,out,input);input.type='range';input.min=min;input.max=max;input.value=value;input.setAttribute('aria-label',label);out.value=value+' '+unit;
+ input.oninput=()=>{const v=Number(input.value);out.value=v+' '+unit;apply(v);changed()};box.append(row)}
+ if(plateEdit){slider('Left minus right voltage',-240,240,voltage,'V',v=>voltage=v);slider('Plate separation',10,90,gap,'cm',v=>{gap=v;p.x=Math.max(-xLimit(),Math.min(xLimit(),p.x))});return}
+ slider('Charge',-10,10,obj.q,'μC',v=>obj.q=v);slider('Horizontal position',-xLimit(),xLimit(),obj.x,'cm',v=>obj.x=v);slider('Vertical position',-40,40,obj.y,'cm',v=>obj.y=v);
+}
+function xLimit(){return plates()?Math.ceil(gap/2)-1:50}
+function field(s,p){const dx=(p.x-s.x)/100,dy=(p.y-s.y)/100,r=Math.hypot(dx,dy);
+ if(!s.q)return [0,0];if(!r)return null;
+ const a=K*s.q*1e-6/r**3;return [a*dx,a*dy]}
+const length=v=>Math.hypot(...v),sum=v=>v.reduce(([x,y],[a,b])=>[x+a,y+b],[0,0]);
+const fmt=n=>n===0?'0':Math.abs(n)>=10000||Math.abs(n)<.001?n.toExponential(2):String(Number(n.toPrecision(4)));
+const signed=n=>(n>0?'+':'')+fmt(n);
+const X=x=>240+3*x,Y=y=>195-3*y;
+function line(x,y,a,b,color,width=1,dash=''){return '<line x1="'+x+'" y1="'+y+'" x2="'+a+'" y2="'+b+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+dash+'"/>'}
+function txt(x,y,t,color='#375652',size=13){return '<text x="'+x+'" y="'+y+'" fill="'+color+'" font-family="system-ui" font-size="'+size+'" text-anchor="middle">'+t+'</text>'}
+function arrow(x,y,dx,dy,color,width,dashed=false){
+ const l=Math.hypot(dx,dy);if(!l)return '';const ux=dx/l,uy=dy/l,h=Math.min(9,l*.45),a=x+dx,b=y+dy,c=a-h*ux,d=b-h*uy;
+ return line(x,y,c,d,color,width,dashed?'5 3':'')+'<polygon fill="'+color+'" points="'+[[a,b],[c-h*.43*uy,d+h*.43*ux],[c+h*.43*uy,d-h*.43*ux]].map(v=>v.join(',')).join(' ')+'"/>'}
+function graph(force,vectors,hide){
+ const name=force?'Force on probe':'Field at probe',unit=force?'N':'N/C',color=force?'#ae5c12':'#007967',px=X(p.x),py=Y(p.y);
+ let g='',caption='Grid spacing 10 cm. Right is +x and up is +y.';
+ for(let x=-70;x<=70;x+=10)g+=line(X(x),12,X(x),378,x?'#d9e4dc':'#8aa59b');
+ for(let y=-60;y<=60;y+=10)g+=line(12,Y(y),468,Y(y),y?'#d9e4dc':'#8aa59b');
+ g+=txt(454,187,'+x')+txt(254,18,'+y');
+ if(plates()){for(const sign of [-1,1]){const x=X(sign*gap/2),pol=Math.sign(-sign*voltage);g+=line(x,19,x,372,pol>0?'#ba5045':pol<0?'#4269aa':'#687775',7)+txt(x,15,pol>0?'+':pol<0?'−':'0')}}
+ if(el('preset').selectedIndex===4){const [a,b]=sources;g+='<polygon points="'+[a,b,p].map(t=>X(t.x)+','+Y(t.y)).join(' ')+'" fill="none" stroke="#85968b" stroke-dasharray="5 4"/>'}
+ sources.forEach((s,i)=>{const x=X(s.x),y=Y(s.y);g+='<circle cx="'+x+'" cy="'+y+'" r="11" fill="'+(s.q>0?'#b64f45':s.q<0?'#4269aa':'#657575')+'"/>'+txt(x,y+5,s.q>0?'+':s.q<0?'−':'0','white',16)+txt(x,y+25,'Q'+(i+1))});
+ if(!hide&&vectors){const vs=vectors.map(v=>v.map(a=>force?a*p.q*1e-6:a)),net=sum(vs);
+ const individual=el('parts').checked&&vs.length>1,visible=individual?[net,...vs]:[net];
+ const max=Math.max(...visible.map(length)),scale=max?65/max:1;
+ if(el('resolve').checked){const dx=net[0]*scale,dy=-net[1]*scale;g+=arrow(px,py,dx,0,'#687875',1.4,true)+arrow(px+dx,py,0,dy,'#687875',1.4,true)}
+ if(individual)vs.forEach((v,i)=>g+=arrow(px,py,v[0]*scale,-v[1]*scale,['#8764a1','#4d78a7','#a77752'][i],2,true));
+ g+=arrow(px,py,net[0]*scale,-net[1]*scale,color,3);
+ caption+=' '+(max?'One grid square = '+fmt(30/scale)+' '+unit+'. ':'')+'Net magnitude '+fmt(length(net))+' '+unit+'.'+(individual?' Dashed sources in table colours.':'');
+ }
+ g+='<circle cx="'+px+'" cy="'+py+'" r="4" fill="#142e32" stroke="white"/>'+txt(px,py-12,'P');
+ return '<article><h2 style="color:'+color+'">'+name+'</h2><svg role="img" aria-label="'+name+' diagram" viewBox="0 0 480 390">'+g+'</svg><div class="note">'+caption+'</div></article>'}
+function draw(){
+ const hide=el('predict').checked&&!revealed;el('challenge').hidden=!el('predict').checked;el('reveal').textContent=revealed?'Try again':'Check my prediction';
+ const vs=plates()?[[voltage/(gap/100),0]]:sources.map(s=>field(s,p)),valid=vs.every(Boolean);
+ el('graphs').innerHTML=[false,true].filter(f=>el('view').selectedIndex!== (f?1:2)).map(f=>graph(f,valid?vs:null,hide)).join('');
+ const w=el('working');w.hidden=hide;if(hide){w.innerHTML='';return}
+ if(!valid){w.innerHTML='<h2>Undefined at the source</h2>Move the probe away from the non-zero point charge to evaluate the field and force.';return}
+ const net=sum(vs), factor=p.q*1e-6;
+ let rows=[...vs,net].map((v,i)=>'<tr><th style="color:'+(['#8764a1','#4d78a7','#a77752'][i]||'#192e30')+'">'+(i===vs.length?'Net':plates()?'Plates':'Q'+(i+1))+'</th>'+[...v,...v.map(t=>t*factor)].map(n=>'<td>'+signed(n)+'</td>').join('')+'</tr>').join('');
+ const detail=plates()?'Eₓ = (Vₗ − Vᵣ)/d = '+voltage+' / '+fmt(gap/100)+' = '+signed(net[0])+' N/C. The probe stays between ideal plates. Edge effects are neglected.':sources.map((s,i)=>{const dx=(p.x-s.x)/100,dy=(p.y-s.y)/100,r=Math.hypot(dx,dy);return 'Q'+(i+1)+' ('+signed(s.q)+' μC) · Δr = ('+signed(dx)+', '+signed(dy)+') m · r = '+fmt(r)+' m · |E| = '+fmt(length(vs[i]))+' N/C'+(s.q?' · '+(s.q>0?'away from':'toward')+' Q'+(i+1):'')+'.'}).join('<br>');
+ w.innerHTML='<h2>Signed components</h2><p>Probe P at ('+p.x+', '+p.y+') cm · q = '+signed(p.q)+' μC</p><div class="scroll"><table><tr><th>Source</th><th>Eₓ (N/C)</th><th>Eᵧ (N/C)</th><th>Fₓ (N)</th><th>Fᵧ (N)</th></tr>'+rows+'</table></div><h3 style="margin-top:16px">From magnitude to direction</h3><p>'+detail+'</p>'+(!plates()?'<p>For each active source, |E| = k|Q|/r² and (Eₓ, Eᵧ) = kQ(Δx, Δy)/r³. Displacement runs from source to probe. Here k = 9.00 × 10⁹ N m²/C².</p>':'')+'<p>Add the field components separately. Multiply each sum by the signed probe charge in coulombs: <b>F = qE</b>. '+(!length(net)?'The net field and force are zero.':factor<0?'The negative probe feels a force opposite to the field.':factor>0?'The positive probe feels a force along the field.':'The neutral probe experiences zero electric force.')+'</p>';
+}
+el('preset').onchange=el('reset').onclick=reset;el('object').onchange=controls;for(const id of ['view','parts','resolve'])el(id).onchange=draw;el('predict').onchange=changed;
+el('guess').oninput=()=>el('reveal').disabled=!el('guess').value.trim()&&!revealed;
+el('reveal').onclick=()=>{if(revealed)changed();else{revealed=true;draw()}};reset();
+</script></html>

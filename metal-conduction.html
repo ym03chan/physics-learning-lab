@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="An interactive particle-model simulation of conduction in metals and non-metals.">
+    <title>Conduction Lab: Particles and Free Electrons</title>
+    <style>
+        :root {
+            color-scheme: light;
+            --ink: #17324d;
+            --muted: #5f7387;
+            --line: #d6e2ea;
+            --paper: #ffffff;
+            --page: #eef5f7;
+            --blue: #1976a3;
+            --blue-dark: #115979;
+            --green: #16825d;
+            --orange: #e96a35;
+            --orange-dark: #b94a20;
+            --cyan: #0c9fb0;
+            --shadow: 0 18px 50px rgba(28, 64, 83, 0.13);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at 8% 5%, rgba(37, 163, 177, 0.11), transparent 26rem),
+                radial-gradient(circle at 94% 14%, rgba(242, 144, 68, 0.10), transparent 28rem),
+                var(--page);
+            font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button,
+        select {
+            font: inherit;
+        }
+
+        button:focus-visible,
+        select:focus-visible {
+            outline: 3px solid rgba(25, 118, 163, 0.28);
+            outline-offset: 2px;
+        }
+
+        .page-header {
+            width: min(1180px, calc(100% - 32px));
+            margin: 32px auto 18px;
+        }
+
+        .eyebrow {
+            margin: 0 0 8px;
+            color: var(--blue);
+            font-size: 0.78rem;
+            font-weight: 800;
+            letter-spacing: 0.13em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            margin: 0;
+            max-width: 850px;
+            font-size: clamp(1.9rem, 4vw, 3.2rem);
+            line-height: 1.05;
+            letter-spacing: -0.035em;
+        }
+
+        .subtitle {
+            max-width: 820px;
+            margin: 13px 0 0;
+            color: var(--muted);
+            font-size: clamp(1rem, 1.7vw, 1.14rem);
+            line-height: 1.55;
+        }
+
+        .lab {
+            width: min(1180px, calc(100% - 32px));
+            margin: 0 auto 28px;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(203, 218, 228, 0.9);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+        }
+
+        .tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            padding: 10px;
+            background: #e8f0f4;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .tab {
+            min-height: 54px;
+            padding: 11px 16px;
+            color: #496377;
+            background: transparent;
+            border: 0;
+            border-radius: 15px;
+            cursor: pointer;
+            font-weight: 780;
+            line-height: 1.25;
+            transition: background 160ms ease, color 160ms ease, box-shadow 160ms ease;
+        }
+
+        .tab:hover {
+            color: var(--ink);
+            background: rgba(255, 255, 255, 0.58);
+        }
+
+        .tab[aria-selected="true"] {
+            color: var(--blue-dark);
+            background: var(--paper);
+            box-shadow: 0 4px 14px rgba(41, 76, 97, 0.11);
+        }
+
+        .control-panel {
+            padding: 18px 20px;
+            background: #fbfdfe;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .control-panel[hidden] {
+            display: none;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(175px, 1fr)) auto auto;
+            gap: 12px;
+            align-items: end;
+        }
+
+        .bar-controls {
+            grid-template-columns: minmax(200px, 1fr) auto auto;
+        }
+
+        .field {
+            display: grid;
+            gap: 7px;
+        }
+
+        .field label {
+            color: #496377;
+            font-size: 0.76rem;
+            font-weight: 800;
+            letter-spacing: 0.055em;
+            text-transform: uppercase;
+        }
+
+        select {
+            width: 100%;
+            min-height: 46px;
+            padding: 0 42px 0 13px;
+            color: var(--ink);
+            background: #fff;
+            border: 1px solid #bfd0db;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 680;
+        }
+
+        .action {
+            min-height: 46px;
+            padding: 0 18px;
+            border: 0;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: 800;
+            transition: transform 140ms ease, filter 140ms ease, opacity 140ms ease;
+        }
+
+        .action:hover:not(:disabled) {
+            filter: brightness(0.96);
+            transform: translateY(-1px);
+        }
+
+        .action:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .action:disabled {
+            cursor: wait;
+            opacity: 0.58;
+        }
+
+        .primary {
+            color: #fff;
+            background: var(--green);
+            box-shadow: 0 7px 16px rgba(22, 130, 93, 0.18);
+        }
+
+        .secondary {
+            color: #3d596c;
+            background: #e6eef2;
+        }
+
+        .status-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            min-height: 30px;
+            margin-top: 13px;
+        }
+
+        .status-chip {
+            display: inline-flex;
+            gap: 7px;
+            align-items: center;
+            min-height: 30px;
+            padding: 5px 10px;
+            color: #496377;
+            background: #edf4f7;
+            border: 1px solid #d9e5eb;
+            border-radius: 999px;
+            font-size: 0.81rem;
+            font-weight: 720;
+        }
+
+        .status-chip strong {
+            color: var(--ink);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--blue);
+            border-radius: 50%;
+        }
+
+        .canvas-shell {
+            position: relative;
+            padding: 16px;
+            background: #fff;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #f8fbfd;
+            border: 1px solid #d7e3e9;
+            border-radius: 17px;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 9px 16px;
+            align-items: center;
+            padding: 13px 4px 1px;
+            color: #526b7e;
+            font-size: 0.84rem;
+        }
+
+        .legend-item {
+            display: inline-flex;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .legend-mark {
+            position: relative;
+            flex: 0 0 auto;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+        }
+
+        .atom-mark {
+            background: linear-gradient(135deg, #e45d45, #408fcd);
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 1px #93aabc;
+        }
+
+        .ion-mark {
+            background: #e88853;
+            border: 1px solid #9f4f2e;
+        }
+
+        .ion-mark::before,
+        .ion-mark::after {
+            position: absolute;
+            top: 6px;
+            left: 3px;
+            width: 7px;
+            height: 1px;
+            content: "";
+            background: #fff;
+        }
+
+        .ion-mark::after {
+            transform: rotate(90deg);
+        }
+
+        .electron-mark {
+            width: 11px;
+            height: 11px;
+            background: #0fc0ce;
+            border: 2px solid #fff;
+            box-shadow: 0 0 0 1px #087e91;
+        }
+
+        .energy-mark {
+            width: 26px;
+            height: 4px;
+            background: var(--orange);
+            border-radius: 3px;
+        }
+
+        .energy-mark::after {
+            position: absolute;
+            top: -4px;
+            right: -2px;
+            content: "";
+            border-top: 6px solid transparent;
+            border-bottom: 6px solid transparent;
+            border-left: 8px solid var(--orange);
+        }
+
+        .model-card {
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.7fr);
+            gap: 16px;
+            padding: 19px 20px 22px;
+            background: #f5f9fb;
+            border-top: 1px solid var(--line);
+        }
+
+        .focus,
+        .model-note {
+            min-width: 0;
+            padding: 16px;
+            background: #fff;
+            border: 1px solid #dae6ec;
+            border-radius: 15px;
+        }
+
+        .focus {
+            border-left: 5px solid var(--orange);
+        }
+
+        .model-note {
+            border-left: 5px solid var(--blue);
+        }
+
+        .card-label {
+            margin: 0 0 5px;
+            color: var(--orange-dark);
+            font-size: 0.73rem;
+            font-weight: 850;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .model-note .card-label {
+            color: var(--blue-dark);
+        }
+
+        .focus p,
+        .model-note p {
+            margin: 0;
+            color: #496377;
+            line-height: 1.5;
+        }
+
+        .focus strong,
+        .model-note strong {
+            color: var(--ink);
+        }
+
+        .page-footer {
+            width: min(1120px, calc(100% - 36px));
+            margin: 0 auto 40px;
+            color: #647a8c;
+            font-size: 0.84rem;
+            line-height: 1.55;
+        }
+
+        @media (max-width: 820px) {
+            .controls,
+            .bar-controls {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .field {
+                grid-column: auto;
+            }
+
+            .action {
+                width: 100%;
+            }
+
+            .model-card {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .page-header,
+            .lab {
+                width: min(100% - 18px, 1180px);
+            }
+
+            .page-header {
+                margin-top: 20px;
+            }
+
+            .tabs {
+                grid-template-columns: 1fr;
+            }
+
+            .controls,
+            .bar-controls {
+                grid-template-columns: 1fr;
+            }
+
+            .control-panel {
+                padding: 15px;
+            }
+
+            .canvas-shell {
+                padding: 8px;
+            }
+
+            .model-card {
+                padding: 15px;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                scroll-behavior: auto !important;
+                transition-duration: 0.001ms !important;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="page-header">
+        <p class="eyebrow">Interactive particle model</p>
+        <h1>How does energy travel through a solid?</h1>
+        <p class="subtitle">
+            Compare conduction between two touching objects, then look inside one heated solid.
+            Choose metals to reveal the additional free-electron pathway.
+        </p>
+    </header>
+
+    <main class="lab">
+        <nav class="tabs" role="tablist" aria-label="Simulation views">
+            <button
+                class="tab"
+                id="tab-contact"
+                type="button"
+                role="tab"
+                aria-selected="true"
+                aria-controls="contact-panel"
+                data-view="contact"
+            >
+                1. Between two objects
+            </button>
+            <button
+                class="tab"
+                id="tab-bar"
+                type="button"
+                role="tab"
+                aria-selected="false"
+                aria-controls="bar-panel"
+                data-view="bar"
+                tabindex="-1"
+            >
+                2. Within one solid
+            </button>
+        </nav>
+
+        <section class="control-panel" id="contact-panel" role="tabpanel" aria-labelledby="tab-contact">
+            <div class="controls">
+                <div class="field">
+                    <label for="leftMaterial">Object A (initially hot)</label>
+                    <select id="leftMaterial">
+                        <option value="nonmetal">Non-metal</option>
+                        <option value="metal">Metal</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="rightMaterial">Object B (initially cool)</label>
+                    <select id="rightMaterial">
+                        <option value="nonmetal">Non-metal</option>
+                        <option value="metal">Metal</option>
+                    </select>
+                </div>
+                <button class="action primary" id="contactButton" type="button">Bring into contact</button>
+                <button class="action secondary" id="contactReset" type="button">Reset</button>
+            </div>
+            <div class="status-row" aria-live="polite">
+                <span class="status-chip"><span class="dot"></span><strong id="contactState">Objects apart</strong></span>
+                <span class="status-chip">Temperature difference: <strong id="contactDifference">60.0 °C</strong></span>
+                <span class="status-chip">Relative pathway: <strong id="contactRate">slow</strong></span>
+            </div>
+        </section>
+
+        <section class="control-panel" id="bar-panel" role="tabpanel" aria-labelledby="tab-bar" hidden>
+            <div class="controls bar-controls">
+                <div class="field">
+                    <label for="barMaterial">Material of the solid</label>
+                    <select id="barMaterial">
+                        <option value="nonmetal">Non-metal</option>
+                        <option value="metal">Metal</option>
+                    </select>
+                </div>
+                <button class="action primary" id="heaterButton" type="button">Turn heater on</button>
+                <button class="action secondary" id="barReset" type="button">Reset</button>
+            </div>
+            <div class="status-row" aria-live="polite">
+                <span class="status-chip"><span class="dot"></span><strong id="heaterState">Heater off</strong></span>
+                <span class="status-chip">Model heating time: <strong id="barTime">0.0 s</strong></span>
+                <span class="status-chip">Far-end temperature: <strong id="farTemperature">20.0 °C</strong></span>
+            </div>
+        </section>
+
+        <div class="canvas-shell">
+            <canvas
+                id="simCanvas"
+                width="1200"
+                height="640"
+                aria-label="Animated particle model of thermal conduction"
+            >
+                This browser does not support the canvas element. The simulation shows lattice particles
+                vibrating around fixed positions and, in metals, mobile free electrons moving among metal ions.
+            </canvas>
+
+            <div class="legend" aria-label="Diagram key">
+                <span class="legend-item"><span class="legend-mark atom-mark"></span> non-metal particle</span>
+                <span class="legend-item"><span class="legend-mark ion-mark"></span> metal lattice ion</span>
+                <span class="legend-item"><span class="legend-mark electron-mark"></span> mobile free electron</span>
+                <span class="legend-item"><span class="legend-mark energy-mark"></span> net energy transfer</span>
+            </div>
+        </div>
+
+        <section class="model-card">
+            <div class="focus">
+                <p class="card-label">Observation focus</p>
+                <p id="focusText">
+                    Predict first: after contact, which material combination will make the temperature difference
+                    decrease fastest?
+                </p>
+            </div>
+            <div class="model-note">
+                <p class="card-label">What the model means</p>
+                <p id="modelText">
+                    Particles stay near fixed positions and pass energy through interactions.
+                    <strong>Energy is transferred; the lattice is not carried across the solid.</strong>
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="page-footer">
+        Model limits: particle displacement and colours are deliberately exaggerated, and displayed seconds are
+        scaled model time rather than calibrated real time. In View 1, the two blocks have equal size and equal
+        heat capacity, so changing material affects the rate rather than the final equilibrium temperature.
+        Cyan electron dots show the mobile-carrier pathway schematically; individual electron energies are not
+        tracked. Convection and radiation are excluded.
+    </footer>
+
+    <script>
+        (() => {
+            "use strict";
+
+            const canvas = document.getElementById("simCanvas");
+            const ctx = canvas.getContext("2d");
+
+            const W = canvas.width;
+            const H = canvas.height;
+            const HOT_TEMP = 80;
+            const COOL_TEMP = 20;
+            const STEP_SECONDS = 1 / 30;
+            const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            const LATTICE_ANGULAR_SPEED = reducedMotion ? 1.35 : 4.2;
+
+            const MATERIALS = {
+                nonmetal: {
+                    label: "Non-metal",
+                    shortLabel: "NON-METAL",
+                    diffusionNumber: 0.032,
+                    pathway: "lattice interactions only",
+                    electronCount: 0
+                },
+                metal: {
+                    label: "Metal",
+                    shortLabel: "METAL",
+                    diffusionNumber: 0.16,
+                    pathway: "effective lattice + electron transport",
+                    electronCount: 48
+                }
+            };
+
+            const dom = {
+                tabs: [...document.querySelectorAll("[role='tab']")],
+                contactPanel: document.getElementById("contact-panel"),
+                barPanel: document.getElementById("bar-panel"),
+                leftMaterial: document.getElementById("leftMaterial"),
+                rightMaterial: document.getElementById("rightMaterial"),
+                barMaterial: document.getElementById("barMaterial"),
+                contactButton: document.getElementById("contactButton"),
+                contactReset: document.getElementById("contactReset"),
+                heaterButton: document.getElementById("heaterButton"),
+                barReset: document.getElementById("barReset"),
+                contactState: document.getElementById("contactState"),
+                contactDifference: document.getElementById("contactDifference"),
+                contactRate: document.getElementById("contactRate"),
+                heaterState: document.getElementById("heaterState"),
+                barTime: document.getElementById("barTime"),
+                farTemperature: document.getElementById("farTemperature"),
+                focusText: document.getElementById("focusText"),
+                modelText: document.getElementById("modelText")
+            };
+
+            let view = "contact";
+            let animationTime = 0;
+            let lastTimestamp = performance.now();
+            let accumulator = 0;
+            let lastDomUpdate = 0;
+            let randomState = 0x6d2b79f5;
+
+            const contact = {
+                left: null,
+                right: null,
+                phase: "apart",
+                targetShift: 157,
+                difference: HOT_TEMP - COOL_TEMP,
+                interfaceFlux: 0
+            };
+
+            const bar = {
+                lattice: null,
+                heating: false,
+                elapsed: 0
+            };
+
+            function seededRandom() {
+                randomState = (Math.imul(randomState, 1664525) + 1013904223) >>> 0;
+                return randomState / 4294967296;
+            }
+
+            function clamp(value, min, max) {
+                return Math.max(min, Math.min(max, value));
+            }
+
+            function lerp(a, b, amount) {
+                return a + (b - a) * amount;
+            }
+
+            function mapTemperature(temp) {
+                return clamp((temp - COOL_TEMP) / (HOT_TEMP - COOL_TEMP), 0, 1);
+            }
+
+            function vibrationActivity(temp) {
+                /*
+                 * In a classical lattice, RMS displacement scales with the
+                 * square root of absolute temperature. The visual range is
+                 * normalised and exaggerated so the difference is legible.
+                 */
+                const kelvin = Math.max(1, temp + 273.15);
+                const coolRoot = Math.sqrt(COOL_TEMP + 273.15);
+                const hotRoot = Math.sqrt(HOT_TEMP + 273.15);
+                return clamp(
+                    (Math.sqrt(kelvin) - coolRoot) / (hotRoot - coolRoot),
+                    0,
+                    1
+                );
+            }
+
+            function temperatureColour(temp, alpha = 1) {
+                const t = mapTemperature(temp);
+                const cool = [47, 137, 205];
+                const warm = [239, 91, 61];
+                const r = Math.round(lerp(cool[0], warm[0], t));
+                const g = Math.round(lerp(cool[1], warm[1], t));
+                const b = Math.round(lerp(cool[2], warm[2], t));
+                return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+            }
+
+            function createLattice({ cols, rows, startX, startY, spacing, temperature, material }) {
+                const cells = [];
+                for (let row = 0; row < rows; row += 1) {
+                    for (let col = 0; col < cols; col += 1) {
+                        cells.push({
+                            col,
+                            row,
+                            temp: temperature,
+                            phase: seededRandom() * Math.PI * 2,
+                            direction: seededRandom() < 0.5 ? -1 : 1
+                        });
+                    }
+                }
+
+                const lattice = {
+                    cols,
+                    rows,
+                    startX,
+                    startY,
+                    spacing,
+                    offsetX: 0,
+                    material,
+                    cells,
+                    electrons: []
+                };
+                seedElectrons(lattice);
+                return lattice;
+            }
+
+            function seedElectrons(lattice) {
+                lattice.electrons = [];
+                if (lattice.material !== "metal") return;
+
+                const localWidth = (lattice.cols - 1) * lattice.spacing;
+                const localHeight = (lattice.rows - 1) * lattice.spacing;
+                const count = Math.max(
+                    30,
+                    Math.round(MATERIALS.metal.electronCount * lattice.cols * lattice.rows / 49)
+                );
+
+                for (let i = 0; i < count; i += 1) {
+                    lattice.electrons.push({
+                        x: seededRandom() * localWidth,
+                        y: seededRandom() * localHeight,
+                        angle: seededRandom() * Math.PI * 2,
+                        turnIn: 8 + Math.floor(seededRandom() * 24)
+                    });
+                }
+            }
+
+            function cellIndex(lattice, col, row) {
+                return row * lattice.cols + col;
+            }
+
+            function getCell(lattice, col, row) {
+                return lattice.cells[cellIndex(lattice, col, row)];
+            }
+
+            function averageTemperature(lattice) {
+                return lattice.cells.reduce((sum, cell) => sum + cell.temp, 0) / lattice.cells.length;
+            }
+
+            function averageColumnTemperature(lattice, col) {
+                let total = 0;
+                for (let row = 0; row < lattice.rows; row += 1) {
+                    total += getCell(lattice, col, row).temp;
+                }
+                return total / lattice.rows;
+            }
+
+            function diffuse(lattice, diffusionNumber, fixedLeftTemperature = null) {
+                const delta = new Float64Array(lattice.cells.length);
+
+                for (let row = 0; row < lattice.rows; row += 1) {
+                    for (let col = 0; col < lattice.cols; col += 1) {
+                        const index = cellIndex(lattice, col, row);
+                        const cell = lattice.cells[index];
+
+                        if (col < lattice.cols - 1) {
+                            const neighbourIndex = cellIndex(lattice, col + 1, row);
+                            const neighbour = lattice.cells[neighbourIndex];
+                            const exchange = (cell.temp - neighbour.temp) * diffusionNumber;
+                            delta[index] -= exchange;
+                            delta[neighbourIndex] += exchange;
+                        }
+
+                        if (row < lattice.rows - 1) {
+                            const neighbourIndex = cellIndex(lattice, col, row + 1);
+                            const neighbour = lattice.cells[neighbourIndex];
+                            const exchange = (cell.temp - neighbour.temp) * diffusionNumber;
+                            delta[index] -= exchange;
+                            delta[neighbourIndex] += exchange;
+                        }
+                    }
+                }
+
+                lattice.cells.forEach((cell, index) => {
+                    if (fixedLeftTemperature !== null && cell.col === 0) {
+                        /*
+                         * Dirichlet boundary: the ideal heater is an external
+                         * reservoir that holds the surface at exactly 80 °C.
+                         */
+                        cell.temp = fixedLeftTemperature;
+                    } else {
+                        cell.temp += delta[index];
+                    }
+                });
+            }
+
+            function effectiveInterfaceDiffusionNumber(leftMaterial, rightMaterial) {
+                const leftFo = MATERIALS[leftMaterial].diffusionNumber;
+                const rightFo = MATERIALS[rightMaterial].diffusionNumber;
+                /*
+                 * Harmonic averaging represents two equal half-cell thermal
+                 * resistances at the interface. No extra arbitrary scale
+                 * factor is applied.
+                 */
+                return 2 * leftFo * rightFo / (leftFo + rightFo);
+            }
+
+            function exchangeAcrossContact() {
+                const interfaceDiffusionNumber = effectiveInterfaceDiffusionNumber(
+                    contact.left.material,
+                    contact.right.material
+                );
+                let totalFlux = 0;
+
+                for (let row = 0; row < contact.left.rows; row += 1) {
+                    const leftCell = getCell(contact.left, contact.left.cols - 1, row);
+                    const rightCell = getCell(contact.right, 0, row);
+                    const exchange =
+                        (leftCell.temp - rightCell.temp) * interfaceDiffusionNumber;
+                    leftCell.temp -= exchange;
+                    rightCell.temp += exchange;
+                    totalFlux += Math.abs(exchange);
+                }
+
+                contact.interfaceFlux = totalFlux / contact.left.rows;
+            }
+
+            function updateElectrons(lattice) {
+                if (lattice.material !== "metal") return;
+
+                const padding = 17;
+                const maxX = (lattice.cols - 1) * lattice.spacing + padding;
+                const maxY = (lattice.rows - 1) * lattice.spacing + padding;
+                /*
+                 * The electron dots are mechanism markers, not individually
+                 * energy-resolved particles. Their display speed is therefore
+                 * kept independent of local temperature.
+                 */
+                const speed = reducedMotion ? 0.45 : 1.15;
+
+                lattice.electrons.forEach((electron) => {
+                    electron.turnIn -= 1;
+                    if (electron.turnIn <= 0) {
+                        electron.angle += (seededRandom() - 0.5) * 1.55;
+                        electron.turnIn = 9 + Math.floor(seededRandom() * 28);
+                    }
+
+                    electron.x += Math.cos(electron.angle) * speed;
+                    electron.y += Math.sin(electron.angle) * speed;
+
+                    if (electron.x < -padding) {
+                        electron.x = -padding;
+                        electron.angle = Math.PI - electron.angle;
+                    } else if (electron.x > maxX) {
+                        electron.x = maxX;
+                        electron.angle = Math.PI - electron.angle;
+                    }
+
+                    if (electron.y < -padding) {
+                        electron.y = -padding;
+                        electron.angle = -electron.angle;
+                    } else if (electron.y > maxY) {
+                        electron.y = maxY;
+                        electron.angle = -electron.angle;
+                    }
+                });
+            }
+
+            function updateLatticePhases(lattice) {
+                lattice.cells.forEach((cell) => {
+                    /*
+                     * Phase is integrated forward from the previous step.
+                     * Temperature changes amplitude, not accumulated phase, so
+                     * warming and cooling cannot create artificial jumps.
+                     */
+                    cell.phase += cell.direction * LATTICE_ANGULAR_SPEED * STEP_SECONDS;
+                    if (Math.abs(cell.phase) > Math.PI * 4) {
+                        cell.phase %= Math.PI * 2;
+                    }
+                });
+            }
+
+            function resetContact() {
+                randomState = 0x6d2b79f5;
+                contact.left = createLattice({
+                    cols: 7,
+                    rows: 7,
+                    startX: 170,
+                    startY: 205,
+                    spacing: 42,
+                    temperature: HOT_TEMP,
+                    material: dom.leftMaterial.value
+                });
+                contact.right = createLattice({
+                    cols: 7,
+                    rows: 7,
+                    startX: 778,
+                    startY: 205,
+                    spacing: 42,
+                    temperature: COOL_TEMP,
+                    material: dom.rightMaterial.value
+                });
+                contact.phase = "apart";
+                contact.difference = HOT_TEMP - COOL_TEMP;
+                contact.interfaceFlux = 0;
+                syncControls();
+                updateExplanatoryText();
+            }
+
+            function resetBar() {
+                randomState = 0x42a1c6e9;
+                bar.lattice = createLattice({
+                    cols: 16,
+                    rows: 6,
+                    startX: 230,
+                    startY: 210,
+                    spacing: 48,
+                    temperature: COOL_TEMP,
+                    material: dom.barMaterial.value
+                });
+                bar.heating = false;
+                bar.elapsed = 0;
+                syncControls();
+                updateExplanatoryText();
+            }
+
+            function updateContact() {
+                const movementPerStep = reducedMotion ? 13 : 7;
+
+                if (contact.phase === "approaching") {
+                    contact.left.offsetX = Math.min(contact.targetShift, contact.left.offsetX + movementPerStep);
+                    contact.right.offsetX = Math.max(-contact.targetShift, contact.right.offsetX - movementPerStep);
+
+                    if (contact.left.offsetX >= contact.targetShift) {
+                        contact.phase = "contact";
+                        syncControls();
+                    }
+                } else if (contact.phase === "separating") {
+                    contact.left.offsetX = Math.max(0, contact.left.offsetX - movementPerStep);
+                    contact.right.offsetX = Math.min(0, contact.right.offsetX + movementPerStep);
+
+                    if (contact.left.offsetX <= 0) {
+                        contact.phase = "apart";
+                        contact.interfaceFlux = 0;
+                        syncControls();
+                    }
+                }
+
+                /*
+                 * Each object continues to conduct internally in every phase.
+                 * Only transfer across the interface depends on contact.
+                 */
+                diffuse(contact.left, MATERIALS[contact.left.material].diffusionNumber);
+                diffuse(contact.right, MATERIALS[contact.right.material].diffusionNumber);
+
+                if (contact.phase === "contact") {
+                    exchangeAcrossContact();
+                } else {
+                    contact.interfaceFlux = 0;
+                }
+
+                updateElectrons(contact.left);
+                updateElectrons(contact.right);
+                updateLatticePhases(contact.left);
+                updateLatticePhases(contact.right);
+                contact.difference = Math.abs(
+                    averageTemperature(contact.left) - averageTemperature(contact.right)
+                );
+            }
+
+            function updateBar() {
+                if (bar.heating) {
+                    for (let row = 0; row < bar.lattice.rows; row += 1) {
+                        getCell(bar.lattice, 0, row).temp = HOT_TEMP;
+                    }
+                    bar.elapsed += STEP_SECONDS;
+                }
+
+                const spread = Math.max(...bar.lattice.cells.map((cell) => cell.temp)) -
+                    Math.min(...bar.lattice.cells.map((cell) => cell.temp));
+
+                if (bar.heating || spread > 0.03) {
+                    diffuse(
+                        bar.lattice,
+                        MATERIALS[bar.lattice.material].diffusionNumber,
+                        bar.heating ? HOT_TEMP : null
+                    );
+                }
+                updateElectrons(bar.lattice);
+                updateLatticePhases(bar.lattice);
+            }
+
+            function physicsStep() {
+                animationTime += STEP_SECONDS;
+                if (view === "contact") {
+                    updateContact();
+                } else {
+                    updateBar();
+                }
+            }
+
+            function clearStage() {
+                const gradient = ctx.createLinearGradient(0, 0, W, H);
+                gradient.addColorStop(0, "#fafdfe");
+                gradient.addColorStop(1, "#f3f8fa");
+                ctx.fillStyle = gradient;
+                ctx.fillRect(0, 0, W, H);
+
+                ctx.fillStyle = "rgba(25, 118, 163, 0.035)";
+                ctx.beginPath();
+                ctx.arc(80, 85, 150, 0, Math.PI * 2);
+                ctx.fill();
+
+                ctx.fillStyle = "rgba(233, 106, 53, 0.035)";
+                ctx.beginPath();
+                ctx.arc(1140, 570, 205, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            function roundedRect(x, y, width, height, radius) {
+                const r = Math.min(radius, width / 2, height / 2);
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.arcTo(x + width, y, x + width, y + height, r);
+                ctx.arcTo(x + width, y + height, x, y + height, r);
+                ctx.arcTo(x, y + height, x, y, r);
+                ctx.arcTo(x, y, x + width, y, r);
+                ctx.closePath();
+            }
+
+            function drawPill(text, x, y, options = {}) {
+                const {
+                    fill = "#e8f1f5",
+                    colour = "#31536a",
+                    border = "transparent",
+                    font = "700 15px Inter, system-ui, sans-serif",
+                    paddingX = 13,
+                    height = 32
+                } = options;
+
+                ctx.save();
+                ctx.font = font;
+                const width = ctx.measureText(text).width + paddingX * 2;
+                roundedRect(x - width / 2, y - height / 2, width, height, height / 2);
+                ctx.fillStyle = fill;
+                ctx.fill();
+                if (border !== "transparent") {
+                    ctx.strokeStyle = border;
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+                ctx.fillStyle = colour;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(text, x, y + 0.5);
+                ctx.restore();
+                return width;
+            }
+
+            function drawStageHeading(title, subtitle) {
+                ctx.save();
+                ctx.fillStyle = "#17324d";
+                ctx.font = "800 23px Inter, system-ui, sans-serif";
+                ctx.textAlign = "left";
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText(title, 34, 43);
+                ctx.fillStyle = "#61778a";
+                ctx.font = "500 14px Inter, system-ui, sans-serif";
+                ctx.fillText(subtitle, 34, 66);
+                ctx.restore();
+            }
+
+            function latticeBounds(lattice) {
+                const x = lattice.startX + lattice.offsetX;
+                const y = lattice.startY;
+                return {
+                    left: x - 25,
+                    right: x + (lattice.cols - 1) * lattice.spacing + 25,
+                    top: y - 25,
+                    bottom: y + (lattice.rows - 1) * lattice.spacing + 25
+                };
+            }
+
+            function drawLatticeBackground(lattice) {
+                const bounds = latticeBounds(lattice);
+                const gradient = ctx.createLinearGradient(bounds.left, 0, bounds.right, 0);
+                for (let col = 0; col < lattice.cols; col += 1) {
+                    const position = lattice.cols === 1 ? 0 : col / (lattice.cols - 1);
+                    const localTemp = averageColumnTemperature(lattice, col);
+                    gradient.addColorStop(position, temperatureColour(localTemp, 0.13));
+                }
+
+                ctx.save();
+                roundedRect(
+                    bounds.left,
+                    bounds.top,
+                    bounds.right - bounds.left,
+                    bounds.bottom - bounds.top,
+                    17
+                );
+                ctx.fillStyle = gradient;
+                ctx.fill();
+                ctx.strokeStyle = lattice.material === "metal" ? "#a8b7c2" : "#bac9d3";
+                ctx.lineWidth = lattice.material === "metal" ? 2.2 : 1.6;
+                ctx.stroke();
+
+                if (lattice.material === "metal") {
+                    ctx.setLineDash([7, 7]);
+                    ctx.strokeStyle = "rgba(12, 159, 176, 0.45)";
+                    ctx.lineWidth = 1.3;
+                    roundedRect(
+                        bounds.left + 5,
+                        bounds.top + 5,
+                        bounds.right - bounds.left - 10,
+                        bounds.bottom - bounds.top - 10,
+                        13
+                    );
+                    ctx.stroke();
+                }
+                ctx.restore();
+            }
+
+            function particlePosition(lattice, cell) {
+                const tempAmount = vibrationActivity(cell.temp);
+                const amplitude = reducedMotion
+                    ? 0.35 + tempAmount * 0.55
+                    : 0.9 + tempAmount * 4.8;
+                const baseX = lattice.startX + lattice.offsetX + cell.col * lattice.spacing;
+                const baseY = lattice.startY + cell.row * lattice.spacing;
+                const angle = cell.phase;
+
+                /*
+                 * Characteristic frequency is held constant; hotter regions
+                 * have larger RMS displacement. Because phase is persistent,
+                 * a changing temperature cannot retroactively alter motion.
+                 */
+                return {
+                    x: baseX + Math.cos(angle) * amplitude,
+                    y: baseY + Math.sin(angle) * amplitude
+                };
+            }
+
+            function drawLatticeConnections(lattice) {
+                ctx.save();
+                ctx.strokeStyle = lattice.material === "metal"
+                    ? "rgba(93, 113, 128, 0.18)"
+                    : "rgba(91, 119, 140, 0.16)";
+                ctx.lineWidth = 1;
+
+                for (let row = 0; row < lattice.rows; row += 1) {
+                    for (let col = 0; col < lattice.cols; col += 1) {
+                        const cell = getCell(lattice, col, row);
+                        const start = particlePosition(lattice, cell);
+
+                        if (col < lattice.cols - 1) {
+                            const end = particlePosition(lattice, getCell(lattice, col + 1, row));
+                            ctx.beginPath();
+                            ctx.moveTo(start.x, start.y);
+                            ctx.lineTo(end.x, end.y);
+                            ctx.stroke();
+                        }
+
+                        if (row < lattice.rows - 1) {
+                            const end = particlePosition(lattice, getCell(lattice, col, row + 1));
+                            ctx.beginPath();
+                            ctx.moveTo(start.x, start.y);
+                            ctx.lineTo(end.x, end.y);
+                            ctx.stroke();
+                        }
+                    }
+                }
+                ctx.restore();
+            }
+
+            function drawParticles(lattice) {
+                lattice.cells.forEach((cell) => {
+                    const position = particlePosition(lattice, cell);
+                    const radius = lattice.material === "metal" ? 12.2 : 12.8;
+
+                    ctx.save();
+                    ctx.shadowColor = "rgba(28, 62, 82, 0.18)";
+                    ctx.shadowBlur = 5;
+                    ctx.shadowOffsetY = 2;
+                    ctx.beginPath();
+                    ctx.arc(position.x, position.y, radius, 0, Math.PI * 2);
+                    ctx.fillStyle = temperatureColour(cell.temp, 1);
+                    ctx.fill();
+                    ctx.shadowColor = "transparent";
+                    ctx.strokeStyle = "rgba(30, 57, 76, 0.72)";
+                    ctx.lineWidth = 1.35;
+                    ctx.stroke();
+
+                    if (lattice.material === "metal") {
+                        ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+                        ctx.lineWidth = 1.8;
+                        ctx.beginPath();
+                        ctx.moveTo(position.x - 4.2, position.y);
+                        ctx.lineTo(position.x + 4.2, position.y);
+                        ctx.moveTo(position.x, position.y - 4.2);
+                        ctx.lineTo(position.x, position.y + 4.2);
+                        ctx.stroke();
+                    }
+                    ctx.restore();
+                });
+            }
+
+            function drawElectrons(lattice) {
+                if (lattice.material !== "metal") return;
+
+                ctx.save();
+                lattice.electrons.forEach((electron) => {
+                    const x = lattice.startX + lattice.offsetX + electron.x;
+                    const y = lattice.startY + electron.y;
+                    const trailLength = reducedMotion ? 2 : 5;
+
+                    ctx.beginPath();
+                    ctx.moveTo(
+                        x - Math.cos(electron.angle) * trailLength,
+                        y - Math.sin(electron.angle) * trailLength
+                    );
+                    ctx.lineTo(x, y);
+                    ctx.strokeStyle = "rgba(12, 159, 176, 0.45)";
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4.1, 0, Math.PI * 2);
+                    ctx.fillStyle = "#10bccb";
+                    ctx.fill();
+                    ctx.strokeStyle = "#ffffff";
+                    ctx.lineWidth = 1.3;
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#075f70";
+                    ctx.font = "800 7px Inter, system-ui, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText("−", x, y - 0.5);
+                });
+                ctx.restore();
+            }
+
+            function drawLattice(lattice) {
+                drawLatticeBackground(lattice);
+                drawLatticeConnections(lattice);
+                drawParticles(lattice);
+                drawElectrons(lattice);
+            }
+
+            function drawTemperatureCard(lattice, title, x, y) {
+                const average = averageTemperature(lattice);
+                const material = MATERIALS[lattice.material];
+                const cardWidth = 205;
+                const cardHeight = 73;
+
+                ctx.save();
+                roundedRect(x - cardWidth / 2, y, cardWidth, cardHeight, 14);
+                ctx.fillStyle = "rgba(255, 255, 255, 0.94)";
+                ctx.fill();
+                ctx.strokeStyle = "#d4e1e8";
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+
+                ctx.fillStyle = "#526b7e";
+                ctx.font = "700 12px Inter, system-ui, sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText(title, x, y + 20);
+
+                ctx.fillStyle = temperatureColour(average, 1);
+                ctx.font = "850 24px Inter, system-ui, sans-serif";
+                ctx.fillText(`${average.toFixed(1)} °C`, x, y + 48);
+
+                ctx.fillStyle = lattice.material === "metal" ? "#087e91" : "#60778a";
+                ctx.font = "800 10px Inter, system-ui, sans-serif";
+                ctx.fillText(material.shortLabel, x, y + 65);
+                ctx.restore();
+            }
+
+            function drawThermometer(x, y, temperature) {
+                const tubeHeight = 224;
+                const tubeWidth = 22;
+                const amount = mapTemperature(temperature);
+
+                ctx.save();
+                ctx.fillStyle = "rgba(255, 255, 255, 0.93)";
+                ctx.strokeStyle = "#9db0bd";
+                ctx.lineWidth = 2;
+                roundedRect(x - tubeWidth / 2, y, tubeWidth, tubeHeight, 11);
+                ctx.fill();
+                ctx.stroke();
+
+                for (let i = 0; i <= 6; i += 1) {
+                    const tickY = y + 12 + (tubeHeight - 24) * i / 6;
+                    ctx.beginPath();
+                    ctx.moveTo(x + tubeWidth / 2 + 3, tickY);
+                    ctx.lineTo(x + tubeWidth / 2 + (i % 3 === 0 ? 11 : 8), tickY);
+                    ctx.strokeStyle = "#b6c5cf";
+                    ctx.lineWidth = 1;
+                    ctx.stroke();
+                }
+
+                const liquidHeight = 12 + amount * (tubeHeight - 32);
+                const liquidY = y + tubeHeight - 10 - liquidHeight;
+                roundedRect(x - 4.5, liquidY, 9, liquidHeight + 8, 4.5);
+                ctx.fillStyle = temperatureColour(temperature, 1);
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(x, y + tubeHeight + 4, 18, 0, Math.PI * 2);
+                ctx.fillStyle = temperatureColour(temperature, 1);
+                ctx.fill();
+                ctx.strokeStyle = "#8fa4b3";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = "#61778a";
+                ctx.font = "700 10px Inter, system-ui, sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText("80", x + 31, y + 18);
+                ctx.fillText("20", x + 31, y + tubeHeight - 6);
+                ctx.restore();
+            }
+
+            function drawArrow(x1, y1, x2, y2, colour, width, label) {
+                const angle = Math.atan2(y2 - y1, x2 - x1);
+                const headLength = 14 + width;
+
+                ctx.save();
+                ctx.strokeStyle = colour;
+                ctx.fillStyle = colour;
+                ctx.lineWidth = width;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(
+                    x2 - headLength * Math.cos(angle - Math.PI / 6),
+                    y2 - headLength * Math.sin(angle - Math.PI / 6)
+                );
+                ctx.lineTo(
+                    x2 - headLength * Math.cos(angle + Math.PI / 6),
+                    y2 - headLength * Math.sin(angle + Math.PI / 6)
+                );
+                ctx.closePath();
+                ctx.fill();
+
+                if (label) {
+                    ctx.fillStyle = colour;
+                    ctx.font = "800 14px Inter, system-ui, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "alphabetic";
+                    ctx.fillText(label, (x1 + x2) / 2, y1 - 15);
+                }
+                ctx.restore();
+            }
+
+            function drawApproachIndicators() {
+                ctx.save();
+                ctx.setLineDash([7, 7]);
+                ctx.strokeStyle = "rgba(25, 118, 163, 0.55)";
+                ctx.lineWidth = 2;
+
+                ctx.beginPath();
+                ctx.moveTo(485, 520);
+                ctx.lineTo(555, 520);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.moveTo(715, 520);
+                ctx.lineTo(645, 520);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "rgba(25, 118, 163, 0.75)";
+                ctx.beginPath();
+                ctx.moveTo(565, 520);
+                ctx.lineTo(550, 512);
+                ctx.lineTo(550, 528);
+                ctx.closePath();
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(635, 520);
+                ctx.lineTo(650, 512);
+                ctx.lineTo(650, 528);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function contactRateLabel() {
+                const left = contact.left.material;
+                const right = contact.right.material;
+                if (left === "metal" && right === "metal") return "fastest";
+                if (left === "metal" || right === "metal") return "intermediate";
+                return "slow";
+            }
+
+            function drawContactView() {
+                clearStage();
+                drawStageHeading(
+                    "Conduction between two objects",
+                    "Choose each material independently, then bring the objects into physical contact."
+                );
+
+                const leftCentre = contact.left.startX + contact.left.offsetX +
+                    (contact.left.cols - 1) * contact.left.spacing / 2;
+                const rightCentre = contact.right.startX + contact.right.offsetX +
+                    (contact.right.cols - 1) * contact.right.spacing / 2;
+                const leftAverage = averageTemperature(contact.left);
+                const rightAverage = averageTemperature(contact.right);
+
+                let statusText = "APART — NO CONDUCTION BETWEEN OBJECTS";
+                let statusFill = "#eaf1f4";
+                let statusColour = "#4f687b";
+
+                if (contact.phase === "approaching") {
+                    statusText = "MOVING INTO CONTACT";
+                    statusFill = "#e7f4f7";
+                    statusColour = "#126a7b";
+                } else if (contact.phase === "separating") {
+                    statusText = "SEPARATING";
+                    statusFill = "#e7f4f7";
+                    statusColour = "#126a7b";
+                } else if (contact.phase === "contact" && contact.difference > 0.25) {
+                    statusText = "IN CONTACT — ENERGY TRANSFERRING";
+                    statusFill = "#fff0e8";
+                    statusColour = "#a94823";
+                } else if (contact.phase === "contact") {
+                    statusText = "THERMAL EQUILIBRIUM — NET TRANSFER ≈ 0";
+                    statusFill = "#e5f4ed";
+                    statusColour = "#136c4d";
+                }
+
+                drawPill(statusText, W / 2, 103, {
+                    fill: statusFill,
+                    colour: statusColour,
+                    border: "rgba(97, 119, 135, 0.18)",
+                    font: "800 13px Inter, system-ui, sans-serif",
+                    height: 31
+                });
+
+                drawTemperatureCard(contact.left, "OBJECT A · INITIALLY HOT", leftCentre, 120);
+                drawTemperatureCard(contact.right, "OBJECT B · INITIALLY COOL", rightCentre, 120);
+
+                drawLattice(contact.left);
+                drawLattice(contact.right);
+
+                const leftBounds = latticeBounds(contact.left);
+                const rightBounds = latticeBounds(contact.right);
+                drawThermometer(leftBounds.left - 61, 223, leftAverage);
+                drawThermometer(rightBounds.right + 61, 223, rightAverage);
+
+                if (contact.phase === "contact" && contact.difference > 0.25) {
+                    const arrowWidth = 4.5 + clamp(contact.interfaceFlux / 2.5, 0, 5);
+                    drawArrow(465, 554, 735, 554, "#e96a35", arrowWidth, "NET ENERGY TRANSFER");
+                    drawPill(`relative rate: ${contactRateLabel()}`, W / 2, 602, {
+                        fill: "#ffffff",
+                        colour: "#526b7e",
+                        border: "#d7e3e9",
+                        font: "700 12px Inter, system-ui, sans-serif",
+                        height: 28
+                    });
+                } else if (contact.phase === "approaching" || contact.phase === "separating") {
+                    drawApproachIndicators();
+                } else if (contact.phase === "apart") {
+                    ctx.save();
+                    ctx.fillStyle = "#6a7f90";
+                    ctx.font = "650 14px Inter, system-ui, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText("Energy remains within each object until physical contact is made.", W / 2, 558);
+                    ctx.restore();
+                } else {
+                    ctx.save();
+                    ctx.fillStyle = "#16825d";
+                    ctx.font = "800 16px Inter, system-ui, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText("Same temperature: energy still moves microscopically, but net transfer is zero.", W / 2, 558);
+                    ctx.restore();
+                }
+            }
+
+            function drawHeater() {
+                const on = bar.heating;
+                const x = 90;
+                const y = 245;
+                const width = 77;
+                const height = 190;
+
+                ctx.save();
+                roundedRect(x, y, width, height, 17);
+                ctx.fillStyle = on ? "#fff0e8" : "#e9f0f3";
+                ctx.fill();
+                ctx.strokeStyle = on ? "#e96a35" : "#aebec8";
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                for (let i = 0; i < 3; i += 1) {
+                    const centreY = y + 49 + i * 48;
+                    ctx.beginPath();
+                    ctx.moveTo(x + 19, centreY);
+                    ctx.bezierCurveTo(
+                        x + 29,
+                        centreY - 13,
+                        x + 44,
+                        centreY + 13,
+                        x + 58,
+                        centreY
+                    );
+                    ctx.strokeStyle = on ? "#e96a35" : "#9fb0bc";
+                    ctx.lineWidth = 4;
+                    ctx.lineCap = "round";
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = on ? "#a94823" : "#667d8e";
+                ctx.font = "850 12px Inter, system-ui, sans-serif";
+                ctx.textAlign = "center";
+                ctx.fillText(on ? "HEATER ON" : "HEATER OFF", x + width / 2, y - 18);
+                ctx.font = "750 13px Inter, system-ui, sans-serif";
+                ctx.fillText("80 °C", x + width / 2, y + height + 24);
+
+                if (on) {
+                    for (let i = 0; i < 3; i += 1) {
+                        const pulse = (animationTime * 75 + i * 24) % 72;
+                        ctx.beginPath();
+                        ctx.arc(x + width + 10 + pulse, y + height / 2 + (i - 1) * 18, 4, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(233, 106, 53, ${0.8 - pulse / 110})`;
+                        ctx.fill();
+                    }
+                }
+                ctx.restore();
+            }
+
+            function drawTemperatureStrip(lattice) {
+                const x = lattice.startX - 24;
+                const y = 137;
+                const cellWidth = lattice.spacing;
+                const width = lattice.cols * cellWidth;
+
+                ctx.save();
+                ctx.fillStyle = "#5c7385";
+                ctx.font = "750 11px Inter, system-ui, sans-serif";
+                ctx.textAlign = "left";
+                ctx.fillText("LOCAL TEMPERATURE PROFILE", x, y - 10);
+
+                for (let col = 0; col < lattice.cols; col += 1) {
+                    const temp = averageColumnTemperature(lattice, col);
+                    ctx.fillStyle = temperatureColour(temp, 0.96);
+                    ctx.fillRect(x + col * cellWidth, y, cellWidth, 17);
+                }
+
+                roundedRect(x, y, width, 17, 8);
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 1.5;
+                ctx.stroke();
+
+                ctx.fillStyle = "#61778a";
+                ctx.font = "650 10px Inter, system-ui, sans-serif";
+                ctx.textAlign = "left";
+                ctx.fillText(`${averageColumnTemperature(lattice, 0).toFixed(1)} °C`, x, y + 34);
+                ctx.textAlign = "right";
+                ctx.fillText(
+                    `${averageColumnTemperature(lattice, lattice.cols - 1).toFixed(1)} °C`,
+                    x + width,
+                    y + 34
+                );
+                ctx.restore();
+            }
+
+            function drawProbe(x, y, label, temp) {
+                ctx.save();
+                ctx.strokeStyle = "#7b91a1";
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x, y + 42);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                drawPill(`${label}: ${temp.toFixed(1)} °C`, x, y + 58, {
+                    fill: "#ffffff",
+                    colour: temperatureColour(temp, 1),
+                    border: "#d3e0e7",
+                    font: "800 11px Inter, system-ui, sans-serif",
+                    height: 27,
+                    paddingX: 11
+                });
+                ctx.restore();
+            }
+
+            function drawBarView() {
+                clearStage();
+                drawStageHeading(
+                    "Conduction within one solid",
+                    "Heat the left end and observe how quickly energy spreads through the chosen material."
+                );
+
+                const material = MATERIALS[bar.lattice.material];
+                drawPill(`${material.shortLabel} · ${material.pathway}`, W / 2, 100, {
+                    fill: bar.lattice.material === "metal" ? "#e3f5f6" : "#edf2f5",
+                    colour: bar.lattice.material === "metal" ? "#087282" : "#536b7d",
+                    border: bar.lattice.material === "metal" ? "#b7dfe3" : "#d6e0e6",
+                    font: "800 12px Inter, system-ui, sans-serif",
+                    height: 30
+                });
+
+                drawTemperatureStrip(bar.lattice);
+                drawHeater();
+                drawLattice(bar.lattice);
+
+                const nearTemp = averageColumnTemperature(bar.lattice, 0);
+                const farTemp = averageColumnTemperature(bar.lattice, bar.lattice.cols - 1);
+                const bounds = latticeBounds(bar.lattice);
+                drawProbe(bar.lattice.startX, bounds.bottom + 3, "near end", nearTemp);
+                drawProbe(
+                    bar.lattice.startX + (bar.lattice.cols - 1) * bar.lattice.spacing,
+                    bounds.bottom + 3,
+                    "far end",
+                    farTemp
+                );
+
+                if (nearTemp - farTemp > 0.2) {
+                    drawArrow(370, 565, 825, 565, "#e96a35", 5, "NET ENERGY TRANSFER");
+                } else if (!bar.heating && bar.elapsed === 0) {
+                    ctx.save();
+                    ctx.fillStyle = "#647b8c";
+                    ctx.font = "650 14px Inter, system-ui, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText("Turn on the heater, then watch the temperature profile spread to the right.", W / 2, 568);
+                    ctx.restore();
+                } else {
+                    ctx.save();
+                    ctx.fillStyle = "#16825d";
+                    ctx.font = "780 14px Inter, system-ui, sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.fillText("The temperature is nearly uniform, so net transfer within the solid is small.", W / 2, 568);
+                    ctx.restore();
+                }
+            }
+
+            function draw() {
+                if (view === "contact") {
+                    drawContactView();
+                } else {
+                    drawBarView();
+                }
+            }
+
+            function currentContactState() {
+                if (contact.phase === "apart") return "Objects apart";
+                if (contact.phase === "approaching") return "Moving into contact";
+                if (contact.phase === "separating") return "Separating objects";
+                if (contact.difference <= 0.25) return "Thermal equilibrium";
+                return "Objects in contact";
+            }
+
+            function updateDomReadouts() {
+                if (contact.left && contact.right) {
+                    dom.contactState.textContent = currentContactState();
+                    dom.contactDifference.textContent = `${contact.difference.toFixed(1)} °C`;
+                    dom.contactRate.textContent = contactRateLabel();
+                }
+                dom.heaterState.textContent = bar.heating ? "Heater on" : "Heater off";
+                dom.barTime.textContent = `${bar.elapsed.toFixed(1)} s`;
+                if (bar.lattice) {
+                    dom.farTemperature.textContent =
+                        `${averageColumnTemperature(bar.lattice, bar.lattice.cols - 1).toFixed(1)} °C`;
+                }
+            }
+
+            function syncControls() {
+                const moving = contact.phase === "approaching" || contact.phase === "separating";
+                dom.contactButton.disabled = moving;
+
+                if (contact.phase === "contact") {
+                    dom.contactButton.textContent = "Separate objects";
+                } else if (contact.phase === "apart") {
+                    dom.contactButton.textContent = "Bring into contact";
+                } else {
+                    dom.contactButton.textContent = contact.phase === "approaching"
+                        ? "Moving…"
+                        : "Separating…";
+                }
+
+                dom.heaterButton.textContent = bar.heating ? "Turn heater off" : "Turn heater on";
+                updateDomReadouts();
+            }
+
+            function updateExplanatoryText() {
+                if (view === "contact") {
+                    const left = contact.left.material;
+                    const right = contact.right.material;
+
+                    if (left === "metal" && right === "metal") {
+                        dom.focusText.innerHTML =
+                            "<strong>Both are metals.</strong> Look for rapid energy spreading inside both lattices and the fastest fall in temperature difference.";
+                    } else if (left === "metal" || right === "metal") {
+                        dom.focusText.innerHTML =
+                            "<strong>Only one object is metal.</strong> Free electrons speed transfer inside that object, but the non-metal remains a bottleneck. Compare this with the two-metal case.";
+                    } else {
+                        dom.focusText.innerHTML =
+                            "<strong>Both are non-metals.</strong> Energy spreads through lattice interactions only. Use this as the slow baseline for comparison.";
+                    }
+
+                    dom.modelText.innerHTML =
+                        "At the boundary, energy passes between neighbouring particles. Free electrons stay inside the metal in this simplified model. <strong>They do not enter the non-metal.</strong>";
+                } else {
+                    if (bar.lattice.material === "metal") {
+                        dom.focusText.innerHTML =
+                            "<strong>Metal selected.</strong> Compare the far-end temperature after the same model heating time with a fresh non-metal run. What extra pathway is represented?";
+                    } else {
+                        dom.focusText.innerHTML =
+                            "<strong>Non-metal selected.</strong> Watch the warm region spread by neighbouring-particle interactions, then reset and repeat with metal.";
+                    }
+
+                    dom.modelText.innerHTML =
+                        "Large particles vibrate around fixed lattice positions; hotter regions have greater average vibration amplitude. In metal, cyan dots mark the mobile-electron pathway represented by faster effective diffusion. <strong>The dots are schematic and do not individually carry tracked energy.</strong>";
+                }
+            }
+
+            function switchView(nextView, focusTab = false) {
+                view = nextView;
+
+                dom.tabs.forEach((tab) => {
+                    const selected = tab.dataset.view === view;
+                    tab.setAttribute("aria-selected", String(selected));
+                    tab.tabIndex = selected ? 0 : -1;
+                    if (selected && focusTab) tab.focus();
+                });
+
+                dom.contactPanel.hidden = view !== "contact";
+                dom.barPanel.hidden = view !== "bar";
+                updateExplanatoryText();
+                updateDomReadouts();
+                draw();
+            }
+
+            function animate(timestamp) {
+                const elapsed = Math.min((timestamp - lastTimestamp) / 1000, 0.08);
+                lastTimestamp = timestamp;
+                accumulator += elapsed;
+
+                while (accumulator >= STEP_SECONDS) {
+                    physicsStep();
+                    accumulator -= STEP_SECONDS;
+                }
+
+                draw();
+                if (timestamp - lastDomUpdate > 160) {
+                    updateDomReadouts();
+                    lastDomUpdate = timestamp;
+                }
+                requestAnimationFrame(animate);
+            }
+
+            dom.tabs.forEach((tab, index) => {
+                tab.addEventListener("click", () => switchView(tab.dataset.view));
+                tab.addEventListener("keydown", (event) => {
+                    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+                    event.preventDefault();
+
+                    let nextIndex = index;
+                    if (event.key === "ArrowLeft") nextIndex = (index - 1 + dom.tabs.length) % dom.tabs.length;
+                    if (event.key === "ArrowRight") nextIndex = (index + 1) % dom.tabs.length;
+                    if (event.key === "Home") nextIndex = 0;
+                    if (event.key === "End") nextIndex = dom.tabs.length - 1;
+                    switchView(dom.tabs[nextIndex].dataset.view, true);
+                });
+            });
+
+            dom.contactButton.addEventListener("click", () => {
+                if (contact.phase === "apart") {
+                    contact.phase = "approaching";
+                } else if (contact.phase === "contact") {
+                    contact.phase = "separating";
+                }
+                syncControls();
+            });
+
+            dom.contactReset.addEventListener("click", resetContact);
+            dom.leftMaterial.addEventListener("change", resetContact);
+            dom.rightMaterial.addEventListener("change", resetContact);
+
+            dom.heaterButton.addEventListener("click", () => {
+                bar.heating = !bar.heating;
+                syncControls();
+            });
+
+            dom.barReset.addEventListener("click", resetBar);
+            dom.barMaterial.addEventListener("change", resetBar);
+
+            resetContact();
+            resetBar();
+            switchView("contact");
+            requestAnimationFrame(animate);
+        })();
+    </script>
+</body>
+</html>

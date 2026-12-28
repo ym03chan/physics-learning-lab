@@ -1,0 +1,1127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#133e3b"><title>Thermal Lab · Explore heat in 3D</title><style>
+:root{--paper:#f5f4ef;--ink:#153b39;--muted:#6c7e79;--line:#dce1d9;--green:#167c69;--lime:#e0ebbd;--orange:#d97544;--white:#fffef9}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.5 'Segoe UI',Arial,sans-serif}button,input,select,textarea{font:inherit}button,a,input,select,textarea{touch-action:manipulation}button{cursor:pointer;border:1px solid var(--line);background:var(--white);color:var(--ink);border-radius:7px;min-height:40px;padding:8px 13px;transition:background .15s,transform .15s}button:hover{background:#e7ecdf}button:focus-visible,a:focus-visible{outline:3px solid #d97544;outline-offset:3px}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:var(--ink);color:white;border-color:var(--ink)}button.primary:hover{background:#205b52}button.orange{background:var(--orange);color:white;border-color:var(--orange)}button.quiet{background:transparent;border:0}button.circle{width:34px;min-height:34px;padding:0;border-radius:50%}header{height:91px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 5vw}.brand{display:flex;gap:12px;text-decoration:none;color:var(--ink);font-size:19px;font-weight:750;letter-spacing:1.5px;align-items:center}.brand-icon{display:grid;place-items:center;background:var(--ink);color:var(--lime);font:italic 37px Georgia;width:47px;height:47px;border-radius:13px}.brand-light{font-weight:350}.brand small{display:block;font-size:8px;letter-spacing:2.4px;margin-top:4px}.header-right{display:flex;align-items:center;gap:16px}.course{font-size:10px;letter-spacing:1.5px;color:var(--muted)}main{max-width:1600px;margin:auto;padding:34px 5vw 0}.intro{display:flex;justify-content:space-between;align-items:center;margin-bottom:27px}.eyebrow{font-size:10px;letter-spacing:2px;font-weight:650;color:var(--green);margin-bottom:12px}h1{font-family:Georgia,'Times New Roman',serif;font-weight:400;font-size:clamp(34px,4vw,54px);letter-spacing:-1.8px;line-height:1.06;margin:0 0 14px}p{color:var(--muted);margin:8px 0}.intro p{max-width:570px;font-size:14px}.intro-note{font-size:9px;letter-spacing:1.5px;border-left:1px solid #bbc8ba;padding:6px 0 6px 25px;min-width:230px}.intro-note strong{font-size:18px;letter-spacing:0;font-weight:450;display:block;margin-top:12px}.dot,.live-dot{display:inline-block;background:var(--green);border-radius:50%;width:7px;height:7px;margin-right:8px}.live-dot{background:#7b9b68}nav{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:22px}.station{display:flex;text-align:left;gap:12px;align-items:center;border-radius:10px;padding:13px 14px;background:transparent;min-height:75px}.station.active{background:var(--ink);color:white;border-color:var(--ink)}.station .number{font:23px Georgia;color:var(--orange);width:30px;flex-shrink:0}.station.active .number{color:var(--lime)}.station b{display:block;font-weight:600;font-size:14px}.station small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.station.active small{color:#b9d2ca}.station .arrow{margin-left:auto}.workspace{display:grid;grid-template-columns:minmax(0,1fr) 350px;gap:22px;align-items:start}.visual-column{border:1px solid var(--line);border-radius:13px;overflow:hidden;background:var(--white)}.scene-bar{height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;border-bottom:1px solid var(--line)}.scene-bar strong{font-size:12px;font-weight:550}.camera-buttons{display:flex;gap:3px}.camera-buttons button{border:0;background:transparent;padding:0;width:34px;min-height:34px;font-size:20px}#stage{height:430px;position:relative;background:radial-gradient(ellipse at 45% 45%,#f4f5e8,#e4eadd);overflow:hidden}#scene{width:100%;height:100%;display:block;touch-action:none;cursor:grab}#scene:active{cursor:grabbing}.stage-top{position:absolute;left:18px;right:18px;top:16px;display:flex;justify-content:space-between;pointer-events:none}.stage-top button{pointer-events:auto}.pill{font-size:9px;letter-spacing:1.2px;background:#ffffffa8;padding:6px 9px;border:1px solid #d5decf;border-radius:5px;min-height:28px}.pill.active{background:var(--lime)}#sceneHint{position:absolute;bottom:12px;left:0;right:0;text-align:center;font-size:10px;color:#637b6a;pointer-events:none}#stageCaption{position:absolute;left:22px;bottom:40px;pointer-events:none}#stageCaption span{font-size:10px;letter-spacing:2px;display:block;color:var(--green)}#stageCaption b{font:22px Georgia;font-weight:400}.instruments{display:grid;grid-template-columns:repeat(3,1fr);padding:16px 8px;background:#fbfcf6;border-top:1px solid var(--line)}.instrument{text-align:center;border-right:1px solid var(--line)}.instrument:last-child{border:0}.instrument small{display:block;font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}.instrument strong{font-size:25px;letter-spacing:-1px;font-weight:500;font-variant-numeric:tabular-nums}.instrument strong span{font-size:12px;letter-spacing:0;color:var(--muted);margin-left:4px}.transport{display:flex;gap:8px;padding:12px 16px;border-top:1px solid var(--line);align-items:center;flex-wrap:wrap}.transport label{margin-left:auto;font-size:10px}.transport select{padding:6px;border:1px solid var(--line);border-radius:6px;background:white}#notice{padding:12px 17px;font-size:11px;color:var(--green);background:#ecf0e4;border-top:1px solid var(--line);min-height:44px}aside{background:var(--white);border:1px solid var(--line);border-radius:13px;padding:21px;min-height:482px}.panel-kicker{font-size:9px;letter-spacing:1.5px;color:var(--green);font-weight:650}h2{font:28px/1.2 Georgia;margin:8px 0 12px;font-weight:400;letter-spacing:-.6px}h3{font-size:13px;margin:17px 0 7px}.welcome-list{margin:23px 0}.welcome-item{display:flex;gap:13px;padding:13px 0;border-top:1px solid var(--line)}.welcome-item span{font:19px Georgia;color:var(--orange)}.welcome-item b{font-size:12px;font-weight:600}.welcome-item p{font-size:11px;margin:4px 0 0}.tag{display:inline-block;font-size:9px;border:1px solid var(--line);padding:4px 7px;border-radius:4px;margin:2px}.panel-controls{display:flex;gap:6px;margin:12px 0}.panel-controls select{width:50%;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:8px;font-size:11px}.tabs{display:flex;border-bottom:1px solid var(--line);margin:15px -21px 17px;padding:0 12px}.tabs button{flex:1;border:none;background:transparent;border-radius:0;font-size:11px;padding:9px 4px;color:var(--muted)}.tabs button.active{border-bottom:2px solid var(--green);color:var(--green);font-weight:650}.step{display:flex;gap:9px;padding:9px 0;border-bottom:1px solid #edf0e8;font-size:11px}.step .step-no{width:20px;height:20px;background:var(--paper);border-radius:50%;text-align:center;flex-shrink:0;color:var(--green)}.step.done .step-no{background:var(--green);color:white}.formula{background:#f0f3e8;padding:12px;border-radius:8px;font:17px/1.7 Georgia;margin:12px 0;text-align:center}.small{font-size:11px;color:var(--muted)}.field{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:10px 0;font-size:11px}.field input[type=number],.field select{width:100px;padding:7px;border:1px solid var(--line);border-radius:5px;background:white}.field input[type=checkbox]{width:18px;height:18px;accent-color:var(--green)}.setup-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.setup-grid button{font-size:10px;text-align:left;min-height:44px;padding:8px}.setup-grid button.checked{background:#eaf0dc;border-color:#bbcea2}.setup-grid button.checked:before{content:'✓ ';color:var(--green)}.note-input{width:100%;padding:9px;border:1px solid var(--line);border-radius:5px;resize:vertical;font-size:12px;min-height:68px}.record-form{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:10px 0}.record-form label{font-size:10px}.record-form input{width:100%;padding:8px;border:1px solid var(--line);border-radius:5px}.full{width:100%}.results-table{width:100%;border-collapse:collapse;font-size:10px;margin:12px 0}.results-table th,.results-table td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}.results-table th:first-child,.results-table td:first-child{text-align:left}.table-wrap{max-height:180px;overflow:auto}#graph{width:100%;height:150px;background:#f9faf4;border-radius:7px}.feedback{padding:10px;background:#edf2df;border-radius:6px;font-size:11px;margin:10px 0}.feedback.warn{background:#fff0df;color:#82532b}.bottom-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:25px;margin:25px 0 35px}.bottom-grid article{border-top:1px solid var(--line);padding-top:16px;display:flex;gap:13px}.bottom-grid .icon{font:25px Georgia;color:var(--orange)}.bottom-grid b{font-size:12px}.bottom-grid p{font-size:11px}.run-cards{display:flex;gap:10px;overflow-x:auto;margin-top:20px}.run-card{min-width:210px;background:white;border:1px solid var(--line);padding:14px;border-radius:8px;font-size:11px}.run-card b{display:block;margin-bottom:5px}footer{border-top:1px solid var(--line);padding:20px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:9px;color:var(--muted)}footer>span:first-child{letter-spacing:1px;font-weight:bold}footer button{border:0;background:none;font-size:10px}dialog{border:1px solid var(--line);border-radius:15px;padding:30px;max-width:620px;width:calc(100% - 32px);color:var(--ink);background:var(--white);box-shadow:0 25px 100px #173e3933}dialog::backdrop{background:#173e3977;backdrop-filter:blur(4px)}dialog .close{float:right;border:0;font-size:24px;min-height:30px;padding:0 8px}dialog p,dialog li{font-size:13px}dialog li{margin:7px 0}dialog h2{margin-top:0}.mono{font-variant-numeric:tabular-nums} .check-list{padding-left:18px}.action-row{display:flex;gap:7px;margin-top:12px}.action-row button{flex:1;font-size:11px} .saved-head{display:flex;justify-content:space-between;align-items:center;margin-top:24px} .saved-head button{font-size:11px}
+@media(min-width:1450px){#stage{height:490px}.workspace{grid-template-columns:minmax(0,1fr) 380px}}
+@media(max-width:1000px){main{padding:25px 3vw 0}header{padding:0 3vw}.workspace{grid-template-columns:minmax(0,1fr) 315px;gap:13px}.intro-note{display:none}.station{padding:10px 9px;gap:6px}.station b{font-size:12px}.station .number{font-size:20px;width:24px}.station small{font-size:9px}#stage{height:390px}aside{padding:16px}.tabs{margin-left:-16px;margin-right:-16px}.course{display:none}.instrument strong{font-size:21px}}
+@media(max-width:760px){header{height:73px}.brand{font-size:15px}.brand-icon{height:39px;width:39px}.brand small{font-size:6px}.header-right{gap:3px}.intro{margin-bottom:20px}h1{font-size:37px}.intro p{font-size:12px}nav{grid-template-columns:1fr 1fr;gap:7px;margin-bottom:15px}.station{min-height:63px}.workspace{grid-template-columns:1fr}#stage{height:365px}aside{min-height:auto}.bottom-grid{grid-template-columns:1fr;gap:10px}.bottom-grid article{padding-top:10px}.transport{padding:10px;gap:5px}.transport button{font-size:11px;padding:8px}.transport label{font-size:9px}footer{flex-wrap:wrap}.intro-note{display:none}#stageCaption b{font-size:18px}.station b{font-size:13px}.panel-controls select{font-size:12px}.tabs button{font-size:13px}.field,.step{font-size:13px}.setup-grid button{font-size:12px}.instrument strong{font-size:24px}}
+@media print{header,nav,#stage,.transport,.tabs,.panel-controls,footer,button{display:none!important}.workspace{display:block}aside{border:0}.visual-column{border:0}body{background:white}.bottom-grid{display:none}}
+
+/* Practical workspace: readable controls, explicit states, compact bench view. */
+:root{--muted:#4d655e}
+[hidden]{display:none!important}
+button,input,select{min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d97544;outline-offset:2px}
+.in-lab header{height:66px}
+.in-lab main{padding-top:18px}
+.in-lab .intro{margin-bottom:14px}
+.in-lab .intro h1{font:600 30px/1.2 'Segoe UI',Arial,sans-serif;letter-spacing:-.5px;margin-bottom:5px}
+.in-lab .intro .eyebrow,.in-lab .intro-note{display:none}
+.in-lab .intro p{margin:0;font-size:15px}
+.in-lab nav{margin-bottom:14px}
+.in-lab .station{min-height:58px;padding:8px 12px}
+.in-lab .station small{display:none}
+.workspace{grid-template-columns:minmax(0,1.1fr) minmax(390px,1fr);gap:18px}
+.in-lab #stage{height:clamp(260px,38vh,390px)}
+.in-lab .visual-column{position:sticky;top:12px}
+.in-lab aside{min-width:0}
+.in-lab .panel-kicker,.in-lab aside>h2{display:none}
+.panel-controls{margin-top:0}
+.panel-controls select{font-size:14px;min-width:0}
+.small,.field,.step,.feedback,.welcome-item p,dialog p,dialog li{font-size:14px;line-height:1.55}
+h3{font-size:16px}
+.tabs{padding:0 12px;margin-top:16px}
+.tabs button{font-size:14px;min-height:48px}
+.tabs button.active{background:#edf4e9;border-bottom-width:3px}
+.setup-grid button{font-size:14px;padding:10px;min-height:54px;line-height:1.35}
+.setup-grid button span{font-size:11px;font-weight:750;display:block;color:#536b64}
+.setup-grid button.checked{border:2px solid #167c69;background:#e4f1e6}
+.setup-grid button.checked:before{content:none}
+.setup-grid button.checked span{color:#12684f}
+.next-step{padding:14px;border:1px solid #abcdbb;border-left:5px solid #167c69;border-radius:8px;background:#eff6e9;margin-top:10px}
+.next-step>strong{font-size:12px;letter-spacing:1px;color:#12684f}
+.next-step p{font-size:14px;color:#284e42;line-height:1.5;margin:7px 0 12px}
+.next-step button{font-size:15px;min-height:48px}
+.run-state{flex-basis:100%;font-size:14px;font-weight:650;min-height:22px}
+.transport{gap:8px;padding:12px}
+.transport button{font-size:14px;min-height:46px}
+.transport label{font-size:13px;margin-left:0}
+.transport #reset{margin-left:auto;background:transparent}
+#notice{font-size:14px;line-height:1.5;min-height:56px;color:#174c3b}
+.scene-bar strong{font-size:14px}
+.camera-buttons button{min-width:44px;min-height:44px}
+.instrument small{font-size:12px;letter-spacing:0;text-transform:none;color:#35574b}
+.instrument strong{font-size:29px;font-weight:600}
+.instrument strong span{font-size:15px}
+.reading-snapshot{padding:12px;border:1px solid #b2c9bc;border-radius:8px;background:#f0f6ea;font-size:15px;line-height:1.6;margin-bottom:12px;font-variant-numeric:tabular-nums}
+.reading-snapshot b{display:block;color:#174c3b;font-size:14px}
+.record-form label,.results-table{font-size:14px}
+.record-form input,.field input[type=number],.note-input{font-size:16px;min-width:0}
+.action-row{flex-wrap:wrap}
+.action-row button{min-width:120px;font-size:14px}
+.results-table td,.results-table th{padding:9px 5px}
+.results-table button{min-width:44px;min-height:44px!important}
+.table-wrap{max-height:280px}
+#sceneHint{font-size:12px;background:#fffff3d9;padding:5px;bottom:0}
+.pill{font-size:11px;min-height:34px;letter-spacing:.5px}
+.in-lab .bottom-grid{display:none}
+@media(min-width:1450px){.workspace{grid-template-columns:minmax(0,1.2fr) minmax(430px,1fr)}}
+@media(max-width:1050px){.workspace{grid-template-columns:minmax(0,1fr) minmax(350px,1fr);gap:12px}main{padding-left:2vw;padding-right:2vw}.station b{font-size:13px}.in-lab #stage{height:290px}.instruments{padding:12px 4px}.instrument strong{font-size:25px}}
+@media(max-width:800px){.workspace{display:flex;flex-direction:column}.visual-column,aside{width:100%}.in-lab .visual-column{position:static}.in-lab #stage{height:230px}.in-lab .intro h1{font-size:25px}.in-lab nav{gap:6px}.in-lab .station{min-height:52px}.transport button{flex:1 1 130px}.transport #reset{flex:0 1 auto}.in-lab aside{padding:16px}.scene-bar{padding:0 10px}.scene-bar strong{font-size:12px}.record-form{grid-template-columns:1fr 1fr}.next-step{margin-top:0}}
+@media print{.next-step,.reading-snapshot{display:none}.in-lab .visual-column{position:static}.workspace{display:block}.results-table{font-size:12px}}
+
+.visual-column #guide .next-step{display:grid;grid-template-columns:1fr minmax(150px,42%);align-items:center;gap:3px 10px;margin:0;border-radius:0;padding:9px 12px}
+.visual-column #guide .next-step p{grid-column:1;margin:0;font-size:13px}
+.visual-column #guide .next-step button{grid-column:2;grid-row:1/3;min-height:44px}
+@media(max-width:800px){.in-lab main{padding-top:6px}.in-lab .intro{margin-bottom:6px}.in-lab #stage{height:205px}.in-lab header{height:52px}}
+
+.result-pair{display:flex;flex-wrap:wrap;gap:8px}.result-pair section{flex:1 1 140px}.evidence-label{display:grid;gap:5px}.evidence-label select{width:100%;font-size:16px}
+
+dialog.legacy-dialog[open]{display:block;position:fixed;top:8vh;z-index:100;max-height:84vh;overflow:auto;box-shadow:0 0 0 100vmax #183d3599}dialog:not([open]){display:none}
+.view-tools{display:flex;align-items:center;gap:8px;padding:7px 12px;background:#f7f8f2;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.view-segment{display:inline-flex;border:1px solid #a8b8b2;border-radius:7px;overflow:hidden}
+.view-tools button,.section-select button,.pan-loads button{font-size:13px;line-height:1.18;font-weight:600;min-height:44px}
+.view-segment button{border:0;border-radius:0;padding:6px 11px}
+.view-tools [aria-pressed=true],.section-select [aria-pressed=true],.pan-loads [aria-pressed=true]{background:#245b53;color:white;border-color:#245b53}
+#labelsToggle{margin-left:auto}.view-tools #overlay{font-size:13px;min-height:44px;letter-spacing:0;background:#fbfcf8}.view-tools #overlay[aria-pressed=true]{background:#245b53;color:white}
+.in-lab #stage{height:clamp(275px,37vh,410px);background:linear-gradient(165deg,#f0f3eb 2%,#e0e8e2 63%,#cbd7d0 100%)}
+.in-lab .stage-top{display:none}.in-lab #stageCaption{display:none}
+#sceneHint{bottom:0;color:#36534c;background:rgba(243,247,238,.86);padding:4px 6px;font-size:12px}
+#sectionArt,#sectionArt svg{display:block;width:100%;height:100%}
+#cutPanel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:stretch;padding:4px 5px}
+#sectionArt{min-height:0;flex:1}
+#stage.section-mode{background:#fafbf6}
+.section-select{display:flex;align-self:center;gap:5px;margin:2px 0 0}.section-select button{min-height:40px;padding:5px 13px}
+.bench-note{margin:0;padding:8px 13px;font-size:14px;line-height:1.45;background:#eef4ed;border-top:1px solid #d5ded5;color:#2c4e46}
+#flowFacts{background:#f6f1e5;color:#604e35}
+.instrument em{display:block;font-style:normal;font-size:15px;font-weight:650;color:#28584e;font-variant-numeric:tabular-nums}
+.balance-display{padding:12px 16px;background:#263f40;color:#d8ead1;border-radius:8px;margin:10px 0}
+.balance-display span,.balance-display output{display:block}.balance-display output{font:600 32px/1.3 ui-monospace,monospace;text-align:right}
+.pan-loads{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:8px}.pan-loads button{flex:1 1 auto}
+#tare{margin-bottom:12px}.camera-buttons[hidden]{display:none!important}
+@media(min-width:1060px){.workspace{grid-template-columns:minmax(0,1.35fr) minmax(340px,.9fr)}}
+@media(max-width:800px){.in-lab #stage{height:clamp(220px,43vw,318px)}.view-tools{padding:5px 7px;gap:5px}.view-tools button{padding-left:9px;padding-right:9px}.scene-bar .camera-buttons button{min-width:40px}}
+@media(max-width:450px){.view-tools button,.view-tools #overlay{font-size:12px}.bench-note{font-size:13px}.section-select button{min-height:36px}.in-lab #stage.section-mode{height:222px}}
+@media print{.view-tools,#sectionFacts,#flowFacts{display:none}}
+
+.scene-bar{gap:5px}.scene-bar .scene-name{display:flex;align-items:center;min-width:0}
+.scene-bar #expandBench{flex:0 0 auto;margin-left:auto;padding:4px 8px;min-height:44px;background:transparent;border:1px solid #b1beb8;border-radius:6px;font-size:12px}
+.scene-bar #expandBench[aria-pressed=true]{background:#245b53;color:white}
+@media(min-width:801px){.wide-bench .workspace{grid-template-columns:minmax(0,1fr)}.wide-bench .visual-column{position:static}.wide-bench #stage{height:clamp(390px,50vh,575px)}}
+@media(max-width:800px){.scene-bar #expandBench{display:none}}
+@media(min-width:801px) and (max-width:1000px){.scene-bar .camera-buttons button{min-width:37px}.scene-bar strong{font-size:12px}.scene-bar{padding-left:8px;padding-right:5px}}
+
+html{-webkit-text-size-adjust:100%}
+@media(max-width:800px){.panel-controls select,.transport select,.evidence-label select{font-size:16px}}
+
+</style></head>
+<body><header><a class="brand" href="#" id="home"><span class="brand-icon">ϑ</span><span>THERMAL<span class="brand-light"> / LAB</span><small>EXPERIMENT. OBSERVE. EXPLAIN.</small></span></a><div class="header-right"><span class="course">SECONDARY PHYSICS · HEAT</span><button id="lang" class="quiet">繁體中文</button><button id="help" class="circle" aria-label="Help">?</button></div></header>
+<main><section class="intro"><div><div class="eyebrow" id="eyebrow">THE PRACTICAL COLLECTION / 01</div><h1 id="title">A little heat.<br>A lot to discover.</h1><p id="subtitle">Four benches. Real decisions. Find out what it takes to change a temperature.</p></div><div class="intro-note" id="introNote"><span class="dot"></span> YOUR VIRTUAL SCIENCE LAB<br><strong>Learn the method.<br>Then challenge it.</strong></div></section>
+<nav id="stations" aria-label="Laboratory stations"></nav>
+<section class="workspace"><div class="visual-column"><div class="scene-bar"><div class="scene-name"><span class="live-dot"></span><strong id="sceneTitle">Laboratory overview</strong></div><button id="expandBench" hidden aria-pressed="false">Enlarge bench</button><div class="camera-buttons"><button id="rotateLeft" aria-label="Rotate left">↶</button><button id="cameraReset" title="Reset camera">⌂</button><button id="rotateRight" aria-label="Rotate right">↷</button><button id="zoom" title="Zoom">＋</button></div></div><div id="guide"></div><div class="view-tools" id="viewTools" hidden><div class="view-segment" role="group" aria-label="Apparatus view"><button id="benchView" aria-pressed="true">3D bench</button><button id="insideView" aria-pressed="false">Cutaway</button></div><button id="labelsToggle" aria-pressed="true">Labels</button><button id="overlay" aria-pressed="false">Energy view</button></div><div id="stage"><canvas id="scene" aria-label="Interactive rotatable three-dimensional heat laboratory"></canvas><div class="stage-top"><span class="pill" id="modelBadge">3D LABORATORY</span></div><div id="cutPanel" hidden><div id="sectionSelect" class="section-select" hidden></div><div id="sectionArt"></div></div><div id="sceneHint">Drag to look around · Tap a bench to begin</div><div id="stageCaption"><span>01 — 04</span><b>Choose your experiment</b></div></div><p id="sectionFacts" class="bench-note" hidden></p><p id="flowFacts" class="bench-note" hidden></p><div id="instruments" hidden></div><div id="transport" hidden></div><div id="notice" role="status">Welcome. Select a station to start your investigation.</div></div>
+<aside id="panel"></aside></section>
+<section id="bottom"></section><footer><span>THERMAL / LAB</span><span>Based on S3 Heat notes & TN 103 · A simplified physical model</span><button id="about">Model & teaching notes ↗</button></footer></main>
+<dialog id="modal"><button id="closeModal" class="close" aria-label="Close">×</button><div id="modalBody"></div></dialog><script>(function(){
+const MATERIALS={water:{c:4200,density:1000},oil:{c:1970,density:910},aluminium:{c:900,density:2700},copper:{c:370,density:8960}};
+function create(o={}){
+ const material=o.material||'water',mass=o.mass??(material==='aluminium'?1:material==='copper'?.15:.2);
+ if(!MATERIALS[material]||!Number.isFinite(mass)||mass<=0||!Number.isFinite(o.waterMass??.2)||(o.waterMass??.2)<=0)throw new RangeError('Positive finite mass required');
+ return {material,mass,waterMass:o.waterMass??.2,power:o.power??80,realistic:!!o.realistic,insulated:o.insulated??true,lid:o.lid??false,stirred:o.stirred??true,contact:o.contact??true,seated:o.seated??true,probePlaced:o.probePlaced??true,probeHot:o.probeHot??false,temp:22,sensor:22,peak:22,initial:22,heater:22,metal:22,bathTime:0,time:0,energy:0,loss:0,on:false,removed:false,mixed:false,transferDelay:0,placing:false,lowerTime:0,dropTemperature:100,wet:false,transferInitial:null};
+}
+function transfer(s){
+ if(s.mixed)return;
+ s.mixed=true;s.removed=false;s.placing=false;s.on=false;s.transferInitial=s.metal;
+ if(s.wet&&s.realistic){
+   const drops=.003, calorimeter=18, cold=s.waterMass*MATERIALS.water.c+calorimeter, hot=drops*MATERIALS.water.c;
+   s.temp=(cold*s.temp+hot*s.dropTemperature)/(cold+hot);
+   s.waterMass+=drops;
+ }
+}
+function step(s,dt){
+ if(!Number.isFinite(dt)||dt<=0)return;
+ for(let remain=dt;remain>1e-9;){const h=Math.min(.05,remain);remain-=h;s.time+=h;
+ if(s.material==='copper'){
+   if(!s.mixed){
+     if(s.on&&!s.removed){s.bathTime+=h;s.metal+= (100-s.metal)*(1-Math.exp(-h/18));}
+     if(s.removed){
+       s.transferDelay+=h;
+       if(s.realistic){const q=.32*(s.metal-22)*h;s.metal-=q/(s.mass*MATERIALS.copper.c);s.loss+=q;
+         if(s.wet){const old=s.dropTemperature;s.dropTemperature=22+(old-22)*Math.exp(-h/45);s.loss+=.003*MATERIALS.water.c*(old-s.dropTemperature);}}
+       if(s.placing&&s.transferDelay>=1.15){s.lowerTime+=h;if(s.lowerTime>=.65-1e-8)transfer(s);}
+     }
+   }else{
+     const cup=s.realistic?18:0,flow=(s.realistic&&!s.stirred?4:12)*(s.metal-s.temp)*h,loss=s.realistic?((s.insulated?.12:.8)+(s.lid?.06:.35))*(s.temp-22)*h:0;
+     s.metal-=flow/(s.mass*370);s.temp+=(flow-loss)/(s.waterMass*4200+cup);s.loss+=loss;
+   }
+ }else{
+   const C=s.mass*MATERIALS[s.material].c,solid=s.material==='aluminium';
+   const input=s.on?s.power*h:0;s.energy+=input;
+   if(s.realistic){const heaterC=solid?30:12,cup=solid?0:18,k=solid?(s.contact?14:2.5):25;
+     const flow=s.seated?k*(s.heater-s.temp)*h:0,heaterLoss=s.seated?0:.50*(s.heater-22)*h,loss=((s.insulated?.16:1.5)+(solid?0:s.lid?.06:.35))*(s.temp-22)*h;
+     s.heater+=(input-flow-heaterLoss)/heaterC;s.temp+=(flow-loss)/(C+cup);s.loss+=loss+heaterLoss;
+   }else{s.temp+=input/C;s.heater=s.temp;}
+ }
+ const bias=s.realistic&&s.material!=='aluminium'&&s.material!=='copper'?(s.probeHot?Math.max(0,(s.heater-s.temp)*.35):!s.stirred?-(s.temp-22)*.12:0):0;
+ const target=s.probePlaced?s.temp+bias:22;
+ if(s.realistic)s.sensor+=(target-s.sensor)*(1-Math.exp(-h/(s.material==='aluminium'?(s.contact?1.5:8):(s.stirred?1.5:8))));else s.sensor=target;
+ if(s.probePlaced)s.peak=Math.max(s.peak,s.sensor);
+ if(s.temp>=75&&s.material!=='copper')s.on=false;
+ }
+}
+function estimate(s,final=s.peak){
+ const rise=final-s.initial;if(rise<=.01)return null;
+ if(s.material==='copper'){if(!s.mixed||final>=100)return null;const C=s.waterMass*4200*rise/(100-final);return {C,c:C/s.mass};}
+ if(s.energy<=0)return null;const C=s.energy/rise;return {C,c:C/s.mass};
+}
+
+// Use the same internal dimensions for the bench, its sections and the immersion checks.
+// A cup has a cylindrical measuring volume. Exterior tapers, lips and jackets are cosmetic.
+const CUP_SIZES = [100, 250, 400, 600, 1000, 1500, 2500, 3000];
+function vesselGeometry(station, config, oil=false, mixed=false, wet=false) {
+  const water = 1000 * (station===3 ? config.waterMass : config.mass);
+  const oilVolume = 1e6 * config.mass2 / MATERIALS.oil.density;
+  const copperVolume = station===3 ? 1e6 * config.mass / MATERIALS.copper.density : 0;
+  const required = station===1 ? Math.max(water,oilVolume) : water+copperVolume+(station===3?3:0);
+  const radius=.35, height=.70;
+  // An oversized cylinder may fit by volume yet leave no room beside it for instruments.
+  const maxRadiusFraction=.80;
+  const widthRequirement=copperVolume*height/(1.4*radius*maxRadiusFraction**3);
+  const capacity=CUP_SIZES.find(v=>required<=.93*v&&v>=widthRequirement)||CUP_SIZES[CUP_SIZES.length-1];
+  const copperRadius = Math.cbrt((copperVolume/capacity)*radius*radius*height/1.4);
+  const copperHeight = 1.4*copperRadius;
+  const volume = oil ? oilVolume : water+(mixed && wet && config.realistic ? 3 : 0);
+  const waterHeight = volume/capacity*height;
+  // Rest the copper to the left, with a separate lane for the receiving probe and stirrer.
+  const blockX=-Math.min(.08,(radius-copperRadius)*.48);
+  const blockEdge=blockX+copperRadius, lane=radius-blockEdge;
+  const probeX=blockEdge+lane*.73, stirX=blockEdge+lane*.35;
+  const stirRadius=Math.min(.042,lane*.13);
+  const displacedHeight = copperVolume/capacity*height;
+  // In a partially immersed cylinder only the underwater portion displaces water.
+  const submerged=waterHeight/(1-(copperRadius/radius)**2);
+  const level = mixed ? Math.min(waterHeight+displacedHeight,submerged) : waterHeight;
+  // Fixed-size active section for each size of vessel. Its insulated stem can be lowered.
+  const elementHeight=.11, bottom=Math.max(.025,Math.min(.16,level-elementHeight-.05));
+  return {capacity,radius,height,volume,level,bottom,elementHeight,copperRadius,copperHeight,blockX,probeX,stirX,stirRadius,
+    covered:level>=bottom+elementHeight+.012, copperCovered:waterHeight+displacedHeight>=copperHeight+.015};
+}
+function setupFits(station,config) {
+  if(station===2)return true;
+  const vessel=vesselGeometry(station,config);
+  if(station===3)return vessel.copperCovered;
+  return vessel.covered && (station!==1 || vesselGeometry(1,config,true).covered);
+}
+function fitMessage(station) {
+  return station===3 ? t('Use more receiving water or a smaller copper block so the water can cover the block.','增加接收杯內的水量，或選用較小的銅塊，讓水能浸過整塊銅。') :
+    t('The liquid must cover the entire heating tip. Increase the smaller sample or use more closely matched masses.','液面須浸過整個發熱部分。請增加較少的一份液體，或選用較接近的質量。');
+}
+// Perspective meshes and surface lettering share the camera used for touch picking.
+const TAU=Math.PI*2;
+const shade=(hex,k)=>{
+  const n=parseInt(hex.slice(1),16);
+  return 'rgb('+[n>>16,(n>>8)&255,n&255].map(v=>Math.max(0,Math.min(255,Math.round(v*k)))).join(',')+')';
+};
+class LabScene {
+  constructor(canvas,onPick) {
+    this.canvas=canvas;this.ctx=canvas.getContext('2d');this.onPick=onPick;
+    this.station=-1;this.data={};this.hits=[];this.drag=null;this.showLabels=true;
+    this.reset();
+    canvas.addEventListener('pointerdown', e=>{
+      if(this.drag)return;
+      this.drag={id:e.pointerId,x:e.clientX,y:e.clientY,px:e.clientX,py:e.clientY,moved:false};
+      if(canvas.setPointerCapture)canvas.setPointerCapture(e.pointerId);
+    });
+    canvas.addEventListener('pointermove', e=>{
+      const d=this.drag;if(!d||d.id!==e.pointerId)return;
+      if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>5)d.moved=true;
+      if(d.moved){this.yaw+=(e.clientX-d.px)*.009;this.pitch=Math.max(.19,Math.min(.98,this.pitch+(e.clientY-d.py)*.005));}
+      d.px=e.clientX;d.py=e.clientY;
+    });
+    canvas.addEventListener('pointerup', e=>{
+      const d=this.drag;if(!d||d.id!==e.pointerId)return;
+      if(!d.moved){const r=canvas.getBoundingClientRect();this.pickAt(e.clientX-r.left,e.clientY-r.top);}
+      this.drag=null;
+    });
+    canvas.addEventListener('pointercancel',()=>{this.drag=null;});
+    canvas.addEventListener('wheel', e=>{e.preventDefault();this.zoom=Math.max(.78,Math.min(1.7,this.zoom-e.deltaY*.001));},{passive:false});
+    if(window.ResizeObserver){this.resize=new ResizeObserver(()=>this.size());this.resize.observe(canvas);}
+    else window.addEventListener('resize',()=>this.size());
+    this.size();
+  }
+  reset(){this.yaw=this.station<0?-.43:-.18;this.pitch=this.station<0?.47:.36;this.zoom=1;}
+  size(){const r=this.canvas.getBoundingClientRect();if(!r.width||!r.height)return;
+    this.w=r.width;this.h=r.height;this.dpr=Math.min(window.devicePixelRatio||1,2);
+    this.canvas.width=Math.round(r.width*this.dpr);this.canvas.height=Math.round(r.height*this.dpr);this.lastFrame='';}
+  pickAt(x,y){
+    const c=this.ctx;if(!c)return;c.save();c.setTransform(1,0,0,1,0,0);
+    for(let i=this.hits.length-1;i>=0;i--){const hit=this.hits[i];
+      if(c.isPointInPath(hit.path,x,y)){this.onPick(hit.id);break;}}
+    c.restore();
+  }
+  point(p){
+    let x=p[0]*this.scale+this.ox,y=p[1]*this.scale-(this.station<0?.60:1.02),z=p[2]*this.scale+this.oz;
+    const a=x*this.cy-z*this.sy,b=x*this.sy+z*this.cy;
+    const depth=(this.station<0?13.5:8.8)-y*this.sp-b*this.cp;
+    const f=Math.min(this.w*(this.station<0?1.16:1.39),this.h*(this.station<0?1.9:2.80))*this.zoom;
+    return [this.w/2+a*f/depth,this.h*(this.station<0?.51:.52)-(y*this.cp-b*this.sp)*f/depth,depth,f/depth*this.scale];
+  }
+  shape(type,pts,props){
+    const p=pts.map(v=>this.point(v)),d=p.reduce((v,q)=>v+q[2],0)/p.length;
+    this.faces.push({type,p,d,depth:this.groupDepth==null?d:this.groupDepth,group:this.group||0,
+      layer:this.layer,order:this.order,...props,id:this.roomId||props.id});
+  }
+  poly(pts,color,id,alpha=1){this.shape('face',pts,{color,id,alpha});}
+  stroke(pts,color,width,id=null,alpha=1){this.shape('line',pts,{color,width,id,alpha});}
+  writing(x,y,z,str,w,h,colour,id,top=false){
+    if(this.roomId)return;
+    const pts=[[x,y,z],[x+w,y,z],top?[x,y,z+h]:[x,y-h,z]];
+    const pp=pts.map(v=>this.point(v));
+    if((pp[1][0]-pp[0][0])*(pp[2][1]-pp[0][1])-(pp[1][1]-pp[0][1])*(pp[2][0]-pp[0][0])<=0)return;
+    this.shape('text',pts,{str,color:colour,id,alpha:1});
+  }
+  part(x,y,z,draw){const prev=this.groupDepth,g=this.group,o=this.order;
+    this.groupDepth=this.point([x,y,z])[2];this.group=++this.groupNo;this.order=0;draw();
+    this.groupDepth=prev;this.group=g;this.order=o;
+  }
+  box(x,y,z,w,h,d,color,id){
+    const v=[[x-w/2,y,z-d/2],[x+w/2,y,z-d/2],[x+w/2,y,z+d/2],[x-w/2,y,z+d/2]];
+    v.push(...v.map(p=>[p[0],p[1]+h,p[2]]));
+    [[0,4,5,1],[1,5,6,2],[2,6,7,3],[3,7,4,0],[4,7,6,5]].forEach((s,i)=>
+      this.poly(s.map(j=>v[j]),shade(color,[.71,.77,.90,.83,1.04][i]),id));
+  }
+  ring(x,y,z,r,n=30){return Array.from({length:n},(_,i)=>[x+r*Math.cos(i*TAU/n),y,z+r*Math.sin(i*TAU/n)]);}
+  disk(x,y,z,r,c,id,alpha=1){this.poly(this.ring(x,y,z,r),c,id,alpha);}
+  oval(x,y,z,rx,rz,c,id,alpha=1){this.poly(this.ring(0,0,0,1).map(p=>[x+p[0]*rx,y,z+p[2]*rz]),c,id,alpha);}
+  shell(x,z,profile,base,id,opt={}){
+    const n=this.roomId?16:40;
+    for(let j=1;j<profile.length;j++){
+      const [y0,r0]=profile[j-1],[y1,r1]=profile[j];
+      for(let i=0;i<n;i++){
+        const a=i*TAU/n,b=(i+1)*TAU/n,m=(a+b)/2,nx=Math.cos(m),nz=Math.sin(m);
+        const near=nx*this.sy+nz*this.cy>0;
+        if(opt.side==='front'&&!near||opt.side==='back'&&near)continue;
+        const lit=Math.max(0,(-.49*nx+.87*nz));
+        const spec=opt.metal?.34*Math.pow(Math.max(0,Math.cos(m-1.98)),13):0;
+        const c=shade(base,.69+.30*lit+(y1<y0?.05:0)+spec+(opt.wool?.016*Math.sin(i*1.8+j*1.6):0));
+        this.poly([[x+r0*Math.cos(a),y0,z+r0*Math.sin(a)],[x+r0*Math.cos(b),y0,z+r0*Math.sin(b)],
+          [x+r1*Math.cos(b),y1,z+r1*Math.sin(b)],[x+r1*Math.cos(a),y1,z+r1*Math.sin(a)]],c,id,opt.alpha??1);
+      }
+    }
+  }
+  cylinder(x,y,z,r,h,c,id,metal=false){this.shell(x,z,[[y,r],[y+h,r]],c,id,{metal});this.disk(x,y+h,z,r,shade(c,1.03),id);}
+  rim(x,y,z,r,inner,c,id){
+    const a=this.ring(x,y,z,r),b=this.ring(x,y+.001,z,inner);
+    for(let i=0;i<a.length;i++){const j=(i+1)%a.length;this.poly([a[i],a[j],b[j],b[i]],c,id);}
+  }
+  lid(x,y,z,r,holes,id){
+    this.shell(x,z,[[y-.038,r*.98],[y-.025,r],[y,r]],'#dbdcd5',id);
+    const p=this.ring(x,y+.002,z,r).map(v=>this.point(v));
+    const cut=holes.map(([hx,hz,rad])=>this.ring(hx,y+.002,hz,rad,16).map(v=>this.point(v)));
+    const d=this.point([x,y,z])[2];
+    this.faces.push({type:'face',p,holes:cut,color:'#f1f1e9',alpha:1,id:this.roomId||id,d,
+      depth:this.groupDepth??d,group:this.group||0,layer:this.layer,order:this.order+.3});
+  }
+  callout(x,y,z,str,id,side=0){
+    if(!this.roomId&&!this.showLabels)return;
+    this.labels.push({p:this.point([x,y,z]),str,id:this.roomId||id,side});
+  }
+  shadow(x,z,rx,rz){
+    const l=this.layer;this.layer=2;
+    for(let i=0;i<4;i++){const size=1.18-i*.10;
+      this.oval(x+.045-i*.009,.567+i*.0003,z+.051-i*.01,rx*size,rz*size,'#344540',null,.043+i*.016);}this.layer=l;
+  }
+  glass(x,base,z,r,h,side,marks,id){
+    this.shell(x,z,[[base,r*.90],[base+.033,r],[base+h-.025,r],[base+h,r*1.025]],'#a5cad1',id,{side,alpha:.18});
+    const rim=this.ring(x,base+h,z,r*1.025,36);
+    for(let i=0;i<36;i++){const a=(i+.5)*TAU/36;
+      if((Math.cos(a)*this.sy+Math.sin(a)*this.cy>0)!==(side==='front'))continue;
+      this.stroke([rim[i],rim[(i+1)%36]],'#9ababf',.012,id,.92);
+    }
+    if(side==='front'){
+      for(let i=1;marks&&i<=5;i++){
+        const a=1.28,b=a+(i%2?.22:.37),y=base+h*(.08+i*.12);
+        this.stroke([[x+Math.cos(a)*r,y,z+Math.sin(a)*r],[x+Math.cos(b)*r,y,z+Math.sin(b)*r]],'#597f87',.012,id);
+      }
+      this.stroke([[x-.82*r,base+h*.14,z+.56*r],[x-.82*r,base+h*.86,z+.56*r]],'#edf9fb',.023,id,.72);
+      const sp=[[x-.77*r,base+h,z+.64*r],[x-.72*r,base+h+.025,z+.86*r],[x-.56*r,base+h,z+.83*r]];
+      this.stroke(sp,'#b8cdd0',.016,id);
+    }
+  }
+  cotton(x,base,z,r,h,id,side='front'){
+    const profile=[[base,r*.94],[base+.033,r*1.02],[base+h*.49,r*1.04],[base+h-.032,r*1.015],[base+h,r*.97],[base+h+.004,r*.88]];
+    this.shell(x,z,profile,'#e4dfce',id,{side,wool:true});
+    if(this.roomId)return;
+    // Short, irregular tufts follow the lighting on the visible surface.
+    for(let i=0;i<67;i++){
+      const a=i*2.399,b=a+.10+.06*Math.sin(i*4),fraction=.09+.81*((i*.618)%1);
+      const near=Math.cos(a)*this.sy+Math.sin(a)*this.cy>0;
+      if((side==='front')!==near)continue;
+      const rr=r*(1.02+.022*Math.sin(fraction*Math.PI))+.003,yy=base+h*fraction;
+      this.stroke([[x+rr*Math.cos(a),yy,z+rr*Math.sin(a)],
+        [x+rr*Math.cos((a+b)/2),yy+.007,z+rr*Math.sin((a+b)/2)],
+        [x+rr*Math.cos(b),yy+.001,z+rr*Math.sin(b)]],i%3?'#f0eddf':'#afa996',.010,id,.75);
+    }
+  }
+  probe(x,z,low,top,id='probe'){
+    this.stroke([[x,low,z],[x,top-.14,z]],'#526775',.034,id);
+    this.stroke([[x-.006,low+.035,z+.009],[x-.006,top-.15,z+.009]],'#dce5e3',.009,id);
+    this.cylinder(x,top-.19,z,.046,.16,'#344c54',id);
+    this.cylinder(x,top-.045,z,.047,.04,'#4fa995',id);
+  }
+  probeHead(x,z,top,temp,id){
+    const o=this.order;
+    this.order=o+.40;this.box(x,top-.091,z,.216,.152,.085,'#507879',id);
+    this.order=o+.45;this.box(x,top-.048,z+.046,.177,.075,.009,'#d0dfc1',id);
+    this.writing(x-.081,top+.016,z+.053,(temp??22).toFixed(1),.151,.050,'#253632',id);
+    this.order=o+.49;this.box(x+.054,top-.078,z+.049,.028,.015,.01,'#b4d5c6',id);
+    this.order=o;
+  }
+  stirrer(x,z,low,top,loopRadius=.060){
+    const a=this.data.time||0,dx=loopRadius*.25*Math.sin(a*1.5),dz=loopRadius*.20*Math.cos(a*1.5);
+    this.stroke([[x+dx,low,z+dz],[x,top,z]],'#8da9aa',.026,'stir');
+    this.stroke([[x+dx+.005,low+.02,z+dz+.007],[x+.005,top-.015,z+.007]],'#edf6ed',.009,'stir');
+    const loop=this.ring(x-loopRadius*.8+dx,low,z+dz,loopRadius,12);this.stroke(loop.concat([loop[0]]),'#8ba5a5',.018,'stir');
+  }
+  heater(x,z,low,top,solid=false,upperOnly=false,cartridgeRadius=.052){
+    const id='heater';
+    if(solid)this.cylinder(x,low,z,cartridgeRadius,Math.max(.025,top-low-.12),'#a8b5b9',id,true);
+    else if(upperOnly){
+      for(const dx of [-.028,.03])this.stroke([[x+dx,low,z],[x+dx,top-.12,z]],'#849496',.029,id);
+    }else{
+      this.stroke([[x-.028,top-.12,z],[x-.028,low+.045,z],[x-.023,low+.015,z],[x,low,z],[x+.025,low+.015,z],[x+.03,low+.045,z],[x+.03,top-.12,z]],'#6e7d80',.031,id);
+      this.stroke([[x-.028,low+.11,z+.007],[x-.028,low+.035,z+.007],[x,low+.012,z+.007],[x+.028,low+.035,z+.007],[x+.028,low+.11,z+.007]],'#c8b6a3',.026,id);
+    }
+    this.cylinder(x,top-.13,z,.064,.12,'#39505b',id);
+    this.cylinder(x,top-.045,z,.065,.028,'#d58b51',id);
+  }
+  stand(x,z,grip,probeX,probeZ,id='probe'){
+    this.box(x,.563,z,.24,.045,.25,'#606c70',id);
+    this.cylinder(x,.60,z,.024,grip-.48,'#95a9ad',id,true);
+    this.cylinder(x,grip-.035,z,.044,.074,'#47565a',id);
+    this.stroke([[x,grip,z],[probeX,grip,probeZ]],'#7d9398',.030,id);
+    this.cylinder(probeX,grip-.029,probeZ,.055,.058,'#57696c',id,true);
+  }
+  foamCup(x,z,kind,g,compact=false){
+    const st=this.data.setup||{},y=.615,top=y+g.height,liquid=y+g.level,r=g.radius;
+    const d=this.data,oil=kind==='oil',receiver=kind==='copper',id=oil?'oilCup':receiver?'receivingCup':'waterCup';
+    const covered=st.lid&&!(receiver&&d.removed), hx=x-.132,hz=z+.02;
+    const px=receiver?x+g.probeX:st.probeHot?hx+.02:x+.146,pz=receiver?z+.042:st.probeHot?hz+.025:z+.075;
+    const sx=x+(receiver?g.stirX:.032),sz=z-(receiver?.078:.135),toolTop=top+.34;
+    const color=oil?'#bd9440':'#74b9c1';
+    this.shadow(x,z,.49,.43);
+    if((st.probe||(st.heater&&!receiver))&&!compact)this.part(x+.24,1,z-.41,()=>{
+      const poleX=x+.24,poleZ=z-.43,grip=toolTop+.015;
+      const id=st.probe?'probe':'heater';
+      this.stand(poleX,poleZ,grip,st.probe?px:hx,st.probe?pz:hz,id);
+      if(st.probe&&st.heater&&!receiver){
+        this.stroke([[poleX,grip-.14,poleZ],[hx,grip-.14,hz]],'#75898b',.033,'heater');
+        this.cylinder(hx,grip-.16,hz,.068,.043,'#6a7a7b','heater',true);
+      }
+    });
+    this.part(x,1,z,()=>{
+      this.order=-1;if(st.insulated)this.cotton(x,.57,z,receiver?.415:.47,.52,'insulation','back');
+      this.order=0;if(!receiver)this.glass(x,.566,z,.441,.70,'back',false,id);
+      const prof=[[.579,r*.87],[.61,r*.955],[top-.045,r*1.085],[top-.012,r*1.11],[top,r*1.09]];
+      this.order=1;this.shell(x,z,prof,'#f4f2e9',id,{side:'back'});
+      this.shell(x,z,[[y,r],[top,r]],'#e3e6dc',id,{side:'back'});this.disk(x,y,z,r,'#e0e6da',id);
+      this.order=2;this.disk(x,liquid,z,r,color,id);this.rim(x,liquid+.002,z,r,r*.977,oil?'#ddbb6c':'#a2d0d2',id);
+      if(receiver&&d.mixed){this.copper(x+g.blockX,y,z,g.copperRadius,g.copperHeight);}
+      this.order=3;
+      // The bulk liquid hides the immersed metal in bench view. The section shows the full insertion.
+      if(st.heater&&!receiver)this.heater(hx,hz,Math.max(y+g.bottom,liquid-.02),toolTop,false,g.covered);
+      if(st.probe)this.probe(px,pz,Math.max(y+.035,liquid-.03),toolTop+.16);
+      if(st.stirred)this.stirrer(sx,sz,Math.max(y+.025,liquid-.017),toolTop+.045,receiver?g.stirRadius:.060);
+      this.order=4;this.shell(x,z,prof,'#f4f2e9',id,{side:'front'});
+      this.rim(x,top,z,r*1.09,r,'#faf9f1',id);
+      if(!receiver){this.order=5;this.glass(x,.566,z,.441,.70,'front',false,id);}
+      if(st.insulated){this.order=6;this.cotton(x,.57,z,receiver?.415:.47,.52,'insulation');}
+      if(covered){this.order=7;this.lid(x,top+.03,z,r*1.15,
+        [[px,pz,.039],[sx,sz,.035],...(receiver?[]:[[hx,hz,.061]])],'lid');}
+      this.order=8;const visibleBase=covered?top+.032:top+.002;
+      if(st.heater&&!receiver)this.heater(hx,hz,visibleBase,toolTop,false,true);
+      if(st.probe){this.probe(px,pz,visibleBase,toolTop+.16);this.probeHead(px,pz,toolTop+.16,oil?d.temp2:d.temp,'probe');}
+      if(st.stirred)this.stroke([[sx,visibleBase,sz],[sx,toolTop+.045,sz]],'#a0b5b5',.027,'stir');
+    });
+    if(!compact)this.callout(x-.15,top-.12,z+.28,oil?t('Olive oil','橄欖油'):receiver?t('Receiving cup','接收杯'):t('Water','水'),id,oil?1:-1);
+    return [hx,toolTop-.01,hz];
+  }
+  aluminium(x,z,compact){
+    const st=this.data.setup||{},mass=this.data.mass||1;
+    const scale=Math.cbrt(mass),r=.37*scale,h=.62*scale,y=.655,top=y+h;
+    const hx=x-r*.35,px=x+r*.42,ht=top+.28,pr=top+.49,rad=Math.min(.062,r*.24);
+    this.shadow(x,z,r*1.8,r*1.52);
+    this.part(x,.99,z,()=>{
+      if(st.insulated){this.order=-1;this.cotton(x,y,z,r+.062,h*.87,'insulation','back');this.order=0;}
+      this.box(x,.565,z,2*r+.33,.087,2*r+.27,'#e6e1d5','insulation');
+      this.order=1;this.shell(x,z,[[y,r*.96],[y+.025,r],[top-.027,r],[top,r*.955]],'#acb8bc','aluminium',{metal:true});
+      this.disk(x,top,z,r*.955,'#cbd2d1','aluminium');
+      for(const frac of [.07,.12,.88,.93]){
+        const line=this.ring(x,y+h*frac,z,r*1.002);
+        this.stroke(line.concat([line[0]]),'#88989a',.006,'aluminium',.45);
+      }
+      if(st.insulated){this.order=2;this.cotton(x,y,z,r+.062,h*.87,'insulation');}
+      this.order=3;
+      for(const [cx,cr] of [[hx,rad],[px,rad*.63]]){
+        this.disk(cx,top+.002,z,cr*1.17,'#dde4e1','contact');
+        this.disk(cx,top+.005,z,cr,'#3e5055','contact');
+        if(st.contact)this.rim(cx,top+.007,z,cr,cr*.64,'#c8a453','contact');
+      }
+      this.order=4;
+      if(st.heater)this.heater(hx,z,top+.008,ht,true,false,rad*.86);
+      if(st.probe){this.probe(px,z,top+.005,pr);this.probeHead(px,z,pr,this.data.temp,'probe');}
+    });
+    if(!compact)this.callout(x+r*.82,top-.12,z+r*.33,t('Aluminium block','鋁塊'),'aluminium',1);
+    return [hx,ht-.01,z];
+  }
+  copper(x,y,z,r,h){
+    this.shell(x,z,[[y,r*.91],[y+.012,r],[y+h-.012,r],[y+h,r*.93]],'#b5724e','block',{metal:true});
+    this.disk(x,y+h,z,r*.93,'#c98e69','block');
+  }
+  tongs(x,y,z,r,h,hold){
+    // Two spring arms, with opposing tips touching the sides of the copper.
+    const grip=[x+.19,y+h+.50,z-.10],tip=y+h*.57;
+    [-1,1].forEach(sign=>{
+      const end=[x+sign*(r+(hold?.002:.035)),tip,z];
+      this.stroke([grip,[x+.13+sign*.055,y+h+.40,z-.065],[x+sign*(r+.065),y+h+.125,z],[x+sign*(r+.049),tip+.04,z],end],'#627578',.040,'tongs');
+      this.stroke([grip,[x+.12+sign*.052,y+h+.38,z-.068]],'#bb7952',.063,'tongs');
+    });
+  }
+  bath(x,z,compact){
+    const d=this.data,g=vesselGeometry(3,d),r=.49,base=.73,h=.89;
+    const inBath=!!d.on||compact,blockY=base+.028,level=base+.64+(inBath?g.copperRadius*g.copperRadius*g.copperHeight/(r*.963)**2:0);
+    this.shadow(x,z,.63,.52);
+    this.part(x,.94,z,()=>{
+      this.box(x,.565,z,1.12,.13,.99,'#84979c','bath');
+      this.box(x,.69,z,1.01,.04,.90,'#d2d5d2','bath');
+      this.box(x+.22,.60,z+.506,.15,.056,.018,'#39484f','bath');
+      this.box(x-.29,.623,z+.51,.085,.023,.017,'#eaa269','bath');
+      this.order=1;this.glass(x,base,z,r,h,'back',true,'bath');
+      if(inBath){this.order=2;this.copper(x,blockY,z,g.copperRadius,g.copperHeight);}
+      this.order=3;this.shell(x,z,[[base+.019,r*.955],[level,r*.963]],'#7abcc8','bath',{alpha:.26});
+      this.disk(x,level,z,r*.961,'#9acbd0','bath',.37);
+      if(!compact){for(let i=0;i<19;i++){
+        const ph=(i*.173+(d.time||0)*(.27+(i%3)*.046))%1,a=i*2.40;
+        const rr=r*(.21+(i%5)*.12),xx=x+rr*Math.cos(a),zz=z+rr*Math.sin(a);
+        const yy=base+.045+ph*(level-base-.05);
+        this.oval(xx,yy,zz,.010+.016*ph,.010+.016*ph,'#f1ffff','bath',.7);
+      }}
+      this.order=4;this.glass(x,base,z,r,h,'front',true,'bath');
+      this.order=5;this.probe(x-.23,z-.034,base+.12,base+h+.32,'bath');this.probeHead(x-.23,z-.034,base+h+.32,100,'bath');
+    });
+    if(!compact){this.part(x-.58,1,z-.24,()=>this.stand(x-.58,z-.24,base+h+.20,x-.23,z-.034,'bath'));
+      this.callout(x,level,z,t('Boiling bath','沸水浴'),'bath',-1);}
+  }
+  socket(x,y,z,color,id){
+    this.box(x,y-.036,z,.076,.077,.035,'#37484a',id);
+    this.box(x,y-.025,z+.020,.053,.052,.033,color,id);
+  }
+  supply(x,z,active){
+    this.shadow(x,z,.50,.39);
+    this.part(x,.86,z,()=>{
+      this.box(x,.569,z,.82,.065,.56,'#596b6c','supply');
+      this.box(x,.63,z,.91,.48,.66,'#d1d9d7','supply');
+      this.box(x,.655,z+.339,.82,.395,.02,'#b6c3c3','supply');
+      this.order=1;this.box(x-.095,.825,z+.354,.49,.155,.013,'#253b40','supply');
+      this.writing(x-.31,.95,z+.365,'12 V',.36,.105,active?'#d5f1c0':'#a9c3b3','supply');
+      this.socket(x-.16,.729,z+.355,'#be5842','supply');this.socket(x+.04,.729,z+.355,'#38464c','supply');
+      this.box(x+.287,.784,z+.37,.12,.118,.06,'#42565b','supply');
+      this.box(x+.28,.875,z+.41,.05,.012,.01,'#d4e1dc','supply');
+      for(let i=0;i<5;i++)this.box(x+.10+i*.047,1.112,z-.11,.020,.006,.21,'#78898b','supply');
+    });
+    return [[x-.16,.729,z+.40],[x+.04,.729,z+.40]];
+  }
+  meter(x,z,energy,oil){
+    this.shadow(x,z,.43,.28);
+    this.part(x,.72,z,()=>{
+      this.box(x,.568,z,.78,.23,.52,'#546b73','meter');
+      this.box(x,.793,z,.76,.035,.50,'#d3dcda','meter');
+      this.order=1;
+      const panel=[[x-.32,.975,z-.146],[x+.32,.975,z-.146],[x+.32,.841,z+.122],[x-.32,.841,z+.122]];
+      this.poly([[x-.32,.835,z-.146],panel[0],panel[1],[x+.32,.835,z-.146]],'#586a6c','meter');
+      this.poly([panel[0],panel[3],[x-.32,.833,z+.122],[x-.32,.833,z-.146]],'#758584','meter');
+      this.poly([panel[1],panel[2],[x+.32,.833,z+.122],[x+.32,.833,z-.146]],'#607475','meter');
+      this.order=2;this.poly(panel,'#263c42','meter');
+      this.order=3;
+      const reading=Math.round(energy||0)+' J',left=x+.24-Math.min(.53,reading.length*.076);
+      this.shape('text',[[left,.955,z-.115],[x+.24,.955,z-.115],[left,.865,z+.054]],{str:reading,color:'#e0edaf',id:'meter',alpha:1});
+      this.writing(x-.32,.83,z+.269,oil?'OIL   ·   J':'JOULEMETER',.41,.061,'#edf4e9','meter');
+      this.writing(x-.325,.666,z+.272,'IN',.11,.051,'#e0e5df','meter');
+      this.writing(x+.19,.666,z+.272,'OUT',.16,.05,'#e0e5df','meter');
+      [-.282,-.141,.141,.282].forEach((off,i)=>this.socket(x+off,.735,z+.272,i%2?'#37474e':'#bf5742','meter'));
+    });
+    return [-.282,-.141,.141,.282].map(off=>[x+off,.735,z+.313]);
+  }
+  cable(a,b,via,color){
+    const pts=[a,...via,b],curve=[pts[0]];
+    // Rounded bends follow the same terminal-to-terminal path from every camera angle.
+    for(let i=1;i<pts.length-1;i++){
+      const prev=pts[i-1],q=pts[i],next=pts[i+1],blend=(p,r,k)=>p.map((v,j)=>v+(r[j]-v)*k);
+      const l=blend(q,prev,.19),r=blend(q,next,.19);
+      curve.push(l);for(const k of [.25,.5,.75,1])curve.push(blend(blend(l,q,k),blend(q,r,k),k));
+    }
+    curve.push(b);
+    for(let i=1;i<curve.length;i++)this.stroke([curve[i-1],curve[i]],color,.029,'supply');
+  }
+  parkedHeater(x,z){
+    const y=.642;
+    this.part(x,y,z,()=>{
+      this.box(x,.566,z,.52,.035,.179,'#cccfc7','heater');
+      this.stroke([[x-.21,y,z-.02],[x+.135,y,z-.02],[x+.185,y,z],[x+.135,y,z+.024],[x-.21,y,z+.024]],'#9c9b90',.030,'heater');
+      this.box(x-.206,y-.045,z,.14,.09,.115,'#435965','heater');
+      this.box(x-.166,y-.047,z,.028,.094,.12,'#c78c59','heater');
+    });return [x-.26,y,z];
+  }
+  spareTools(x,z,probe,stir){
+    if(this.roomId||(!probe&&!stir))return;
+    this.part(x,.62,z,()=>{
+      this.box(x,.566,z,.66,.027,.19,'#c8cec7','probe');
+      if(probe){
+        this.stroke([[x-.17,.607,z-.04],[x+.25,.607,z-.04]],'#93a4a7',.028,'probe');
+        this.box(x-.20,.594,z-.039,.13,.042,.065,'#527777','probe');
+      }
+      if(stir){this.stroke([[x-.26,.606,z+.048],[x+.20,.606,z+.048]],'#90a8a8',.019,'stir');
+        const loop=this.ring(x+.23,.607,z+.044,.035,14);this.stroke(loop.concat([loop[0]]),'#8ea6a7',.018,'stir');}
+    });
+  }
+  electricBench(sample,x,z,psx,psz,mx,mz,compact){
+    const d=this.data,st=d.setup||{},oil=sample==='oil',solid=sample==='aluminium';
+    const hPos=solid?this.aluminium(x,z,compact):this.foamCup(x,z,sample,vesselGeometry(this.index,d,oil),compact);
+    this.spareTools(x+.40,z+.67,!st.probe,!solid&&!st.stirred);
+    const terminals=this.supply(psx,psz,d.on),ports=this.meter(mx,mz,oil?d.energy2:d.energy,oil);
+    const lead=st.heater?hPos:this.parkedHeater(x-.20,z+.67);
+    if(!st.wired)return;
+    for(let i=0;i<2;i++){
+      const color=i?'#324348':'#ae513d',a=terminals[i],b=ports[i];
+      const rail=mx-.48-i*.075;
+      this.cable(a,b,[[a[0],.69,a[2]+.065],[rail,.588,a[2]+.08],[rail,.588,b[2]+.16+i*.04],[b[0],.60,b[2]+.12]],color);
+      const from=ports[i+2],dest=[lead[0]+(i?.034:-.034),lead[1],lead[2]];
+      const elbow=x-.64-i*.052;
+      this.cable(from,dest,[[from[0],.65,from[2]+.10],[from[0]+.05,.593,from[2]+.21],[elbow,.593,from[2]+.21],
+        [elbow,st.heater?1.04:.61,lead[2]+.16],[lead[0]-.19-i*.04,lead[1]+(st.heater?.10:.01),lead[2]]],color);
+    }
+  }
+  balance(x,z,compact){
+    this.shadow(x,z,.4,.31);
+    this.part(x,.72,z,()=>{
+      this.box(x,.568,z,.75,.13,.56,'#bbc8c9','balance');
+      this.box(x,.699,z,.735,.025,.545,'#d6dfdc','balance');
+      this.cylinder(x,.725,z-.07,.227,.035,'#bbc6ca','balance',true);
+      this.order=1;this.box(x-.072,.728,z+.17,.31,.009,.102,'#344a4b','balance');
+      this.order=2;this.writing(x-.205,.739,z+.135,'0.0 g',.25,.062,'#e1efca','balance',true);
+      this.box(x+.19,.73,z+.17,.073,.019,.065,'#4b827e','balance');
+    });
+    if(!compact&&this.index!==1)this.callout(x,.76,z,t('Balance','天平'),'balance',1);
+  }
+  bench(index,ox,oz,compact){
+    const d=this.data,st=d.setup||{};this.index=index;this.ox=ox;this.oz=oz;this.scale=compact?.63:1;this.roomId=compact?'station'+index:null;
+    this.layer=1;
+    for(const x of [-2.58,2.58])for(const z of [-.97,.97])this.box(x,-.66,z,.13,1.03,.13,'#768982');
+    this.layer=1.1;this.box(0,.36,0,5.62,.066,2.30,'#a38970');
+    this.layer=1.2;this.box(0,.425,0,5.75,.126,2.40,'#82918c');
+    this.layer=1.3;this.box(0,.548,0,5.77,.016,2.42,'#b1bcb4');
+    if(!compact){this.layer=1.4;
+      for(let i=0;i<165;i++){
+        const u=(i*.61803399)%1,v=(i*.41421356+.22)%1,xx=(u-.5)*5.72,zz=(v-.5)*2.38;
+        this.stroke([[xx,.565,zz],[xx+.012,.565,zz+.002]],i%2?'#88958e':'#d1d7ce',.006,null,.34);
+      }
+    }
+    this.layer=3;
+    if(index===1){
+      this.electricBench('water',-.76,.10,-2.03,-.64,-1.91,.37,compact);
+      this.electricBench('oil',1.63,.10,.28,-.64,.36,.37,compact);
+      this.balance(2.32,-.67,true);
+    }else if(index===3){
+      const bx=-1.43,bz=-.12,cx=.66,cz=.025,g=vesselGeometry(3,d,false,d.mixed,d.wet);
+      this.bath(bx,bz,compact);this.foamCup(cx,cz,'copper',g,compact);this.balance(2.02,.34,compact);
+      this.part(-.40,.60,.58,()=>this.box(-.40,.566,.58,.59,.05,.51,'#ddd6c7','block'));
+      if(!d.mixed&&!compact){
+        let xx=-.40,zz=.58,yy=.618;
+        if(d.removed){
+          const k=Math.min(1,(d.delay||0)/1.15),u=k*k*(3-2*k);
+          xx=bx+(cx+g.blockX-bx)*u;zz=bz+(cz-bz)*u;
+          yy=1.68+.25*Math.sin(Math.PI*u);
+          if(d.placing&&d.lowerTime>0){const v=Math.min(1,(d.lowerTime||0)/.65);xx=cx+g.blockX;zz=cz;yy=1.68+(.617-1.68)*v;}
+        }
+        if(!d.on){this.part(xx,yy+.12,zz,()=>{
+          this.copper(xx,yy,zz,g.copperRadius,g.copperHeight);
+          if(d.removed&&st.tongs)this.tongs(xx,yy,zz,g.copperRadius,g.copperHeight,true);
+          if(d.removed&&d.wet&&d.realistic)this.oval(xx-.05,yy-.05,zz,.018,.018,'#91c3cb','block');});}
+      }
+      if(st.tongs&&!d.removed&&!compact){
+        this.part(-.40,.65,.65,()=>{this.stroke([[-.95,.61,.86],[-.66,.61,.78],[-.43,.61,.68],[-.24,.61,.64]],'#7c8b8d',.034,'tongs');
+          this.stroke([[-.95,.61,.86],[-.64,.61,.86],[-.42,.61,.83],[-.24,.61,.80]],'#7c8b8d',.034,'tongs');});
+      }
+      if(st.lid&&d.removed){this.part(1.29,.62,.65,()=>this.lid(1.30,.61,.70,.39,[[1.30+g.probeX,.742,.039],[1.30+g.stirX,.622,.035]],'lid'));}
+    }else{
+      this.electricBench(index===0?'water':'aluminium',.15,.025,-1.80,-.38,-1.24,.46,compact);
+      this.balance(1.97,.33,compact);
+      if(!compact)this.callout(-1.80,1.1,-.38,t('Power supply','電源'),'supply',-1);
+      if(!compact&&index===2)this.part(.96,.67,-.65,()=>{
+        this.cylinder(.96,.565,-.65,.105,.24,'#bd975a','contact');
+        this.cylinder(.96,.805,-.65,.065,.075,'#536768','contact');
+        this.cylinder(.96,.88,-.65,.035,.09,'#414e50','contact');});
+    }
+    if(compact)this.callout(0,2.34,0,['A · '+t('Water','水'),'B · '+t('Water / oil','水與油'),'C · '+t('Aluminium','鋁'),'D · '+t('Copper','銅')][index],'station'+index);
+    this.roomId=null;this.ox=0;this.oz=0;this.scale=1;
+  }
+  drawLabels(){
+    const c=this.ctx,placed=[];c.font='600 12px Arial, sans-serif';c.textBaseline='middle';c.textAlign='center';
+    this.labels.sort((a,b)=>a.p[0]-b.p[0]);
+    for(const l of this.labels){
+      const [px,py]=l.p,w=c.measureText(l.str).width+16,h=23;
+      const clampX=v=>Math.max(w/2+5,Math.min(this.w-w/2-5,v));
+      let x=clampX(px+l.side*(this.station>=0&&['oilCup','waterCup','receivingCup','aluminium'].includes(l.id)?(this.w<420?29:48):this.w<420?15:22)),y=Math.max(27,py-(this.station<0?1:34));
+      if(this.station>=0&&l.id==='balance')y=py+31;
+      for(let n=0;n<7&&placed.some(q=>Math.abs(x-q.x)<(w+q.w)/2+3&&Math.abs(y-q.y)<h+2);n++)
+        y=y>54?y-h-3:y+h+3;
+      placed.push({x,y,w});
+      if(this.station>=0){c.beginPath();c.moveTo(px,py);c.lineTo(x,y);c.strokeStyle='#526a6d';c.lineWidth=1;c.stroke();c.beginPath();c.arc(px,py,2,0,TAU);c.fillStyle='#4c696a';c.fill();}
+      const path=new Path2D();if(path.roundRect)path.roundRect(x-w/2,y-h/2,w,h,5);else path.rect(x-w/2,y-h/2,w,h);
+      c.fillStyle='rgba(251,252,246,.95)';c.fill(path);c.strokeStyle='#c5ceca';c.lineWidth=1;c.stroke(path);
+      c.fillStyle='#254745';c.fillText(l.str,x,y+.5);this.hits.push({path,id:l.id});
+    }
+  }
+  render(){
+    const c=this.ctx;if(!c||!this.w||!this.h)return;
+    this.faces=[];this.labels=[];this.hits=[];this.groupNo=0;this.group=0;this.groupDepth=null;
+    this.ox=0;this.oz=0;this.scale=1;this.layer=0;this.order=0;this.roomId=null;
+    this.cy=Math.cos(this.yaw);this.sy=Math.sin(this.yaw);this.sp=Math.sin(this.pitch);this.cp=Math.cos(this.pitch);
+    c.setTransform(this.dpr,0,0,this.dpr,0,0);c.clearRect(0,0,this.w,this.h);
+    if(this.station<0){
+      this.box(0,-.76,0,10,.10,7.8,'#d0d7d1');
+      this.box(0,-.68,-3.9,10,3,.08,'#dde4dd');this.box(-4.93,-.68,0,.08,3,7.8,'#d2dcd5');
+      for(let x=-3.5;x<4;x+=2)this.box(x,.15,-3.82,1.86,1.65,.045,'#edf2eb');
+      const old=this.data;this.data={mass:.20,mass2:.20,waterMass:.20,time:0,setup:{heater:true,probe:true,wired:true,stirred:true,insulated:true,lid:true}};
+      for(let i=0;i<4;i++){this.data.mass=[.20,.20,1,.15][i];this.bench(i,i%2?2.05:-2.05,i<2?-1.55:1.0,true);}
+      this.data=old;
+    }else this.bench(this.station,0,0,false);
+    this.faces.sort((a,b)=>a.layer-b.layer||b.depth-a.depth||a.group-b.group||a.order-b.order||b.d-a.d);
+    c.lineCap='round';c.lineJoin='round';
+    for(const f of this.faces){
+      c.globalAlpha=f.alpha;const p=f.p;
+      if(f.type==='text'){
+        c.save();c.translate(p[0][0],p[0][1]);
+        const width=Math.max(32,f.str.length*19.2);
+        c.transform((p[1][0]-p[0][0])/width,(p[1][1]-p[0][1])/width,(p[2][0]-p[0][0])/32,(p[2][1]-p[0][1])/32,0,0);
+        c.fillStyle=f.color;c.font='bold 32px monospace';c.textAlign='left';c.textBaseline='top';c.fillText(f.str,0,0,width);c.restore();continue;
+      }
+      const path=new Path2D();
+      const contour=points=>{path.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)path.lineTo(points[i][0],points[i][1]);};
+      contour(p);
+      if(f.type==='line'){c.strokeStyle=f.color;c.lineWidth=Math.max(.55,f.width*p[0][3]);c.stroke(path);}
+      else {path.closePath();if(f.holes)for(const h of f.holes){contour(h);path.closePath();}
+        c.fillStyle=f.color;c.fill(path,f.holes?'evenodd':'nonzero');
+        if(f.alpha>=.98){c.strokeStyle=f.color;c.lineWidth=.32;c.stroke(path);}
+        if(f.id)this.hits.push({path,id:f.id});
+      }
+    }
+    c.globalAlpha=1;this.drawLabels();
+  }
+}
+let cutaway=false,enlarged=false,sectionChoice='',lastSection='';
+function benchViews(){
+  const inside=$('insideView'),bench=$('benchView'),labels=$('labelsToggle'),options=$('viewTools');
+  options.hidden=current<0;if(current<0)$('flowFacts').hidden=true;
+  document.body.classList.toggle('wide-bench',enlarged&&current>=0);
+  $('expandBench').hidden=current<0;$('expandBench').setAttribute('aria-pressed',String(enlarged));
+  $('expandBench').textContent=enlarged?t('Standard size','標準大小'):t('Enlarge bench','放大實驗桌');
+  document.querySelector('.view-segment').setAttribute('aria-label',t('Apparatus view','儀器視圖'));
+  for(const [id,en,cn] of [['rotateLeft','Rotate left','向左旋轉'],['rotateRight','Rotate right','向右旋轉'],['cameraReset','Reset camera','重設視角'],['zoom','Zoom','縮放']]){
+    $(id).title=t(en,cn);$(id).setAttribute('aria-label',t(en,cn));}
+  inside.textContent=t('Cutaway','剖面圖');bench.textContent=t('3D bench','立體實驗桌');
+  labels.textContent=t('Labels','名稱標籤');labels.setAttribute('aria-pressed',String(scene.showLabels));
+  inside.setAttribute('aria-pressed',String(cutaway));bench.setAttribute('aria-pressed',String(!cutaway));
+  labels.hidden=cutaway;$('cutPanel').hidden=!cutaway||current<0;$('scene').style.visibility=cutaway&&current>=0?'hidden':'visible';
+  document.querySelector('.camera-buttons').hidden=cutaway&&current>=0;
+  $('stage').classList.toggle('section-mode',cutaway&&current>=0);
+  $('sectionFacts').hidden=!cutaway||current<0;
+  $('sceneHint').hidden=cutaway&&current>=0;
+  $('modelBadge').hidden=current>=0;
+  $('overlay').setAttribute('aria-pressed',String(energyView));
+  $('overlay').classList.toggle('active',energyView);
+  lastSection='';scene.size();scene.lastFrame='';
+  if(current>=0){updateReadings();if(cutaway)drawSection(labs[current]);}
+}
+function chooseView(show){cutaway=show;benchViews();}
+function sectionSelected(l){
+  if(current===1)return sectionChoice==='oil'?'oil':'water';
+  if(current===3)return sectionChoice||(l.sim.mixed||l.sim.removed?'receiver':'bath');
+  return current===2?'aluminium':'water';
+}
+function drawSection(l){
+  const kind=sectionSelected(l),s=l.sim,st=l.setup;
+  const key=[current,kind,zh,JSON.stringify(l.config),JSON.stringify(st),s.on,s.mixed,s.removed,s.wet,s.placing].join('|');
+  if(key===lastSection)return;lastSection=key;
+  const pair=current===1?[['water','Water','水'],['oil','Olive oil','橄欖油']]:current===3?[['bath','Boiling bath','沸水浴'],['receiver','Receiving cup','接收杯']]:[];
+  $('sectionSelect').innerHTML=pair.map(([id,en,cn])=>'<button data-section="'+id+'" aria-pressed="'+(kind===id)+'">'+t(en,cn)+'</button>').join('');
+  $('sectionSelect').hidden=!pair.length;
+  $('sectionSelect').querySelectorAll('button').forEach(b=>b.onclick=()=>{sectionChoice=b.dataset.section;drawSection(l);});
+  const dark='#476067',amber='#b47638',teal='#237b71', muted='#647775';
+  const label=(x,y,x2,y2,str,color=dark)=>{
+    const left=x2<250,end=left?x2+5:x2-5,elbow=left?x2+28:x2-28;
+    return '<path d="M'+x+' '+y+' L'+elbow+' '+y2+' H'+end+'" fill="none" stroke="'+color+'" stroke-width="1.15"/><circle cx="'+x+'" cy="'+y+'" r="2.2" fill="'+color+'"/><text x="'+x2+'" y="'+(y2+4)+'" text-anchor="'+(left?'end':'start')+'" fill="'+color+'">'+str+'</text>';
+  };
+  const path=(d,c,w,fill='none',extra='')=>'<path d="'+d+'" fill="'+fill+'" stroke="'+c+'" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round" '+extra+'/>';
+  const rect=(x,y,w,h,color,edge='none',rx=2)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+rx+'" fill="'+color+'" stroke="'+edge+'"/>';
+  const ell=(x,y,rx,ry,c,edge='none')=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+rx+'" ry="'+ry+'" fill="'+c+'" stroke="'+edge+'"/>';
+  const ghost=(on,svg)=>on?svg:'<g opacity=".58" stroke-dasharray="4 4">'+svg+'</g>';
+  const rod=(x,bottom,on)=>{
+    const c=on?teal:muted;
+    return ghost(on,path('M'+x+' 48 V'+bottom,c,3)+path('M'+(x-3)+' 29 V47 H'+(x+3)+' V29 Z',c,1.6,on?c:'none'));
+  };
+  const copper=(x,y,w,h)=>rect(x-w/2,y,w,h,'url(#cutCopper)','#985d40',3);
+  let art='',callouts='',facts='',legend='';
+  if(kind==='aluminium'){
+    art+=rect(163,193,178,12,'#e8e8dc','#a8afa5')+rect(190,88,124,104,'url(#cutAl)','#6c8083',4);
+    if(st.insulated)art+=rect(178,99,12,88,'url(#cutWool)','#b7ad97')+rect(314,99,12,88,'url(#cutWool)','#b7ad97');
+    for(const [x,w] of [[226,17],[279,10]])art+=path('M'+(x-w/2)+' 88 V166 Q'+x+' 173 '+(x+w/2)+' 166 V88',dark,1.8,st.contact?'#e5bd68':'#f8f7ed');
+    art+=ghost(st.heater,path('M220 57 C210 31 190 39 176 26','#a75642',2.7)+path('M229 57 C225 31 207 28 194 23',dark,2.7)+
+      rect(219,54,14,28,st.heater?'#485c62':'none',dark)+path('M222 82 V160 Q226 167 230 160 V82 Z',dark,1.6,st.heater?'#9aa9a9':'none'));
+    art+=rod(279,159,st.probe);
+    callouts+=label(225,145,143,58,t('Cartridge heater','筒式加熱器'))+label(279,145,360,53,t('Probe','溫度探頭'),teal)+
+      label(233,160,143,130,st.contact?t('Contact oil','導熱油'):t('Heater bore','加熱器孔'),amber)+
+      label(st.insulated?318:305,124,360,116,st.insulated?t('Cotton wool','棉花'):t('Aluminium','鋁塊'))+
+      label(276,199,360,186,t('Foam tile','發泡膠墊'));
+    facts=st.contact?t('Oil fills the small gaps around the heater and probe. The heating part sits inside the block.','導熱油填滿孔隙。加熱器的發熱部分完全插入鋁塊內。'):
+      t('The block has two blind holes. A few drops of oil in each improve thermal contact.','鋁塊有兩個未鑽穿的孔。在兩孔各加入數滴油，可改善熱接觸。');
+    legend=!st.heater||!st.probe?t('Dashed tools show where to fit them.','虛線表示儀器應放的位置。'):'';
+  }else if(kind==='bath'){
+    const inBath=s.on,metal=vesselGeometry(3,l.config),level=88-(inBath?125*metal.copperRadius**2*metal.copperHeight/(.49*.963)**2:0);
+    art+=rect(164,188,176,18,'#91a2a3','#677d7e')+rect(174,182,156,6,'#cbd4d1',dark)+rect(183,195,10,3,'#d7844d');
+    art+=path('M182 64 V176 Q182 182 189 182 H310 Q317 182 317 176 V64 L324 60','#698a93',2.6);
+    art+=path('M185 '+level+' Q198 '+(level+3)+' 208 '+level+' H314 V176 Q314 179 310 179 H190 Q185 179 185 175Z','none',0,'#b5d9df');
+    for(let i=0;i<13;i++){const xx=202+(i*27)%95,yy=level+11+(i*19)%64;art+=ell(xx,yy,2+(i%3),2+(i%3),'none','#80b1b9');}
+    if(inBath){const g=vesselGeometry(3,l.config),cw=g.copperRadius*240,ch=g.copperHeight*120;art+=copper(254,178-ch,cw,ch);}
+    art+=rod(212,152,true);
+    callouts=label(211,131,140,64,t('Bath probe','水浴探頭'),teal)+label(296,level+2,361,86,t('Boiling water','沸水'))+
+      (inBath?label(255,170,361,151,t('Copper block','銅塊'),amber):'')+label(207,192,140,190,t('Hotplate','電熱板'));
+    facts=inBath?t('The bath is held at 100 °C. The copper warms gradually while the receiving water stays at room temperature.','水浴維持在 100 °C。銅塊逐漸升溫，接收杯的水仍處於室溫。'):
+      t('The bath is already boiling. Its probe measures the water temperature.','水浴已沸騰。水浴探頭量度的是水溫。');
+  }else{
+    const rec=kind==='receiver',oil=kind==='oil',g=vesselGeometry(current,l.config,oil,s.mixed,s.wet),bottom=181,scale=140/.70;
+    const top=41,level=bottom-g.level*scale,r=61,xc=250,hotX=225,probeX=rec?xc+g.probeX*r/g.radius:st.probeHot?hotX+6:278;
+    const stirX=rec?xc+g.stirX*r/g.radius:254,loop=rec?g.stirRadius*r/g.radius:8,blockX=xc+g.blockX*r/g.radius;
+    const py=bottom-Math.min(g.level*.53,.16)*scale,hy=bottom-g.bottom*scale,sy=bottom-Math.min(g.level*.42,.09)*scale;
+    const isLid=st.lid&&!(rec&&s.removed);
+    if(!rec)art+=path('M172 53 L169 184 Q169 196 179 196 H319 Q331 196 331 184 L331 56 L338 51','#86a5a9',2.4);
+    if(st.insulated)art+=rect(rec?174:158,98,11,80,'url(#cutWool)','#b9ae95')+rect(rec?316:332,98,11,80,'url(#cutWool)','#b9ae95');
+    art+=path('M180 '+top+' L184 181 Q184 189 194 189 H306 Q316 189 316 181 L320 '+top+' H311 V179 Q311 181 306 181 H194 Q189 181 189 177 V'+top+' Z','#a7b2a8',1.1,'#f3f2e8');
+    const fill=oil?'#ecd08c':'#b4dce2';
+    art+=path('M189 '+(level-2)+' Q194 '+(level+1)+' 198 '+level+' H301 Q306 '+(level+1)+' 311 '+(level-2)+' V179 Q311 181 306 181 H193 Q189 181 189 177Z','none',0,fill);
+    art+=path('M189 '+(level-2)+' Q194 '+(level+1)+' 198 '+level+' H301 Q306 '+(level+1)+' 311 '+(level-2),oil?'#ad893e':'#6ca6b1',1.5);
+    if(rec&&s.mixed){const cw=g.copperRadius*2*r/g.radius,ch=g.copperHeight*scale;art+=copper(blockX,bottom-ch,cw,ch);}
+    if(!rec){
+      art+=ghost(st.heater,path('M221 28 Q211 13 192 14','#ad5744',2.7)+path('M228 28 Q220 10 202 8',dark,2.7)+rect(218,26,15,12,st.heater?dark:'none',dark)+
+        path('M221 38 V'+(hy-6)+' Q225 '+(hy+4)+' 229 '+(hy-6)+' V38',st.heater?'#788b8e':muted,2.6)+
+        path('M221 '+(hy-g.elementHeight*scale)+' V'+(hy-6)+' Q225 '+(hy+4)+' 229 '+(hy-6)+' V'+(hy-g.elementHeight*scale),amber,3.8));
+    }
+    art+=rod(probeX,py,st.probe);
+    art+=ghost(st.stirred,path('M'+stirX+' 23 V'+sy+' Q'+(stirX-loop)+' '+(sy+3)+' '+(stirX-loop*1.8)+' '+sy+' Q'+(stirX-loop*2)+' '+(sy-5)+' '+(stirX-1)+' '+(sy-4),st.stirred?'#789b9a':muted,2.3));
+    if(isLid){
+      const stops=rec?[[178,stirX-3],[stirX+3,probeX-3],[probeX+3,322]]:[[178,217],[233,251],[257,322]];
+      for(const [a,b] of stops){if(probeX>a&&probeX<b){art+=rect(a,39,probeX-3-a,5,'#d4d7ca')+rect(probeX+3,39,b-probeX-3,5,'#d4d7ca');}else if(b>a)art+=rect(a,39,b-a,5,'#d4d7ca');}
+    }
+    if(!rec)callouts+=label(224,hy-8,145,85,t('Heating tip','發熱部分'),amber);
+    callouts+=label(probeX,py-4,360,61,t('Probe tip','探頭尖端'),teal)+label(stirX-loop*.7,sy-1,360,131,t('Stirrer','攪拌器'))+
+      label(185,173,144,174,t('Polystyrene cup','發泡膠杯'));
+    if(!rec)callouts+=label(325,185,360,189,t('Outer beaker','外層燒杯'));
+    if(rec&&s.mixed)callouts+=label(blockX,bottom-g.copperHeight*scale/2,144,109,t('Copper block','銅塊'),amber);
+    facts=Math.round(g.volume)+' mL '+(oil?t('of olive oil','橄欖油'):t('of water','水'))+t(' in a ','，杯容量為 ')+g.capacity+t(' mL cup. ',' mL。');
+    if(!rec)facts+=!g.covered?fitMessage(current):st.probeHot?t('The probe touches a heater leg. Move it into the bulk liquid for a representative reading.','探頭接觸加熱器。把探頭移入液體中央，可取得具代表性的讀數。'):
+      t('The heating tip belongs below the surface. Keep the probe clear of the heater, wall and bottom.','發熱部分須在液面以下。探頭應遠離加熱器、杯壁及杯底。');
+    else facts+=s.mixed?t('The copper displaces water. Watch the receiving-water probe for the highest temperature.','銅塊排開部分水，液面上升。觀察接收杯水溫的最高讀數。'):t('Measure the initial water temperature before adding the hot copper.','放入熱銅塊前，先量度水的初溫。');
+    legend=!st.probe||!st.stirred||(!rec&&!st.heater)?t('Dashed tools show where to fit them.','虛線表示儀器應放的位置。'):'';
+  }
+  const defs='<defs><linearGradient id="cutAl"><stop stop-color="#9caeb2"/><stop offset=".45" stop-color="#d8e0df"/><stop offset="1" stop-color="#a6b4b6"/></linearGradient><linearGradient id="cutCopper"><stop stop-color="#ac6d48"/><stop offset=".5" stop-color="#d69968"/><stop offset="1" stop-color="#b97951"/></linearGradient><pattern id="cutWool" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="8" height="8" fill="#ede7d8"/><path d="M-2 7Q4 2 8 4M4 10Q8 6 10 6" fill="none" stroke="#c9bfac" stroke-width=".8"/></pattern></defs>';
+  const caption=t('Apparatus cross-section','儀器剖面圖');
+  const sectionWidth=520;
+  $('sectionArt').innerHTML='<svg viewBox="26 0 '+(sectionWidth-45)+' 214" role="img" aria-label="'+caption+'"><title>'+caption+'</title><desc>'+facts+' '+legend+'</desc>'+defs+art+'<g font-family="Arial,sans-serif" font-size="12.5" font-weight="600">'+callouts+'</g></svg>';
+  $('sectionFacts').textContent=facts+(legend?' '+legend:'');
+}
+
+
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let guideKey='';
+let zh=false,current=-1,tab='method',energyView=false,last=performance.now(),speed=1,storageOK=true;
+const t=(en,cn)=>zh?cn:en;
+const titles=[['Heating water','加熱水'],['Water vs oil','水與油'],['Heating aluminium','加熱鋁塊'],['Copper into water','銅塊放入水中']];
+const subtitles=[['Electrical method · C & c','電熱法 · 熱容量與比熱容量'],['A controlled comparison','公平比較實驗'],['Electrical method · solid','電熱法 · 固體'],['Method of mixtures','混合法']];
+const descriptions=[['How much energy does this sample need for a 1°C rise?','這份水每升高 1°C，需要多少能量？'],['Same energy. Different liquids. What makes a fair test?','相同能量、不同液體。怎樣作公平比較？'],['Good contact makes good measurements.','良好的熱接觸，才能得到可靠的讀數。'],['What can the warming of cooler water tell you about hot copper?','利用水的溫度變化，量度金屬的比熱容量。']];
+function fresh(i,old){let config=old?.config||{mass:i===2?1:i===3?.15:.2,waterMass:.2,power:80,mass2:.2,power2:80,realistic:false};let setup={heater:false,probe:false,wired:false,lid:false,insulated:false,stirred:false,contact:false,tongs:false,probeHot:false};return {config:{...config},setup,sim:create({...config,material:['water','water','aluminium','copper'][i],insulated:false,stirred:false,contact:false}),second:i===1?create({...config,material:'oil',mass:config.mass2,power:config.power2,insulated:false,stirred:false}):null,mode:old?.mode||'guided',running:false,started:false,records:[],draftReadings:{},prediction:'',reflection:'',measuredMass:'',measuredWater:'',measuredOil:'',metalInitial:'',history:old?.history||[],actions:[],result:null,feedback:'',massMeasured:false,bathRead:false};}
+const labs=[0,1,2,3].map(i=>fresh(i));
+try{let saved=JSON.parse(localStorage.getItem('thermal-lab-v1')||'null');if(saved){zh=!!saved.zh;for(let i=0;i<4;i++){if(Array.isArray(saved.histories?.[i]))labs[i].history=saved.histories[i].slice(-12);}}}catch{storageOK=false;}
+function persist(){try{localStorage.setItem('thermal-lab-v1',JSON.stringify({zh,histories:labs.map(l=>l.history)}));}catch{storageOK=false;notice(t('Browser storage is unavailable. Export your notebook to keep it.','瀏覽器無法儲存。請匯出實驗紀錄。'));}}
+const scene=new LabScene($('scene'),pick);
+$('expandBench').onclick=()=>{enlarged=!enlarged;benchViews();};
+$('insideView').onclick=()=>chooseView(true);$('benchView').onclick=()=>chooseView(false);
+$('labelsToggle').onclick=()=>{scene.showLabels=!scene.showLabels;benchViews();};
+function notice(s){$('notice').textContent=s;}
+function closeLabDialog(){
+ const dialog=$('modal');
+ if(typeof dialog.close==='function')dialog.close();
+ else {dialog.removeAttribute('open');dialog.classList.remove('legacy-dialog');}
+}
+function modal(title,body){$('modalBody').innerHTML=`<div class="panel-kicker">THERMAL / LAB</div><h2>${title}</h2>${body}`;const dialog=$('modal');if(typeof dialog.showModal==='function')dialog.showModal();else {dialog.setAttribute('open','');dialog.classList.add('legacy-dialog');}}
+$('closeModal').onclick=()=>closeLabDialog();$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeLabDialog();});
+$('home').onclick=e=>{e.preventDefault();enter(-1);};$('lang').onclick=()=>{zh=!zh;document.documentElement.lang=zh?'zh-Hant':'en';persist();render();};
+$('help').onclick=()=>modal(t('Your bench, your decisions','你的實驗，由你決定'),`<p>${t('Drag the 3D bench to rotate it. Select Cutaway to check immersion depth and probe placement. Tap equipment to inspect or operate it. Every action is also available in the Setup tab. Use the arrow buttons to rotate without dragging.','拖曳立體實驗桌可旋轉視角。選擇「剖面圖」可檢查浸入深度及探頭位置。點選儀器可查看或操作；亦可使用「設置」頁籤。箭嘴按鈕可直接旋轉視角。')}</p><ol><li>${t('Set up the apparatus and measure masses.','設置儀器並量度質量。')}</li><li>${t('Record initial temperature and joulemeter readings before heating.','加熱前記錄初溫及焦耳計讀數。')}</li><li>${t('Heat, observe, switch off and record the peak.','加熱、觀察、關掉電源及記錄最高溫度。')}</li><li>${t('Calculate, explain an error, and save a trial for comparison.','計算、解釋誤差，儲存結果作比較。')}</li></ol><p>${t('Only the current bench runs. Switching stations pauses the previous one. Time speed changes the viewing speed, not the physics.','只有目前的實驗會運作。轉換站點會暫停原本的實驗。時間倍率只改變播放速度，不改變物理關係。')}</p>`);
+$('about').onclick=()=>modal(t('Behind the measurements','量度背後的模型'),`<p>${t('Based on S3 Heat notes pp. 9–15 and TN 103 Experiments 3a, 3c, 3d and 3f. Water–oil is an additional controlled investigation.','根據中三熱學筆記第 9–15 頁及 TN 103 實驗 3a、3c、3d、3f。水與油的比較為延伸探究。')}</p><h3>${t('Model assumptions','模型假設')}</h3><p>${t('Ideal mode ignores heat loss, apparatus heat capacity and sensor lag. Realistic mode uses coupled thermal bodies: heater, sample and surroundings. Temperature-dependent loss, finite thermal contact and sensor lag are simulated. The cutaway shows insertion depths. The outer beaker supports the foam cup. Matching cups are used on the comparison bench. Vessel size changes with the prepared volume.','理想模式忽略散熱、儀器熱容量及感應器延遲。實際模式模擬加熱器、樣本和環境之間的熱傳遞，包括散熱、有限熱接觸及感應器延遲。剖面圖顯示儀器插入的深度。外層燒杯承托發泡膠杯，比較實驗使用相同容量的杯，杯的容量按預備的液體體積選定。')}</p><p>${t('Water: 4200; olive oil: 1970; aluminium: 900; copper: 370 J kg⁻¹ °C⁻¹. Values are constant over this model’s temperature range. Electrical heating stops at 75°C. A hotplate holds the pre-boiled bath at 100 °C at standard atmospheric pressure. The block takes time to approach the bath temperature. Heat-transfer rates are illustrative.','水：4200；橄欖油：1970；鋁：900；銅：370 J kg⁻¹ °C⁻¹。模型假設比熱容量為常數。電熱實驗在 75°C 自動停止。在標準大氣壓下，電熱板使預先煮沸的水浴維持在 100 °C。銅塊需要時間才接近此溫度。模型中的傳熱速率為示意數值。')}</p><p>${t('In a real mixing experiment the highest water temperature approximates equilibrium; with ongoing heat loss it is not exact. Copper temperature and heat-loss overlays are explanatory model values, not extra measured data. Realistic readings are deterministic, without added random noise.','真實混合實驗中，水的最高溫度是平衡溫度的近似值；若持續散熱，兩者並不完全相同。銅塊溫度及散熱顯示屬模型解說，並非額外量度數據。本模型沒有加入隨機雜訊。')}</p><p>${t('This supports practical preparation; it does not replace supervised laboratory practice. Saved trials stay in this browser. Export to keep a separate copy.','本模擬用於實驗預習，不能取代有教師監督的實驗。已儲存的試驗只保留於此瀏覽器，可匯出備份。')}</p>`);
+$('rotateLeft').onclick=()=>scene.yaw-=.3;$('rotateRight').onclick=()=>scene.yaw+=.3;$('cameraReset').onclick=()=>scene.reset();$('zoom').onclick=()=>scene.zoom=scene.zoom>=1.5?1:scene.zoom+.2;
+$('overlay').onclick=()=>{energyView=!energyView;$('overlay').classList.toggle('active',energyView);benchViews();notice(energyView?t('The model shows the energy path and heat lost to the surroundings.','模型顯示能量傳遞的方向及散失至四周的能量。'):t('Instrument view restored.','已回到儀器視圖。'));};
+function enter(i){if(current>=0)labs[current].running=false;document.body.classList.toggle('in-lab',i>=0);current=i;tab='setup';cutaway=false;sectionChoice='';guideKey='';scene.station=i;scene.reset();render();notice(i<0?t('Welcome. Select a station to start your investigation.','歡迎。請選擇實驗站。'):t('Follow the next step above the bench.','請依照實驗桌上的下一步操作。'));}
+function render(){
+ $('guide').hidden=current<0;guideKey='';
+ $('lang').textContent=zh?'English':'繁體中文';$('eyebrow').textContent=current<0?t('THE PRACTICAL COLLECTION / 01','熱學實驗系列 / 01'):t(`INVESTIGATION / 0${current+1}`,`探究實驗 / 0${current+1}`);
+ $('title').innerHTML=current<0?t('A little heat.<br>A lot to discover.','一點熱量，<br>無限探索。'):titles[current][+zh];$('subtitle').textContent=current<0?t('Four benches. Real decisions. Find out what it takes to change a temperature.','四個實驗站，讓你親自決定實驗步驟，探究溫度變化。'):descriptions[current][+zh];
+ $('introNote').innerHTML=current<0?`<span class="dot"></span>${t('YOUR VIRTUAL SCIENCE LAB','你的虛擬科學實驗室')}<strong>${t('Learn the method.<br>Then challenge it.','學習方法，<br>再挑戰方法。')}</strong>`:`<span class="dot"></span>${t('OBSERVE → MEASURE → EXPLAIN','觀察 → 量度 → 解釋')}<strong>${t('Make a prediction.<br>Let the evidence decide.','提出預測，<br>讓證據作答。')}</strong>`;
+ $('stations').innerHTML=titles.map((v,i)=>`<button class="station ${i===current?'active':''}" data-station="${i}"><span class="number">${'ABCD'[i]}</span><span><b>${v[+zh]}</b><small>${subtitles[i][+zh]}</small></span><span class="arrow">↗</span></button>`).join('');document.querySelectorAll('[data-station]').forEach(b=>b.onclick=()=>enter(+b.dataset.station));
+ $('sceneTitle').textContent=current<0?t('Laboratory overview','實驗室概覽'):t(`Bench ${'ABCD'[current]} · Interactive apparatus`,`實驗枱 ${'ABCD'[current]} · 互動儀器`);
+ $('modelBadge').textContent=current<0?'3D LABORATORY':labs[current].config.realistic?t('REALISTIC CONDITIONS','實際條件'):t('IDEAL CONDITIONS','理想條件');$('overlay').hidden=current<0;$('overlay').textContent=t('Energy view','能量視圖');
+ $('sceneHint').textContent=t('Drag to orbit · Tap equipment to interact','拖曳以旋轉 · 點選儀器以操作');$('stageCaption').innerHTML=current<0?`<span>01 — 04</span><b>${t('Choose your experiment','選擇你的實驗')}</b>`:'';
+ $('instruments').hidden=current<0;$('transport').hidden=current<0;
+ if(current<0){$('panel').innerHTML=`<div class="panel-kicker">${t('WELCOME TO THE LAB','歡迎來到實驗室')}</div><h2>${t('Think like<br>an experimentalist.','像科學家一樣<br>進行實驗。')}</h2><p class="small">${t('The answer is only part of the experiment. Discover how the method changes what you measure.','答案只是實驗的一部分。探索實驗方法如何影響量度結果。')}</p><div class="welcome-list"><div class="welcome-item"><span>01</span><div><b>${t('Build your setup','設置儀器')}</b><p>${t('Weigh, connect, insulate and position.','秤重、接線、保溫及調整位置。')}</p></div></div><div class="welcome-item"><span>02</span><div><b>${t('Follow the evidence','根據證據')}</b><p>${t('Read instruments. Keep your own notebook.','讀取儀器，填寫你的實驗紀錄。')}</p></div></div><div class="welcome-item"><span>03</span><div><b>${t('Improve your method','改良方法')}</b><p>${t('Repeat a trial. Explain what changed.','重複試驗，解釋結果為何改變。')}</p></div></div></div><button id="begin" class="primary full">${t('Begin with water','從水開始')} →</button><p class="small" style="margin-top:16px">${t('Touch-friendly · No installation · Four stations','觸控操作 · 毋須安裝 · 四個實驗站')}</p>`;$('begin').onclick=()=>enter(0);}else{renderPanel();renderTransport();updateReadings();}renderBottom();benchViews();
+}
+function renderTransport(){const l=labs[current],s=l.sim;
+ $('transport').className='transport';
+ const blocked=(!s.on&&!setupFits(current,l.config))||(current===3?(l.started||s.removed||s.mixed):(!s.on&&(!l.setup.heater||!l.setup.wired)));
+ const awaitingBaseline=l.mode==='guided'&&!s.on&&(!l.setup.probe||!l.records.length||(current===3&&!l.massMeasured));
+ const state=!l.started?t('Ready to prepare','準備實驗'):!l.running?t('Simulation paused — all changes frozen','模擬暫停 — 所有變化已凍結'):s.on?(current===3?t('Copper immersed in boiling water','銅塊正在沸水中加熱'):t('Heating','加熱中')):current===3&&s.removed?t('Copper cooling during transfer','銅塊轉移中，正在冷卻'):t('Observing temperature','觀察溫度中');
+ $('transport').innerHTML=`<div class="run-state" role="status">${state}</div><button id="power" class="${s.on?'orange':'primary'}" ${blocked||awaitingBaseline?'disabled':''}>${current===3&&s.on?t('Copper immersed','銅塊已浸入'):s.on?t('Switch heater OFF','關閉加熱器'):current===3?t('Place copper in boiling water','將銅塊放入沸水'):t('Switch heater ON','開啟加熱器')}</button><button id="pause" ${!l.started?'disabled':''}>${l.running?t('Pause simulation','暫停模擬'):t('Resume simulation','繼續模擬')}</button><button id="takeReading" ${!l.setup.probe?'disabled':''}>${t('Record reading','記錄讀數')}</button>${current===3?`<button id="remove" ${s.mixed||s.placing||!l.setup.tongs||!l.started?'disabled':''}>${s.mixed?t('Copper transferred','銅塊已轉移'):s.placing?t('Lowering copper…','正在放下銅塊……'):s.removed?t('Put copper into water','將銅塊放入水中'):t('Lift copper with tongs','用夾子取出銅塊')}</button>`:''}<label>${t('Speed','速度')} <select id="speed"><option value="1">1×</option><option value="5">5×</option><option value="20">20×</option></select></label><button id="reset">${t('New trial','重新實驗')}</button>`;
+ $('speed').value=speed;$('speed').onchange=e=>speed=+e.target.value;
+ $('power').onclick=power;
+ $('pause').onclick=()=>{if(!l.started)return;l.running=!l.running;renderTransport();renderGuide();};
+ $('takeReading').onclick=prepareReading;
+ $('reset').onclick=()=>{if(l.started||l.records.length){modal(t('Start a new trial?','開始新實驗？'),`<p>${t('Save this trial in Analyse first to keep it. A new trial clears current readings and apparatus setup. Saved trials remain.','如要保留本次結果，請先在「分析」儲存。新實驗會清除目前讀數和儀器設定，已儲存的實驗不受影響。')}</p><button id="confirmReset" class="primary full">${t('Start new trial','開始新實驗')}</button>`);$('confirmReset').onclick=()=>{closeLabDialog();reset();};}else reset();};
+ if(current===3)$('remove').onclick=moveCopper;
+ updateReadings();readingSnapshot();if($('guide'))renderGuide();
+}
+
+function reset(){sectionChoice='';labs[current]=fresh(current,labs[current]);render();notice(t('Fresh trial. Conditions kept; apparatus and readings reset.','新試驗已準備。保留條件設定，重設儀器和讀數。'));}
+function sync(){let l=labs[current];for(let s of [l.sim,l.second].filter(Boolean)){Object.assign(s,{seated:l.setup.heater,probePlaced:l.setup.probe,insulated:l.setup.insulated,lid:l.setup.lid&&!(current===3&&s.removed),stirred:l.setup.stirred,contact:l.setup.contact,probeHot:l.setup.probeHot&&l.setup.heater});if(!s.realistic)s.sensor=s.probePlaced?s.temp:22;}}
+function power(){let l=labs[current],s=l.sim;if(current===3&&s.on)return;if(s.on){s.on=false;if(l.second)l.second.on=false;l.actions.push('Heater off at '+s.time.toFixed(1)+' s');notice(t('Heater off. Keep observing: record the highest temperature, not just the switch-off reading.','已關掉加熱器。繼續觀察，記錄最高溫度，而非只記錄關掉電源時的讀數。'));renderTransport();return;}
+ if(l.mode==='guided'&&(!l.setup.probe||(current===3&&!l.massMeasured)||!l.records.length)){notice(t('Follow the bench guide to record your initial measurements.','請依照實驗指引記下初始讀數。'));tab=!l.setup.probe?'setup':'notebook';renderPanel();return;}
+ if(current!==3&&(!l.setup.heater||!l.setup.wired)){notice(t('Connect the circuit and fully insert / immerse the heater before switching on.','先接妥電路，並把加熱部分完全插入／浸入樣本。'));tab='setup';renderPanel();return;}
+ if(current!==3&&(s.temp>=74.8||(l.second&&l.second.temp>=74.8))){notice(t('75°C limit reached. Reset for a new trial.','已達 75°C 限制，請重設試驗。'));return;}
+ if(!setupFits(current,l.config)){notice(fitMessage(current));return;}if(current===3&&(s.removed||s.mixed))return;s.on=true;if(l.second)l.second.on=true;l.started=true;l.running=true;sync();l.actions.push('Heating started');renderTransport();renderPanel();notice(l.records.length?t('Heating. Watch the instruments and record a new row when ready.','加熱中。觀察儀器，適時記錄新一行讀數。'):t('Heating started. Did you record your initial readings? Without them, you cannot use the full energy input.','已開始加熱。有先記錄初始讀數嗎？沒有初始讀數，就不能直接使用全部輸入能量。'));}
+function moveCopper(){let l=labs[current],s=l.sim;if(s.mixed){notice(t('Copper is already in the receiving cup. Reset for another transfer.','銅塊已在接收杯內，請重設以重做。'));return;}if(!l.setup.tongs){notice(t('Use tongs to handle the hot block. Select tongs in Setup.','請用夾鉗處理熱銅塊。在「設置」選擇夾鉗。'));return;}if(!l.started||(!s.on&&!s.removed)||s.placing)return;if(!s.removed){s.removed=true;s.on=false;l.started=true;l.running=true;l.actions.push('Copper lifted at '+s.metal.toFixed(1)+' °C');notice(t('Copper is out of the bath. The transfer clock is running; move it into the water promptly.','銅塊已取出。轉移計時已開始，請盡快放入水中。'));}else{s.placing=true;s.lowerTime=0;l.running=true;notice(t('Lowering the copper into the receiving water.','正把銅塊放入接收杯的水中。'));}renderTransport();renderPanel();}
+function changeSetup(key){let l=labs[current];if(key==='tongs'&&l.sim.removed){notice(t('Keep the tongs on the copper until it is in the cup.','銅塊放入杯中前，請一直用夾鉗夾穩。'));return;}if(key==='contact'&&l.sim.on){notice(t('Switch off before adjusting the contact oil.','調整導熱油前，請先關閉電源。'));return;}if(key==='contact'&&(l.setup.heater||l.setup.probe)){notice(t('Lift the heater and probe out of the block before changing the contact oil.','調整孔內的導熱油前，先取出加熱器和探頭。'));return;}if(key==='heater'&&l.sim.on){notice(t('Switch the heater off before moving it.','移動加熱器前，先關掉電源。'));return;}l.setup[key]=!l.setup[key];if(key==='wired'&&!l.setup.wired){l.sim.on=false;if(l.second)l.second.on=false;renderTransport();}sync();l.actions.push(`${key}: ${l.setup[key]} at ${l.sim.time.toFixed(1)} s`);renderPanel();renderTransport();notice(setupExplanation(key,l.setup[key]));}
+function setupExplanation(key,on){const msgs={heater:['Heating element fully inserted / immersed. Never heat an exposed element.','加熱部分已完全插入／浸入。切勿空燒。'],probe:['Probe measures the sample; keep it away from the heater and cup wall.','探頭量度樣本溫度，應遠離加熱器和杯壁。'],wired:['Low-voltage supply → joulemeter → heater. The meter measures electrical input, not heat gained by the sample.','低壓電源 → 焦耳計 → 加熱器。焦耳計量度輸入電能，並非樣本吸收的熱。'],lid:['A lid reduces heat exchange with the air. In realistic mode the lid and insulation independently reduce heat loss.','杯蓋能減少與空氣的熱交換。在真實模式中，杯蓋和隔熱材料都能獨立減少熱量散失。'],insulated:['Insulation reduces energy loss; it does not eliminate it in realistic mode.','保溫可減少散熱；實際模式中，散熱仍然存在。'],stirred:['Stirring helps the liquid reach a uniform temperature.','攪拌有助液體溫度均勻。'],contact:['A few drops of oil improve thermal contact in the aluminium block’s holes.','鋁塊孔內加入數滴油，可改善熱接觸。'],tongs:['Use tongs to handle hot copper. Drain carried-over bath water promptly.','用夾鉗處理熱銅塊，盡快瀝去附帶的熱水。'],probeHot:['A probe against a warm heater can give a higher reading than a probe in the bulk liquid.','實際模式中，探頭接觸加熱器可令讀數高於液體整體溫度。']};return(on?'✓ ':'○ ')+t(...msgs[key]);}
+function pick(id){if(id.startsWith('station')){enter(+id.slice(7));return;}if(current<0)return;const map={supply:'wired',heater:'heater',probe:'probe',stir:'stirred',insulation:'insulated',lid:'lid',contact:'contact',tongs:'tongs'};
+ if(id==='aluminium'){chooseView(true);return;}
+ if(['oilCup','waterCup','receivingCup'].includes(id)){sectionChoice=id==='oilCup'?'oil':id==='receivingCup'?'receiver':'water';chooseView(true);return;}if(id==='balance'){balance();return;}if(id==='notebook'||id==='meter'){tab='notebook';renderPanel();return;}if(id==='bath'){let l=labs[current];l.bathRead=true;modal(t('Water bath','水浴'),`<p>${t('Bath thermometer: 100.0°C. Leave the block in the boiling water long enough to approach this temperature. TN 103 asks for at least one minute after boiling.','水浴溫度計：100.0°C。讓銅塊有足夠時間接近此溫度。TN 103 要求水沸騰後至少等待一分鐘。')}</p><p>${t('The bath’s temperature is not proof that the block has already reached it.','水浴達到 100°C，並不代表銅塊已達到同樣溫度。')}</p>`);return;}if(id==='block'&&current===3){tab='setup';renderPanel();notice(t('Use the labelled lift / transfer button below the instruments.','請使用儀表下方標示的取出／轉移按鈕。'));return;}if(map[id]){const key=map[id];modal(t('Apparatus control','儀器控制'),`<p>${setupExplanation(key,true)}</p><p>${t('Current state','目前狀態')}: <b>${labs[current].setup[key]?t('ON / in place','已啟用／已放置'):t('OFF / not in place','未啟用／未放置')}</b></p><button id="confirmApparatus" class="primary full">${labs[current].setup[key]?t('Remove / disable','移除／停用'):t('Place / enable','放置／啟用')}</button>`);$('confirmApparatus').onclick=()=>{changeSetup(key);closeLabDialog();};}else {tab='setup';renderPanel();notice(t('Use Setup to position the probe, stirrer and heater. Tap the balance to measure mass.','在「設置」調整探頭、攪拌棒和加熱器。點選天平量度質量。'));}}
+function balance(){
+  const l=labs[current],c=l.config,container=current!==2;
+  const cupMass=container?Number((4.8*Math.pow(vesselGeometry(current,c).capacity/250,2/3)).toFixed(1)):0;
+  const loads=[['pan',t('Empty pan','空秤盤'),0]];
+  if(container)loads.push(['cup',t('Empty cup','空杯'),cupMass],
+    ['water',t('Cup + water','杯和水'),cupMass+1000*(current===3?c.waterMass:c.mass)]);
+  if(current===1)loads.push(['oil',t('Cup + oil','杯和油'),cupMass+1000*c.mass2]);
+  if(current>=2)loads.push(['metal',t('Dry block','乾燥金屬塊'),1000*c.mass]);
+  const fields=[['balanceMass','measuredMass',t(current===3?'Copper mass / kg':current===2?'Aluminium mass / kg':'Water mass / kg',current===3?'銅質量 / kg':current===2?'鋁質量 / kg':'水質量 / kg')],
+    ...(current===1?[['balanceOil','measuredOil',t('Oil mass / kg','油質量 / kg')]]:[]),
+    ...(current===3?[['balanceWater','measuredWater',t('Receiving water mass / kg','接收用水質量 / kg')]]:[])];
+  let load='pan',zero=0;
+  modal(t('Use the balance','使用天平'),'<p>'+ (container?
+    t('Place the empty cup on the pan and press Tare. Replace it with the filled cup to read the liquid mass. Divide grams by 1000 to enter kilograms.','先把空杯放上秤盤，按「去皮」。換上盛有液體的杯，讀取液體質量。將克除以 1000，換算為公斤。'):
+    t('Zero the empty pan, then place the dry block on it. Divide the reading in grams by 1000 to enter kilograms.','把空秤盤歸零，然後放上乾燥金屬塊。把以克為單位的讀數除以 1000，換算為公斤。'))+'</p>'+
+    (current===3?'<p>'+t('Use the empty-pan zero for copper. Use the empty-cup tare for water.','量度銅塊前用空秤盤歸零。量度水前用空杯去皮。')+'</p>':'')+
+    '<div class="balance-display"><span id="panLoad"></span><output id="balanceOutput" aria-live="polite"></output></div>'+
+    '<div class="pan-loads">'+loads.map(([k,label])=>'<button data-load="'+k+'">'+label+'</button>').join('')+'</div>'+
+    '<button id="tare" class="full">'+t('Tare / zero the current load','以目前負載去皮／歸零')+'</button>'+
+    fields.map(([id,key,label])=>'<div class="field"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="number" min=".001" step=".001" value="'+esc(l[key])+'"></div>').join('')+
+    '<p id="massError" role="status"></p>'+(current!==3?'<button id="capacityOnly" class="full">'+t('Continue with heat capacity C only','先量度熱容量 C')+'</button>':'')+
+    '<button id="saveMass" class="primary full">'+t('Save masses to notebook','將質量存入紀錄簿')+'</button>');
+  function refresh(){
+    const [,label,m]=loads.find(item=>item[0]===load);
+    $('panLoad').textContent=t('On the pan · ','秤盤上 · ')+label;
+    $('balanceOutput').textContent=(Math.round((m-zero)*10)/10).toFixed(1)+' g';
+    document.querySelectorAll('[data-load]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.load===load)));
+  }
+  document.querySelectorAll('[data-load]').forEach(b=>b.onclick=()=>{load=b.dataset.load;refresh();});
+  $('tare').onclick=()=>{zero=loads.find(item=>item[0]===load)[2];refresh();};refresh();
+  if($('capacityOnly'))$('capacityOnly').onclick=()=>{l.skipMass=true;closeLabDialog();renderPanel();};
+  $('saveMass').onclick=()=>{
+    if(fields.some(([id])=>!Number.isFinite(+$(id).value)||+$(id).value<=0)){
+      $('massError').textContent=t('Enter a positive mass in each box.','請在每格輸入正數質量。');return;}
+    for(const [id,key] of fields)l[key]=$(id).value;
+    l.massMeasured=true;l.result=null;closeLabDialog();renderPanel();renderTransport();
+    notice(t('Masses recorded. Follow the next step above the bench.','質量已記錄。請依照實驗桌上方的下一步操作。'));
+  };
+}
+
+function renderPanel(){const l=labs[current];$('panel').innerHTML=`<div class="panel-kicker">${t('LAB NOTEBOOK','實驗紀錄簿')} / ${'ABCD'[current]}</div><h2>${t('Your experiment','探究熱量。')}</h2><div class="panel-controls"><select id="mode" aria-label="Learning mode"><option value="guided">${t('Guided practical','引導實驗')}</option><option value="explore">${t('Explore freely','自由探索')}</option><option value="challenge">${t('Practical challenge','實驗挑戰')}</option></select><select id="realism" aria-label="Physical model" ${l.started?'disabled':''}><option value="0">${t('Ideal model','理想模型')}</option><option value="1">${t('Realistic model','實際模型')}</option></select></div><div class="tabs">${[['method','Method','方法'],['setup','Setup','設置'],['notebook','Notebook','紀錄'],['analyse','Analyse','分析']].map(([id,en,cn])=>`<button data-tab="${id}" class="${tab===id?'active':''}">${t(en,cn)}</button>`).join('')}</div><div id="panelContent"></div>`;$('mode').value=l.mode;$('mode').onchange=e=>{l.mode=e.target.value;renderPanel();};$('realism').value=+l.config.realistic;$('realism').onchange=e=>{l.config.realistic=!!+e.target.value;reconfigure();render();};document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;renderPanel();});
+ if(tab==='method')methodPanel();if(tab==='setup')setupPanel();if(tab==='notebook')notebookPanel();if(tab==='analyse')analysePanel();renderGuide();}
+function methodPanel(){const l=labs[current],c=current===3;let steps=c?[
+ [l.massMeasured,'Measure the dry copper and receiving water masses.','量度乾燥銅塊及接收用水的質量。'],[l.records.length>0,'Record the receiving water’s initial temperature.','記錄接收用水的初溫。'],[l.sim.bathTime>=60,'Heat copper in the boiling bath; allow time to equilibrate.','在沸水浴加熱銅塊，等待熱平衡。'],[l.sim.mixed,'Use tongs; drain droplets and transfer promptly.','用夾鉗夾起，瀝去水滴並迅速轉移。'],[l.records.length>=2,'Stir and record the highest water temperature.','攪拌，記錄水的最高溫度。']]:[
+ [l.massMeasured,'Measure the sample mass; subtract the container if needed.','量度樣本質量，必要時減去容器質量。'],[l.setup.heater&&l.setup.probe&&l.setup.wired&&l.setup.insulated&&(current===2?l.setup.contact:l.setup.stirred),current===2?'Add oil to both bores. Insert the heater and probe, then wrap the block.':'Immerse heater, position probe, add stirrer and insulation.',current===2?'在兩個孔各加入數滴油，插入加熱器和探頭，再包裹鋁塊。':'浸入加熱器、放好探頭、加入攪拌棒並保溫。'],[l.records.length>0,'Record initial temperature and joulemeter readings.','記錄初始溫度及焦耳計讀數。'],[l.sim.energy>0,'Heat; record paired energy and temperature readings.','加熱，成對記錄能量和溫度讀數。'],[l.records.length>=2&&!l.sim.on,'Switch off; observe and record the highest temperature.','關掉電源，觀察並記錄最高溫度。']];
+ $('panelContent').innerHTML=`<p class="small">${l.mode==='challenge'?t('Challenge: determine the sample’s specific heat capacity and defend your method. No procedural checklist is provided.','挑戰：測定樣本比熱容量，並說明方法的理由。本模式不提供步驟清單。'):l.mode==='explore'?t('Change one condition at a time. Save trials to compare evidence.','每次只改變一項條件，儲存試驗以比較證據。'):t('Work through the practical. Checkmarks track actions, not whether your measurements are correct.','逐步完成實驗。剔號只代表已完成操作，並不代表量度正確。')}</p><h3>${t('Before you begin','開始前的預測')}</h3><textarea id="prediction" class="note-input" placeholder="${t('I predict… because…','我預測……因為……')}">${esc(l.prediction)}</textarea>${l.mode==='guided'?steps.map(([done,en,cn],i)=>`<div class="step ${done?'done':''}"><span class="step-no">${done?'✓':i+1}</span><span>${t(en,cn)}</span></div>`).join(''):''}<div class="formula">${c?'E<sub>lost</sub> = E<sub>gained</sub>':'Q = CΔT &nbsp; · &nbsp; C = mc'}</div><button id="goSetup" class="primary full">${t('Prepare the apparatus','準備儀器')} →</button>`;$('prediction').oninput=e=>l.prediction=e.target.value;$('goSetup').onclick=()=>{tab='setup';renderPanel();};}
+function reconfigure(){let l=labs[current];l.sim=create({...l.config,material:['water','water','aluminium','copper'][current]});if(current===1)l.second=create({...l.config,material:'oil',mass:l.config.mass2,power:l.config.power2});l.records=[];l.draftReadings={};l.result=null;l.skipMass=false;l.selectedTime=null;l.oilTime=null;l.massMeasured=false;l.measuredMass='';l.measuredWater='';l.measuredOil='';l.metalInitial='';sync();}
+function setupPanel(){let l=labs[current],locked=l.started?'disabled':'';const options=current===3?[['probe','Temperature probe','溫度探頭'],['stirred','Stir receiving water','攪拌接收用水'],['insulated','Insulate cup','杯子保溫'],['lid','Lid','杯蓋'],['tongs','Use tongs','使用夾鉗']]:[['heater',current===2?'Insert heater':'Immerse heater',current===2?'插入加熱器':'浸入加熱器'],['probe','Position probe','放好探頭'],['wired','Connect circuit','連接電路'],['insulated','Insulate sample','樣本保溫'],...(current===2?[['contact','Add contact oil','加入接觸油']]:[['stirred','Stir liquid','攪拌液體'],['lid','Add lid','加入杯蓋'],['probeHot','Probe touches heater','探頭接觸加熱器']])];
+ $('panelContent').innerHTML=`<div class="field"><label for="mass">${t(current===3?'Copper mass / kg':'Sample mass / kg',current===3?'銅塊質量 / kg':'樣本質量 / kg')}</label><input id="mass" type="number" min="0.05" max="2" step="0.05" value="${l.config.mass}" ${locked}></div>${current===3?`<div class="field"><label for="waterMass">${t('Water mass / kg','水質量 / kg')}</label><input id="waterMass" type="number" min="0.05" max="1" step="0.05" value="${l.config.waterMass}" ${locked}></div>`:`<div class="field"><label for="watts">${t('Heater power / W','加熱功率 / W')}</label><input id="watts" type="number" min="20" max="200" step="10" value="${l.config.power}" ${locked}></div>`}${current===1?`<div class="field"><label for="mass2">${t('Oil mass / kg','油質量 / kg')}</label><input id="mass2" type="number" min="0.05" max="2" step="0.05" value="${l.config.mass2}" ${locked}></div><div class="field"><label for="power2">${t('Oil heater / W','油加熱器 / W')}</label><input id="power2" type="number" min="20" max="200" step="10" value="${l.config.power2}" ${locked}></div><p class="small">${t('Water volume','水體積')}: ${(l.config.mass*1000).toFixed(0)} mL · ${t('Oil','油')}: ${(l.config.mass2/910*1e6).toFixed(0)} mL</p><button id="equalVolume" class="full" ${locked}>${t('Try equal volumes instead','嘗試改用相同體積')}</button>`:''}<p class="feedback warn" ${setupFits(current,l.config)?'hidden':''}>${fitMessage(current)}</p><p class="small">${l.started?t('Reset to change sample, power or physical model.','重設後可改變樣本、功率或模型。'):t('These are prepared sample sizes. Use the balance to practise measuring mass.','以上是預備樣本的大小。請使用天平練習量度質量。')}</p><button id="weigh" class="full" style="margin:10px 0">⚖ ${t('Use the balance','使用天平')}</button><div class="setup-grid">${options.map(([k,en,cn])=>`<button data-setup="${k}" aria-pressed="${l.setup[k]}" class="${l.setup[k]?'checked':''}"><span>${l.setup[k]?t('ON','已啟用'):t('OFF','未啟用')}</span> ${t(en,cn)}</button>`).join('')}</div>${current===3?`<div class="field"><label for="wet">${t('Carry bath droplets (realistic model)','帶入水浴水滴（實際模型）')}</label><input type="checkbox" id="wet" ${l.sim.wet?'checked':''} ${l.sim.mixed||l.sim.removed?'disabled':''}></div><button id="bathRead" class="full">${t('Read bath thermometer','讀取水浴溫度計')}</button>`:''}<p class="small">${l.config.realistic?t('Realistic: imperfect contact, heat loss and apparatus heating affect readings.','實際模式：熱接觸、散熱及儀器吸熱會影響讀數。'):t('Ideal: assembly is required, but thermal imperfections are ignored. Try realistic mode next.','理想模式仍需設置儀器，但忽略熱學上的不完善。之後可試實際模式。')}</p>`;
+ $('weigh').onclick=balance;document.querySelectorAll('[data-setup]').forEach(b=>b.onclick=()=>changeSetup(b.dataset.setup));
+ for(let [id,key,min,max]of [['mass','mass',.05,2],['watts','power',20,200],['waterMass','waterMass',.05,1],['mass2','mass2',.05,2],['power2','power2',20,200]])if($(id))$(id).onchange=e=>{let v=+e.target.value;if(!Number.isFinite(v)||v<min||v>max){e.target.value=l.config[key];notice(t(`Choose a value from ${min} to ${max}.`,`請輸入 ${min} 至 ${max} 的數值。`));return;}l.config[key]=v;reconfigure();renderPanel();renderTransport();if(!setupFits(current,l.config))notice(fitMessage(current));};
+ if($('equalVolume'))$('equalVolume').onclick=()=>{l.config.mass2=l.config.mass*.91;reconfigure();renderPanel();renderTransport();notice(t('Equal volumes have different masses. Is this a fair comparison of specific heat capacity?','相同體積的質量不同，這樣能公平比較比熱容量嗎？'));};if($('wet'))$('wet').onchange=e=>{l.sim.wet=e.target.checked;lastSection='';};if($('bathRead'))$('bathRead').onclick=()=>pick('bath');}
+function notebookPanel(){let l=labs[current];$('panelContent').innerHTML=`<div id="readingSnapshot" class="reading-snapshot"></div><p class="small">${t('Read the instruments, then enter a row. Record a baseline before heating. Readings are not filled automatically.','讀取儀器，再輸入一行數據。加熱前先記錄初始讀數。數據不會自動填入。')}</p><div class="field"><label for="measuredMass">${t('Measured sample mass / kg','量得樣本質量 / kg')}</label><input id="measuredMass" type="number" step="0.001" min="0.001" value="${esc(l.measuredMass)}" placeholder="0.000"></div>${current===1?`<div class="field"><label for="measuredOil">${t('Measured oil mass / kg','量得的油質量 / kg')}</label><input id="measuredOil" type="number" min=".001" step=".001" value="${esc(l.measuredOil)}"></div>`:''}${current===3?`<div class="field"><label for="measuredWater">${t('Measured water mass / kg','量得水質量 / kg')}</label><input id="measuredWater" type="number" step=".001" min=".001" value="${esc(l.measuredWater)}"></div><div class="field"><label for="metalInitial">${t('Assumed copper initial / °C','假設銅塊初溫 / °C')}</label><input id="metalInitial" type="number" value="${esc(l.metalInitial)}"></div>`:''}<div class="record-form"><label>${t('Time / s','時間 / s')}<input id="rtime" type="number" min="0" step=".1"></label><label>${t('Temperature / °C','溫度 / °C')}<input id="rtemp" type="number" step=".1"></label>${current!==3?`<label>${t('Joulemeter / J','焦耳計 / J')}<input id="renergy" type="number" min="0" step="1"></label>`:''}${current===1?`<label>${t('Oil temp / °C','油溫 / °C')}<input id="rtemp2" type="number" step=".1"></label><label>${t('Oil joulemeter / J','油焦耳計 / J')}<input id="renergy2" type="number" min="0"></label>`:''}</div><div class="action-row"><button id="record" class="primary">＋ ${t('Record row','記錄讀數')}</button><button id="capture">${t('Fill from instruments','教師擷取')}</button></div><div class="table-wrap"><table class="results-table"><thead><tr><th>t / s</th><th>T / °C</th>${current!==3?'<th>J / J</th>':''}${current===1?'<th>T oil</th><th>J oil</th>':''}<th></th></tr></thead><tbody>${l.records.map((r,i)=>`<tr><td>${r.time.toFixed(1)}</td><td>${r.temp.toFixed(1)}</td>${current!==3?`<td>${r.energy.toFixed(0)}</td>`:''}${current===1?`<td>${r.temp2.toFixed(1)}</td><td>${r.energy2.toFixed(0)}</td>`:''}<td><button data-del="${i}" aria-label="Delete row ${i+1}" style="padding:0 5px;min-height:26px">×</button></td></tr>`).join('')}</tbody></table></div><canvas id="graph" aria-label="Graph of your recorded readings"></canvas><p class="small">${current===3?t('Graph: temperature against time. Record enough points to identify the peak.','圖：溫度對時間。記錄足夠數據以辨認最高點。'):t('Graph: energy change against temperature change, relative to your first row.','圖：能量變化對溫度變化，以第一行為基準。')}</p><button id="goAnalyse" class="full">${t('Analyse these readings','分析這些讀數')} →</button>`;
+ for(let id of ['measuredMass','measuredWater','measuredOil','metalInitial'])if($(id))$(id).oninput=e=>{l[id]=e.target.value;l.result=null;};$('capture').onclick=()=>{l.running=false;renderTransport();if(!l.setup.probe){notice(t('Position the temperature probe first.','請先放好溫度探頭。'));return;}$('rtime').value=l.sim.time.toFixed(1);$('rtemp').value=l.sim.sensor.toFixed(1);if($('renergy'))$('renergy').value=Math.round(l.sim.energy);if(current===1){$('rtemp2').value=l.second.sensor.toFixed(1);$('renergy2').value=Math.round(l.second.energy);}for(const id of ['rtime','rtemp','renergy','rtemp2','renergy2'])if($(id))l.draftReadings[id]=$(id).value;notice(t('Readings copied into the form. Press Record row to add them to your notebook.','讀數已填入表格。按「記錄讀數」才會加入紀錄簿。'));};$('record').onclick=record;document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{l.records.splice(+b.dataset.del,1);l.selectedTime=l.oilTime=null;l.result=null;renderPanel();});$('goAnalyse').onclick=()=>{tab='analyse';renderPanel();};for(const id of ['rtime','rtemp','renergy','rtemp2','renergy2'])if($(id)){$(id).value=l.draftReadings[id]??'';$(id).oninput=e=>l.draftReadings[id]=e.target.value;}drawGraph();readingSnapshot();}
+function record(){let l=labs[current],ids=['rtime','rtemp',...(current!==3?['renergy']:[]),...(current===1?['rtemp2','renergy2']:[])];if(ids.some(id=>$(id).value.trim()===''||!Number.isFinite(+$(id).value))){notice(t('Enter a number in every reading field.','請在每個讀數欄位輸入數值。'));return;}let r={time:+$('rtime').value,temp:+$('rtemp').value,energy:current!==3?+$('renergy').value:0};if(current===1){r.temp2=+$('rtemp2').value;r.energy2=+$('renergy2').value;}if(r.time<0||r.energy<0||r.temp<0||r.temp>150||r.energy2<0||(current===1&&(r.temp2<0||r.temp2>150))||(l.records.length&&r.time<=l.records.slice(-1)[0].time)){notice(t('Use non-negative time/energy, a temperature from 0–150°C, and a later time for each new row.','時間及能量不可為負；溫度須在 0–150°C，並按時間順序輸入。'));return;}l.records.push(r);l.draftReadings={};l.result=null;renderPanel();renderTransport();notice(t('Reading recorded. Your graph uses your entries, including any reading errors.','已記錄。圖表使用你輸入的數據，包括可能的讀數誤差。'));}
+function drawGraph(){
+ const canvas=$('graph');if(!canvas)return;
+ const ctx=canvas.getContext('2d'),lab=labs[current],rows=lab.records;
+ const width=canvas.clientWidth||310,height=165,scale=Math.min(devicePixelRatio||1,2);
+ canvas.width=width*scale;canvas.height=height*scale;ctx.scale(scale,scale);
+ const mix=current===3,base=rows[0];
+ const points=(temperature,energy)=>rows.map(row=>mix?[row.time,row.temp]:[row[temperature]-base[temperature],row[energy]-base[energy]]);
+ const series=[{name:current===1?t('Water','水'):'',color:'#176c66',values:points('temp','energy')}];
+ if(current===1)series.push({name:t('Oil','油'),color:'#a45212',values:points('temp2','energy2')});
+ const all=series.flatMap(line=>line.values);
+ const xMax=Math.max(1,...all.map(p=>p[0])),yMax=Math.max(1,...all.map(p=>p[1]));
+ const xMin=Math.min(0,...all.map(p=>p[0])),yMin=Math.min(0,...all.map(p=>p[1]));
+ const left=50,right=width-18,top=27,bottom=130;
+ const x=v=>left+(v-xMin)/(xMax-xMin)*(right-left),y=v=>bottom-(v-yMin)/(yMax-yMin)*(bottom-top);
+ ctx.font='11px Arial';ctx.fillStyle='#35574b';ctx.fillText(mix?'T / °C':'ΔE / J',4,14);
+ ctx.fillText(mix?'t / s':'ΔT / °C',right-46,162);ctx.fillText(yMax.toFixed(0),2,top+5);ctx.fillText(xMax.toFixed(1),right-24,bottom+15);ctx.fillText(xMin.toFixed(0),left-3,bottom+15);
+ ctx.strokeStyle='#899b92';ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,bottom);ctx.lineTo(right,bottom);ctx.stroke();
+ series.forEach((line,i)=>{ctx.strokeStyle=ctx.fillStyle=line.color;ctx.lineWidth=2;ctx.setLineDash(i?[6,4]:[]);ctx.beginPath();line.values.forEach(([vx,vy],j)=>{if(j)ctx.lineTo(x(vx),y(vy));else ctx.moveTo(x(vx),y(vy));});ctx.stroke();ctx.setLineDash([]);line.values.forEach(([vx,vy])=>{if(i)ctx.fillRect(x(vx)-3,y(vy)-3,6,6);else{ctx.beginPath();ctx.arc(x(vx),y(vy),3,0,2*Math.PI);ctx.fill();}});if(line.name)ctx.fillText((i?'■ ':'● ')+line.name,left+45+i*72,14);});
+}
+
+function chosenRow(rows,temperature,selected){
+ const candidates=rows.slice(1);
+ return candidates.find(row=>row.time===selected)||candidates.reduce((best,row)=>!best||row[temperature]>best[temperature]?row:best,null);
+}
+function calculate(){
+ const lab=labs[current],rows=lab.records;
+ if(rows.length<2)return {error:t('Record an initial reading and a later reading.','請記錄初始讀數及其後的讀數。')};
+ const first=rows[0],final=chosenRow(rows,'temp',lab.selectedTime),dt=final.temp-first.temp;
+ if(dt<=0)return {error:t('Select a row above the initial temperature.','請選擇溫度高於初始值的讀數。')};
+ let Q=final.energy-first.energy,C=Q/dt;
+ if(current===3){
+  const water=+lab.measuredWater,hot=+lab.metalInitial;
+  if(!(lab.sim.mixed&&water>0&&hot>final.temp))return {error:t('Transfer the copper and enter the water mass and initial copper temperature in Notebook.','請轉移銅塊，並在筆記輸入水的質量及銅塊初溫。')};
+  Q=water*4200*dt;C=Q/(hot-final.temp);
+ }
+ if(Q<=0)return {error:t('Check the two energy readings.','請檢查兩個能量讀數。')};
+ const c=+lab.measuredMass>0?C/+lab.measuredMass:null;
+ const result={Q,C,c,dt,time:final.time,final:final.temp,initial:first.temp,deviation:c===null?null:100*(c/MATERIALS[lab.sim.material].c-1)};
+ if(current===1){
+  const oil=chosenRow(rows,'temp2',lab.oilTime),oilDt=oil.temp2-first.temp2,oilQ=oil.energy2-first.energy2;
+  if(!(oilDt>0&&oilQ>0))return {error:t('Check the selected oil temperature and energy readings.','請檢查所選油溫及能量讀數。')};
+  result.oilC=oilQ/oilDt;result.oilc=+lab.measuredOil>0?result.oilC/+lab.measuredOil:null;
+  Object.assign(result,{oilDt,oilQ,oilTime:oil.time});
+ }
+ return result;
+}
+function evidenceChooser(){
+ const lab=labs[current],rows=lab.records;
+ if(rows.length<2)return '';
+ const base=rows[0],mix=current===3;
+ function selection(key,temp,energy,title){
+  const pick=chosenRow(rows,temp,lab[key]);
+  return `<p class="small"><b>${title}</b> · ${t('Baseline','初始')} ${base.time.toFixed(1)} s · ${base[temp].toFixed(1)} °C ${mix?'':' · '+base[energy]+' J'}</p><label class="evidence-label">${t('Final reading','終點讀數')}<select id="${key}"><option value="">${t('Highest recorded temperature','已記錄的最高溫度')} (${chosenRow(rows,temp,null)[temp].toFixed(1)} °C)</option>${rows.slice(1).map(row=>`<option value="${row.time}" ${row.time===lab[key]?'selected':''}>${row.time.toFixed(1)} s · ${row[temp].toFixed(1)} °C ${mix?'':' · '+row[energy]+' J'}</option>`).join('')}</select></label><p class="small">${base.time.toFixed(1)} → ${pick.time.toFixed(1)} s · ${base[temp].toFixed(1)} → ${pick[temp].toFixed(1)} °C ${mix?'':' · '+base[energy]+' → '+pick[energy]+' J'}</p>`;
+ }
+ return selection('selectedTime','temp','energy',current===1?t('Water','水'):t('Sample','樣本'))+(current===1?selection('oilTime','temp2','energy2',t('Oil','油')):'');
+}
+
+function analysePanel(){let l=labs[current];$('panelContent').innerHTML=`${evidenceChooser()}${l.mode!=='challenge'?`<div class="formula">${current===3?'E<sub>lost</sub> = E<sub>gained</sub><br>m<sub>Cu</sub>c<sub>Cu</sub>(T<sub>hot</sub> − T<sub>f</sub>)<br>= m<sub>w</sub>c<sub>w</sub>(T<sub>f</sub> − T<sub>i</sub>)':'Q ≈ J<sub>f</sub> − J<sub>i</sub><br>C = Q / ΔT &nbsp; · &nbsp; c = C / m'}</div>`:''}<button id="calculate" class="primary full">${t('Calculate from my readings','用我的讀數計算')}</button><div id="answer"></div><h3>${t('Explain & improve','解釋與改良')}</h3><textarea id="reflection" class="note-input" placeholder="${t('Which measurement was affected? Would c be too high or too low? How would you improve the method?','哪個讀數受到影響？比熱容量偏高還是偏低？如何改良方法？')}">${esc(l.reflection)}</textarea><div class="action-row"><button id="feedback">${t('Review my method','檢視方法')}</button><button id="save" class="primary">${t('Save trial','儲存試驗')}</button></div><div id="methodFeedback"></div>`;for(const key of ['selectedTime','oilTime'])if($(key))$(key).onchange=e=>{l[key]=e.target.value===''?null:Number(e.target.value);l.result=calculate();analysePanel();};$('reflection').oninput=e=>l.reflection=e.target.value;$('calculate').onclick=()=>{l.result=calculate();showAnswer();};$('feedback').onclick=methodFeedback;$('save').onclick=saveTrial;if(l.result)showAnswer();}
+function showAnswer(){
+ const r=labs[current].result;if(!r)return;
+ if(r.error){$('answer').innerHTML='<p class="feedback warn">'+esc(r.error)+'</p>';return;}
+ const realistic=labs[current].config.realistic;
+ const energy=current===3?t('Energy gained by water','水吸收的能量'):t('Electrical energy supplied','輸入的電能');
+ function card(label,dt,q,capacity,specific){
+  return `<section class="feedback"><strong>${label}</strong><br>${energy} = ${q.toFixed(0)} J<br>ΔT = ${dt.toFixed(1)} °C<br><b>C = ${capacity.toFixed(1)} J °C⁻¹</b><br>${specific===null?t('Enter sample mass in Notebook to calculate c.','在筆記輸入樣本質量，便可計算 c。'):'c = '+specific.toFixed(0)+' J kg⁻¹ °C⁻¹'}</section>`;
+ }
+ $('answer').innerHTML=(realistic?'<p>'+t('Experimental estimates','實驗估算值')+'</p>':'')+'<div class="result-pair">'+card(current===1?t('Water','水'):titles[current][+zh],r.dt,r.Q,r.C,r.c)+(current===1?card(t('Olive oil','橄欖油'),r.oilDt,r.oilQ,r.oilC,r.oilc):'')+'</div>';
+}
+
+function methodFeedback(){let l=labs[current],items=[];if(!l.massMeasured)items.push(t('Use the balance, not only the prepared sample setting.','使用天平，而非只讀預設質量。'));if(!l.setup.probe)items.push(t('Position a temperature probe to measure the sample.','放置溫度探頭以量度樣本。'));if(!l.setup.insulated)items.push(t('Add insulation to reduce energy loss.','加入保溫以減少散熱。'));if(current===2&&!l.setup.contact)items.push(t('Add a few drops of oil to improve thermal contact.','加入數滴油以改善熱接觸。'));if(current!==2&&!l.setup.stirred)items.push(t('Stir the liquid for a representative temperature.','攪拌液體，以取得代表整體的溫度。'));if(l.records[0]?.time>0)items.push(t('Your baseline was taken after the clock started. Use matching energy and temperature differences.','初始讀數在計時後才記錄，須使用相配的能量及溫度差。'));if(current===3&&l.sim.bathTime<60)items.push(t('Copper was not left in the boiling bath for at least a minute. Do not assume 100°C.','銅塊未在沸水浴中放置至少一分鐘，不應假設其溫度為 100°C。'));if(current===3&&l.sim.transferDelay>5)items.push(t('Transfer delay allowed the copper to cool.','轉移延誤讓銅塊冷卻。'));if(current===3&&l.sim.wet)items.push(t('Carried-over hot water adds energy that is not from the copper.','帶入的熱水提供額外能量，並非全部來自銅塊。'));if(current===1&&(l.config.mass!==l.config.mass2||l.config.power!==l.config.power2))items.push(t('Masses or powers differ. Temperature rise alone cannot compare c fairly.','質量或功率不同，不能單憑溫升公平比較比熱容量。'));if(l.setup.probeHot)items.push(t('Keep the probe away from the heater.','探頭應遠離加熱器。'));$('methodFeedback').innerHTML=`<div class="feedback ${items.length?'warn':''}"><b>${t('Method review','方法檢視')}</b>${items.length?`<ul class="check-list">${items.map(v=>`<li>${v}</li>`).join('')}</ul>`:`<p>${t('The main setup precautions are in place. Now justify your temperature reading and your energy assumption.','主要設置預防措施已完成。現在解釋所選溫度讀數及能量假設。')}</p>`}<p>${current===3?t('If copper loses heat before or during mixing, an analysis that assumes 100°C and no losses usually underestimates c. Hot water droplets can push it upward instead.','若銅塊在轉移或混合中散熱，而計算仍假設初溫 100°C 及沒有散熱，所得 c 通常偏低。帶入熱水則可能使結果偏高。'):t('If electrical input is treated as energy gained by the sample, heat loss and apparatus heating usually overestimate c.','若把全部輸入電能當作樣本吸收的能量，散熱及儀器吸熱通常使 c 偏高。')}</p></div>`;}
+function saveTrial(){let l=labs[current],r=calculate();if(r.error){l.result=r;showAnswer();return;}let item={date:new Date().toISOString(),station:titles[current][0],model:l.config.realistic?'Realistic':'Ideal',config:{...l.config},setup:{...l.setup},records:l.records.map(r=>({...r})),measuredMass:l.measuredMass,measuredWater:l.measuredWater,measuredOil:l.measuredOil,metalInitial:l.metalInitial,prediction:l.prediction,reflection:l.reflection,result:r,actions:[...l.actions]};l.history.push(item);if(l.history.length>12)l.history.shift();persist();renderBottom();notice(t('Trial saved in this browser. Reset to compare a new method, or export your notebook below.','試驗已儲存在此瀏覽器。重設以比較新方法，或在下方匯出紀錄。'));}
+function renderBottom(){let history=current<0?labs.flatMap(l=>l.history):labs[current].history;$('bottom').innerHTML=`${history.length?`<div class="saved-head"><h3>${t('Your saved trials','已儲存試驗')} <span class="tag">${history.length}</span></h3><button id="export">↓ ${t('Export notebook','匯出紀錄簿')}</button></div><div class="run-cards">${history.map((h,i)=>`<article class="run-card"><b>${esc(h.station)} · ${i+1}</b><span class="tag">${esc(h.model)}</span><p>c = ${(h.result.c==null?'—':h.result.c.toFixed(0))} J kg⁻¹ °C⁻¹<br>C = ${h.result.C.toFixed(1)} J °C⁻¹</p><span class="small">m = ${h.config.mass} kg · ${h.records.length} ${t('readings','組讀數')}</span></article>`).join('')}</div>`:''}<div class="bottom-grid"><article><span class="icon">C</span><div><b>${t('One sample. One heat capacity.','一份樣本，一個熱容量。')}</b><p>${t('Change the mass and C changes with it.','改變質量，熱容量 C 也隨之改變。')}</p></div></article><article><span class="icon">c</span><div><b>${t('A property of the material.','物料的特性。')}</b><p>${t('Compare energy per kilogram, per degree.','比較每公斤、每度溫升所需的能量。')}</p></div></article><article><span class="icon">↗</span><div><b>${t('Every precaution has a purpose.','每項預防措施都有原因。')}</b><p>${t('Trace an error from method to reading to result.','從方法、讀數到結果，追蹤誤差。')}</p></div></article></div>`;if($('export'))$('export').onclick=()=>exportNotebook(history);}
+function exportNotebook(history){let content=`<!doctype html><meta charset="utf-8"><title>Thermal Lab Notebook</title><style>body{font:15px/1.6 Arial;max-width:850px;margin:40px auto;color:#173e39}table{border-collapse:collapse;width:100%}td,th{border:1px solid #bbb;padding:7px;text-align:left}article{page-break-after:always}h1,h2{font-family:Georgia}pre{white-space:pre-wrap}</style><h1>Thermal Lab · 實驗紀錄簿</h1>`+history.map(h=>`<article><h2>${esc(h.station)} — ${esc(h.model)}</h2><p>${esc(h.date)}</p><p>Prediction / 預測: ${esc(h.prediction)}</p><p>Measured sample mass: ${esc(h.measuredMass)} kg · water: ${esc(h.measuredWater)} kg</p><table><tr><th>t / s</th><th>T / °C</th><th>J / J</th><th>Oil T / °C</th><th>Oil J / J</th></tr>${h.records.map(r=>`<tr><td>${r.time}</td><td>${r.temp}</td><td>${r.energy}</td><td>${r.temp2??'—'}</td><td>${r.energy2??'—'}</td></tr>`).join('')}</table><p>C = ${h.result.C.toFixed(1)} J °C⁻¹ · c = ${(h.result.c==null?'—':h.result.c.toFixed(0))} J kg⁻¹ °C⁻¹</p>${h.result.oilC!=null?'<p>Oil · C = '+h.result.oilC.toFixed(1)+' J °C⁻¹ · c = '+(h.result.oilc==null?'—':h.result.oilc.toFixed(0))+' J kg⁻¹ °C⁻¹</p>':''}<p>Reflection / 反思: ${esc(h.reflection)}</p><h3>Conditions & actions / 條件與操作</h3><pre>${esc(JSON.stringify({config:h.config,setup:h.setup,actions:h.actions},null,2))}</pre></article>`).join('');let url=URL.createObjectURL(new Blob([content],{type:'text/html'})),a=document.createElement('a');a.href=url;a.download='Thermal-Lab-Notebook.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);}
+function updateReadings(){
+  if(current<0)return;
+  const l=labs[current],s=l.sim,oil=l.second,measured=l.setup.probe;
+  const temp=sim=>measured?sim.sensor.toFixed(1):'—',joules=sim=>Math.round(sim.energy).toLocaleString();
+  let stats;
+  if(oil){stats=[[t('Water','水'),temp(s),'°C',joules(s)+' J'],[t('Olive oil','橄欖油'),temp(oil),'°C',joules(oil)+' J'],[t('Elapsed time','已過時間'),s.time.toFixed(1),'s','']];}
+  else{const transferPhase=s.removed||s.mixed;
+    stats=[[t('Temperature','溫度'),temp(s),'°C'],[current===3?(transferPhase?t('Transfer delay','轉移時間'):t('Immersion time','浸泡時間')):t('Joulemeter','焦耳計'),
+      current===3?(transferPhase?s.transferDelay:s.bathTime).toFixed(1):joules(s),current===3?'s':'J'],[t('Elapsed time','已過時間'),s.time.toFixed(1),'s']];}
+  $('instruments').className='instruments';
+  $('instruments').innerHTML=stats.map(([label,v,u,extra])=>'<div class="instrument"><small>'+label+'</small><strong>'+v+'<span>'+u+'</span></strong>'+(extra?'<em>'+extra+'</em>':'')+'</div>').join('');
+  $('stageCaption').innerHTML='';
+  const flow=$('flowFacts');flow.hidden=!energyView;
+  if(!energyView)return;
+  const path=current===3?(s.mixed?t('Copper → receiving water','銅塊 → 接收杯的水'):s.on?t('Bath → copper','水浴 → 銅塊'):s.removed?t('Copper in transit','銅塊轉移中'):t('Boiling bath ready','沸水浴已備妥')):
+    s.on?t('Electrical supply → heater → sample','電源 → 加熱器 → 樣本'):s.heater>s.temp+.02?t('Warm heater → sample','餘熱 → 樣本'):t('Heater switched off','加熱器已關閉');
+  const quantity=current===3?' · Cu '+s.metal.toFixed(1)+' °C':'';
+  flow.textContent=t('Model · ','模型 · ')+path+quantity+' · '+(oil?t('Heat loss (water / oil) ','散熱（水／油） '):t('Heat loss ','散熱 '))+Math.round(s.loss)+(oil?' / '+Math.round(oil.loss):'')+' J';
+}
+
+function prepareReading(){const l=labs[current];if(!l.setup.probe){tab='setup';renderPanel();notice(t('Place the temperature probe first.','請先放置溫度探針。'));return;}l.running=false;tab='notebook';renderPanel();renderTransport();notice(t('Simulation paused for reading. Enter the displayed values, then add the row. Resume when ready.','模擬已暫停。輸入儀表讀數，再新增一行。準備好後按繼續。'));$('panel').scrollIntoView({behavior:'smooth',block:'nearest'});}
+function readingSnapshot(){const box=$('readingSnapshot');if(!box||current<0||tab!=='notebook')return;const l=labs[current],s=l.sim;box.innerHTML=`<b>${l.running?t('Live instruments — pause to transcribe','即時儀表 — 暫停後抄錄'):t('Paused instruments','已暫停的儀表')}</b><div>${t('Time','時間')}: ${s.time.toFixed(1)} s · ${t('Temperature','溫度')}: ${l.setup.probe?s.sensor.toFixed(1):'—'} °C${current!==3?` · ${Math.round(s.energy)} J`:''}${current===1?`<br>${t('Oil','油')}: ${l.setup.probe?l.second.sensor.toFixed(1):'—'} °C · ${Math.round(l.second.energy)} J`:''}</div>`;}
+
+function renderGuide(){const box=$('guide');if(!box||current<0)return;const l=labs[current],s=l.sim;let label,detail,action;
+ if(l.mode!=='guided'){box.innerHTML=`<p class="small">${t('Use Setup to change apparatus, and Record reading to pause and take measurements.','在設定中改變儀器；按記錄讀數可暫停並量度。')}</p>`;guideKey='';return;}
+ const needed=current===3?['probe','stirred','insulated','lid','tongs']:current===2?['contact','heater','probe','wired','insulated']:['heater','probe','wired','stirred','lid','insulated'];
+ const missing=!l.started&&needed.find(k=>!l.setup[k]);
+ const names={heater:[current===2?'Insert heater':'Immerse heater',current===2?'插入加熱器':'浸入加熱器'],probe:['Place temperature probe','放置溫度探針'],wired:['Connect circuit','連接電路'],contact:['Add contact oil','加入導熱油'],stirred:['Stir liquid','攪拌液體'],lid:['Fit lid','蓋上杯蓋'],insulated:['Add insulation','加上隔熱材料'],tongs:['Prepare tongs','準備夾子']};
+ if(!l.massMeasured&&!l.skipMass&&!l.started){label=t('Weigh the sample','量度樣本質量');detail=t('Read the balance before assembling the apparatus.','裝置儀器前先讀取天平。');action=balance;}
+ else if(!l.started&&!setupFits(current,l.config)){label=t('Adjust sample masses','調整樣本質量');detail=fitMessage(current);action=()=>{tab='setup';renderPanel();$('mass').focus();};}
+ else if(missing==='contact'&&(l.setup.heater||l.setup.probe)){
+ const k=l.setup.heater?'heater':'probe';label=k==='heater'?t('Lift the heater','取出加熱器'):t('Lift the probe','取出探頭');
+ detail=t('Both bores must be empty to add the contact oil.','加入導熱油前，兩個孔都須留空。');action=()=>changeSetup(k);}
+ else if(missing){label=t(...names[missing]);const hints={
+ contact:['Put a few drops into both empty holes before inserting the instruments.','放入儀器前，在兩個空孔中各加入數滴油。'],
+ heater:current===2?['Seat the heating part fully in the wider bore. Check the cutaway.','把發熱部分完全插入較寬的孔，可用剖面圖檢查。']:['Keep the entire heating tip under the liquid. Check the cutaway.','整個發熱部分須在液面以下，可用剖面圖檢查。'],
+ probe:current===2?['Place the probe in the narrower hole.','把探頭插入較窄的孔。']:['Keep the probe tip in the liquid, clear of the wall and base.','把探頭尖端浸在液體中，避免接觸杯壁和杯底。'],
+ wired:current===1?['Connect each supply to its own joulemeter, then to its heater.','每組電源先接上各自的焦耳計，再連接加熱器。']:['Connect the supply to the joulemeter input and the heater to its output.','電源接焦耳計輸入端，加熱器接輸出端。'],
+ stirred:['Gently stir the liquid to even out its temperature.','輕輕攪拌液體，使溫度均勻。'],lid:['Fit the lid around the instruments.','將杯蓋套在儀器上。'],
+ insulated:['Fit the insulating jacket to reduce heat loss.','加上隔熱套，減少散熱。'],tongs:['Use the tongs to lift the hot block from the bath.','用夾鉗從水浴提起熱銅塊。']};detail=t(...hints[missing]);action=()=>{tab='setup';changeSetup(missing);};}
+
+ else if(!l.records.length){label=t('Record initial readings','記錄初始讀數');detail=t('Do this before heating. The simulation pauses while you enter readings.','在加熱前完成。輸入讀數時，模擬會暫停。');action=prepareReading;}
+ else if(!l.started){label=current===3?t('Place copper in boiling water','將銅塊放入沸水'):t('Start heating','開始加熱');detail=t('Watch the thermometer and elapsed time.','觀察溫度計及經過時間。');action=power;}
+ else if(current===3&&!l.bathRead){label=t('Read bath thermometer','讀取水浴溫度');detail=t('Record the bath temperature separately; the copper needs time to approach it.','獨立記錄水浴溫度；銅塊需要時間才能接近此溫度。');action=()=>pick('bath');}
+ else if(!l.running&&((s.on)||(current===3&&!s.mixed&&s.bathTime<120))){label=t('Resume simulation','繼續模擬');detail=t('Pausing freezes all temperatures and the clock. It is different from switching the heater off.','暫停會凍結所有溫度和時間，與關閉加熱器不同。');action=()=>{l.running=true;renderTransport();};}
+ else if(current===3&&s.placing){label=t('Lowering copper…','正在放下銅塊……');detail=t('The transfer clock stops when the copper enters the water.','銅塊浸入水中時，轉移計時停止。');action=null;}
+ else if(current===3&&!s.mixed){label=s.removed?t('Transfer copper now','立即轉移銅塊'):s.bathTime<120?t('Observe bath heating','觀察水浴加熱'):t('Lift copper with tongs','用夾子取出銅塊');detail=s.removed?t('The copper cools while it is out of the bath.','銅塊離開水浴後會冷卻。'):t(`Immersion time: ${s.bathTime.toFixed(0)} s. In this model, wait about 120 s before assuming the block is close to 100 °C.`,`浸泡時間：${s.bathTime.toFixed(0)} s。本模型約需 120 秒，銅塊才接近 100 °C。`);action=s.bathTime<120&&!s.removed?null:moveCopper;}
+ else if(s.on){label=t('Switch off when ready','準備好後關閉加熱器');detail=t(`Temperature rise: ${(s.sensor-s.initial).toFixed(1)} °C. Aim for roughly 10 °C, then keep observing after switch-off.`,`溫升：${(s.sensor-s.initial).toFixed(1)} °C。可先加熱約 10 °C，關閉後繼續觀察。`);action=power;}
+ else if(!l.records.some(r=>r.time>(l.records[0]?.time??0)&&r.temp>l.records[0].temp)||l.records.slice(-1)[0].time<s.time-1){label=t('Observe and record the peak','觀察並記錄最高溫度');detail=t('Switching off does not pause the experiment. Let the thermometer settle, then record. You can add more readings.','關閉加熱器不會暫停實驗。待溫度計讀數穩定後記錄，也可記錄更多讀數。');action=l.running?prepareReading:()=>{l.running=true;renderTransport();};if(!l.running)label=t('Resume to observe the temperature','繼續觀察溫度');}
+ else{label=t('Calculate and review','計算並檢視');detail=t('Use your recorded values and explain one source of error.','利用已記錄的數據，並解釋一項誤差來源。');action=()=>{tab='analyse';renderPanel();};}
+ const key=label+'|'+detail+'|'+!!action;if(guideKey===key&&box.innerHTML)return;guideKey=key;
+ box.innerHTML=`<div class="next-step"><strong>${t('NEXT STEP','下一步')}</strong><p>${detail}</p><button id="nextAction" class="primary full" ${action?'':'disabled'}>${label}</button></div>`;if(action)$('nextAction').onclick=action;
+}
+
+let uiElapsed=0,paintElapsed=.2;
+function frame(now){
+  const dt=Math.max(0,Math.min((now-last)/1000,.25));last=now;paintElapsed+=dt;
+  if(current>=0){
+    const l=labs[current],s=l.sim,was=s.on,wasMixed=s.mixed;
+    if(l.running){
+      for(let left=dt*speed;left>1e-9;){
+        const h=Math.min(.05,left);left-=h;step(s,h);
+        if(l.second){step(l.second,h);if(was&&(!s.on||!l.second.on)){s.on=false;l.second.on=false;}}
+      }
+      if(was&&!s.on&&current!==3){renderTransport();notice(t('Heating stopped at the 75 °C limit. Keep observing the temperature.','加熱已在 75 °C 限制停止。請繼續觀察溫度。'));}
+      if(!wasMixed&&s.mixed){sync();sectionChoice='receiver';l.actions.push('Copper entered water after '+s.transferDelay.toFixed(1)+' s');renderTransport();renderPanel();
+        notice(t('The copper is in the cup. Stir the water and record its highest temperature.','銅塊已放入杯中。攪拌水，記錄水的最高溫度。'));}
+    }
+    scene.data={...l.config,setup:l.setup,time:s.time,on:s.on,mixed:s.mixed,removed:s.removed,wet:s.wet,delay:s.transferDelay,
+      placing:s.placing,lowerTime:s.lowerTime,temp:s.sensor,temp2:l.second?l.second.sensor:22,energy:s.energy,energy2:l.second?l.second.energy:0};
+    uiElapsed+=dt;
+    if(uiElapsed>=.15){updateReadings();readingSnapshot();renderGuide();uiElapsed=0;}
+    if(cutaway)drawSection(l);
+  }
+  const d=scene.data,changing=current>=0&&labs[current].started;
+  // Painting at a wall-clock rate keeps acceleration from multiplying the graphics load.
+  if(!cutaway||current<0){
+    const tick=changing?Math.floor(d.time*8):0;
+    const sig=[current,scene.yaw,scene.pitch,scene.zoom,scene.w,scene.h,scene.dpr,zh,scene.showLabels,d.mass,d.mass2,d.waterMass,
+      JSON.stringify(d.setup),d.on,d.removed,d.mixed,d.placing,d.wet].join('|');
+    if(scene.lastFrame!==sig||(tick!==scene.lastTick&&paintElapsed>=.10)){
+      scene.render();scene.lastFrame=sig;scene.lastTick=tick;paintElapsed=0;
+    }
+  }
+  requestAnimationFrame(frame);
+}
+render();requestAnimationFrame(frame);
+
+})();</script></body></html>

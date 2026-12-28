@@ -1,0 +1,618 @@
+<!doctype html>
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Graph Lab · S2 Science</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--ink:#152e42;--muted:#50667a;--teal:#00796c;--soft:#e5f6f0;--edge:#d6e1e5;--blue:#215ac7;--orange:#e27427;--navy:#112f42}
+body{background:#f1f5f7;margin:0;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+button,input,select{font:inherit;color:inherit;min-width:0}
+button,select,input{border:1px solid #cddbe0;background:white;border-radius:10px;padding:9px 14px;min-height:42px}
+button,select{cursor:pointer;touch-action:manipulation}
+button{font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background .12s}
+button:disabled{opacity:.43;cursor:default}
+button:enabled:hover,select:hover{background:#edf6f6;border-color:#8db7b8}
+button:enabled:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #2491e5;outline-offset:2px}
+svg{display:block}
+.ico{width:19px;height:19px;flex-shrink:0}
+.wrap{width:min(1232px,94%);margin:auto}
+header{color:white;background:var(--navy)}
+.row,.between,.brand,nav,.tools,.legend,.modes,.lineup{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+header .wrap{height:64px}
+.brand{font-size:23px;font-weight:730;letter-spacing:-.8px;gap:11px}
+.brand small{font-size:12px;font-weight:650;color:#bcd2df;letter-spacing:1.7px;border-left:1px solid #537081;padding:2px 0 2px 16px;margin-left:5px}
+header button{min-height:38px;background:transparent;color:#edf7fa;border:1px solid transparent}
+header button:last-child{border-color:#476373}
+header button:enabled:hover{background:#24465b}
+nav{gap:0;justify-content:space-between}
+.navbar{background:white;border-bottom:1px solid var(--edge)}
+nav button{position:relative;border-radius:0;padding:14px 12px;min-height:60px;border:0;color:#516578;font-size:15px;gap:10px}
+nav b{display:grid;place-content:center;width:26px;height:26px;border-radius:100%;font-size:13px;background:#edf1f4;color:#496173}
+nav button.active{color:var(--teal)}
+nav button.active:after{content:'';position:absolute;left:0;bottom:-1px;width:100%;background:var(--teal);height:3px;border-radius:2px}
+.active b{background:var(--teal);color:#fff}
+.experiment{padding:23px 0 20px;gap:16px}
+.experiment p{margin:5px 0 0;font-size:15px}
+#art{flex:none;width:96px}
+#art svg{width:100%;height:auto}
+.expText{flex:1;min-width:0}
+#pick{background:transparent;border:0;font-size:clamp(21px,2.1vw,28px);padding:0;text-align:left;letter-spacing:-.75px;line-height:1.18;min-height:32px;gap:12px;font-weight:700}
+#pick .ico{background:#dce7eb;color:var(--ink);border-radius:50%;height:24px;width:24px;padding:3px}
+#pick:hover{color:var(--teal)}
+.new{flex-shrink:0}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(340px,32%);align-items:start;gap:20px}
+.card,dialog{background:white;border:1px solid var(--edge);border-radius:18px;box-shadow:0 3px 6px #102f4305,0 1px 2px #102f4305;overflow:hidden}
+.graphHead{padding:15px 20px 3px;gap:6px}
+h1,h2,h3,p{margin:0}
+h1{font-size:19px;letter-spacing:-.4px;line-height:1.25}
+h2{font-size:23px;letter-spacing:-.65px;line-height:1.22;margin:5px 0 10px}
+h3{font-size:16px}
+p{color:var(--muted);margin:7px 0 13px;line-height:1.48}
+.tools{gap:4px}
+.tools button{min-height:38px;padding:6px 9px;gap:6px;font-size:13px;border-color:transparent}
+.tools .ico{width:17px}
+#board{width:100%;height:clamp(340px,47vh,555px);display:block;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#board.interact{touch-action:none;cursor:crosshair}
+#board text{fill:var(--ink);font:14px Arial,sans-serif;font-variant-numeric:tabular-nums}
+#board .axis{font-size:16px;font-weight:600}
+#board .guide{fill:#fff;font-weight:600}
+.legend{justify-content:center;font-size:13px;color:var(--muted);gap:21px;flex-wrap:wrap;padding:2px 10px 15px}
+.plotcue{color:var(--teal);font-weight:650}.legend span{display:inline-flex;align-items:center;gap:7px}
+.legend i{width:23px;height:0;border-top:3px solid var(--orange);border-radius:2px}
+.legend b{font:600 22px/16px Arial;color:var(--blue)}
+.data{border-top:1px solid var(--edge);padding:16px 21px 20px}
+.data h3{font-size:15px}
+.tag,.eyebrow{font-size:11px;letter-spacing:1.3px;font-weight:750;color:var(--teal);text-transform:uppercase}
+.data .tag{color:#637788;letter-spacing:1px}
+table{font-size:15px;border-spacing:0;text-align:center;width:100%;margin-top:10px;border:1px solid var(--edge);border-radius:10px;overflow:hidden;font-variant-numeric:tabular-nums;table-layout:fixed}
+th,td{border-left:1px solid var(--edge);padding:8px 2px;line-height:1.24}
+tr+tr>*{border-top:1px solid var(--edge)}
+th{border-left:0;text-align:left;background:#f2f6f8;font-weight:600;width:29%;padding-left:11px;font-size:14px}
+td.now{color:#006457;background:#cff3e9;font-weight:700}
+td.past{background:#f0faf8;color:#25736a}
+aside.card{padding:23px}
+.eyebrow{display:flex;align-items:center;gap:7px;margin-bottom:12px}
+.eyebrow .ico{width:17px;height:17px}
+aside p{font-size:15px}
+.stack{display:grid;gap:9px;margin:16px 0}
+.option{width:100%;font-size:15px;justify-content:flex-start;gap:14px;min-height:61px;padding:8px 14px;border:1.5px solid #d4dfe4}
+.option .sketch{width:55px;height:39px}
+.radio{width:18px;height:18px;border:1.5px solid #a8bdc7;border-radius:50%;margin-left:auto}
+.chosen,.chosen:enabled:hover{color:#00695c;border-color:var(--teal);background:#edf9f5;box-shadow:0 0 0 .5px var(--teal)}
+.chosen .radio{border:5px solid var(--teal);background:white}
+.note{border-radius:11px;margin:16px 0 0;padding:14px;font-size:14px;background:#edf4fc;color:#294d75;line-height:1.48}
+.note strong{display:flex;gap:7px;align-items:center;margin-bottom:4px;font-size:15px;line-height:1.35}
+.note.good{background:#e4f6ef;color:#126253}
+.note.warn{background:#fff3df;color:#82450b}
+.primary,.primary:disabled{background:var(--teal);color:white;border-color:var(--teal)}
+.primary:enabled:hover{background:#005f56}
+.full{width:100%;margin-top:13px;min-height:46px;font-size:15px}
+.secondary{border-color:#add1cb;color:#006a5e}
+.small{color:var(--muted);font-size:13px;line-height:1.4}
+details{margin-top:14px}
+summary{cursor:pointer;font-size:14px;color:#086a62;font-weight:600}
+select,input{width:100%;font-size:15px;padding:9px}
+label{font-size:14px;font-weight:600}
+input{font-variant-numeric:tabular-nums}
+@media(max-width:900px){.experiment p{max-width:660px}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pair label{display:grid;gap:5px}
+.pair>button{padding:9px 6px}
+fieldset{border:0;margin:12px 0;padding:0}
+legend{font-weight:600;font-size:14px;padding:0;margin-bottom:6px}
+.lineup{display:grid;grid-template-columns:minmax(0,1fr) 76px}
+.tickrow{display:flex;gap:6px;align-items:center;margin-top:6px}
+.tickrow select{font-size:14px}
+.target{background:#eef6fa;margin:14px 0;padding:15px;border-radius:10px}
+.target>b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+progress{accent-color:var(--teal);width:100%;height:10px;margin-top:10px}
+.check{display:flex;align-items:center;gap:9px;cursor:pointer;margin:14px 0;min-height:35px}
+.check input{min-height:21px;width:21px;height:21px;accent-color:var(--teal)}
+.stat{display:flex;align-items:center;justify-content:space-between;background:#f1f5f7;padding:12px;border-radius:9px;font-size:14px;margin:10px 0}
+.stat b{font-size:19px}
+dialog{width:min(560px,94%);color:var(--ink);padding:22px;max-height:90vh;overflow:auto}
+dialog::backdrop{background:#10273880;backdrop-filter:blur(3px)}
+dialog .between button{min-height:38px;padding:7px}
+dialog .selectExp{width:100%;text-align:left;justify-content:flex-start;gap:14px;margin-top:8px}
+.selectExp svg{width:60px;flex:none}
+.selectExp small{display:block;font-size:13px;font-weight:400;color:var(--muted)}
+footer{font-size:13px;color:var(--muted);padding:19px 0 24px}
+#live{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media(min-width:1500px){.wrap{width:min(90%,1460px)}body{font-size:18px}aside p,.option,nav button,.note,.experiment p,table,th{font-size:17px}#board{height:clamp(450px,49vh,680px)}}
+@media(max-height:820px) and (min-width:921px){header .wrap{height:52px}nav button{min-height:49px;padding-block:9px}.experiment{padding:12px 0}#art{width:78px}.experiment p{margin-top:2px}.data{padding:10px 17px 13px}.legend{padding-bottom:10px}.graphHead{padding-top:9px}aside.card{padding:17px}.option{min-height:51px;padding-block:5px}.stack{margin:12px 0;gap:7px}.note{padding:11px;margin-top:12px}#board{height:clamp(285px,45vh,380px)}}
+@media(max-width:1050px){.wrap{width:96%}main{gap:13px;grid-template-columns:minmax(0,1fr) 322px}nav button{font-size:14px;padding-inline:5px;gap:6px}aside.card{padding:17px}.graphHead{padding-inline:13px}.tools button{padding-inline:6px}.data{padding-inline:13px}table,th{font-size:13px}#art{width:75px}.option{gap:9px;padding-inline:10px}}
+@media(max-width:900px){main{grid-template-columns:1fr}#board{height:clamp(310px,42vh,510px)}nav button{flex-direction:column;gap:4px;font-size:13px;min-height:60px;padding:8px 5px}#art{width:68px}.experiment{padding:14px 0;gap:10px}.experiment p{font-size:14px}aside .choices{grid-template-columns:repeat(3,1fr)}.option{font-size:14px}header .wrap{height:53px}aside.card{padding:18px}#below{display:flex;flex-direction:column}.data{padding-block:12px}.graphHead{padding-top:9px}.legend{padding-bottom:10px}}
+@media(max-width:640px){.wrap{width:95%}header button span,.tools button span,#art,.brand small{display:none}header button{padding:7px}nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{font-size:12px;flex-direction:row;min-height:40px;padding:5px 1px;gap:5px}nav b{width:20px;height:20px;font-size:12px}nav button.active{background:var(--soft)}#pick{font-size:19px;text-align:left}#pick .ico{flex-shrink:0}h1{font-size:16px}.experiment{position:relative;align-items:flex-start}.new{padding:8px;position:absolute;right:0;top:11px;min-height:37px}.new span{display:none}.experiment p{font-size:13px}#pick{max-width:calc(100% - 45px)}#board{height:310px}#board text{font-size:11.5px}#board .axis{font-size:12px}.data{padding:10px}th,td{font-size:11.5px;padding:6px 1px}th{width:30%;padding-left:4px}.legend{font-size:12px;gap:9px}.option .sketch{width:45px}aside .choices{grid-template-columns:1fr}.option{min-height:46px;padding:4px 12px}footer.between{display:block}.tools{gap:0}.tools button{min-width:34px}.tag{font-size:10px}}
+</style></head>
+<body>
+<header><div class="wrap between"><div class="brand"><svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#60e3be"/><path d="M8 8v20h21M11.5 21.5L17 16l4 2 7-10" fill="none" stroke="#11364a" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/><g fill="#11364a"><circle cx="12" cy="21" r="2.2"/><circle cx="21" cy="18" r="2.2"/><circle cx="28" cy="8" r="2.2"/></g></svg>Graph Lab<small>S2 SCIENCE</small></div><div class="row" id="utilities"></div></div></header>
+<div class="navbar"><nav class="wrap" id="nav" aria-label="Practice modes"></nav></div>
+<div class="wrap experiment row"><div id="art" aria-hidden="true"></div><div class="expText"><button id="pick" aria-label="Choose investigation" aria-haspopup="dialog"></button><p id="context"></p></div><button class="new" id="new" aria-label="New dataset"></button></div>
+<main class="wrap">
+<section class="card">
+<div class="between graphHead"><h1 id="title"></h1><div class="tools" id="tools"></div></div>
+<svg id="board" role="img" aria-label="Graph paper"></svg>
+<div class="legend" id="legend"></div>
+<div class="data"><div class="between"><h3>Measurements</h3><span class="tag" id="tag"></span></div><div id="table"></div></div>
+</section>
+<aside class="card" id="panel"></aside>
+</main>
+<footer class="wrap between"><span>All measurements are simulated for practice.</span><span>Works offline · No personal data collected</span></footer>
+<div id="live" aria-live="polite"></div><dialog id="dialog"></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),board=$('board'),panel=$('panel'),dlg=$('dialog');
+const glyphs={
+help:'M9 9a3 3 0 1 1 4.8 2.4C12.5 12.3 12 13 12 14m0 3h.01M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0',
+screen:'M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6',down:'m5 9 7 7 7-7',arrow:'M4 12h16m-6-6 6 6-6 6',close:'M6 6l12 12M18 6 6 18',
+undo:'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',reset:'M3 10a9 9 0 1 1 1 7M3 4v6h6',
+dice:'M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2M7 7h.4M16.6 7h.4M12 12h.3M7 17h.4M16.6 17h.4',
+target:'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M17 12a5 5 0 1 1-10 0 5 5 0 0 1 10 0M12 12h.1',
+check:'m5 12 4 4 10-10',bulb:'M9 17h6m-5 4h4M9 17c0-4-4-4-4-8a7 7 0 0 1 14 0c0 4-4 4-4 8',eye:'M2 12Q12-4 22 12 12 28 2 12M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0'
+};
+const icon=k=>`<svg class="ico" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${glyphs[k]}"/></svg>`;
+function art(k){
+const drawings=[
+'<path d="M7 55h12V32h62v23h9" fill="none"/><rect x="25" y="22" width="50" height="20" rx="6" fill="#ffdc94"/><path stroke="#995534" stroke-width="5" d="M34 23v18"/><path stroke="#243653" stroke-width="5" d="M43 23v18M52 23v18"/><path stroke="#d59836" stroke-width="4" d="M67 23v18"/><circle cx="8" cy="55" r="4" fill="#ef8462"/><circle cx="91" cy="55" r="4" fill="#75a5f9"/><path d="M43 14l-3-6m13 5 2-8m7 11 6-5" stroke="#048376"/>',
+'<path d="M24 12v42a10 10 0 0 0 20 0V12M56 12v42a10 10 0 0 0 20 0V12" fill="#fff"/><path d="M24 32q5-3 11 0t9 0v22a10 10 0 0 1-20 0z" fill="#5997f0"/><path d="M56 32q5-3 11 0t9 0v22a10 10 0 0 1-20 0z" fill="#cdedf6"/><path d="M21 12h26m6 0h26M29 39v12m32-12v12"/><path d="M45 48h9m-4-4 4 4-4 4" fill="none"/>',
+'<path d="M27 10h47l-6 7v30H33V17z" fill="#fff"/><path d="M33 27q8-4 16 0t19 0v20H33z" fill="#77d6d1"/><path d="M60 22h8m-6 7h6m-8 7h8"/><rect x="17" y="47" width="66" height="18" rx="4" fill="#8ab3cb"/><rect x="26" y="51" width="29" height="10" rx="1" fill="#edf9ef"/><circle cx="70" cy="56" r="3" fill="#ffcd76"/>',
+'<path d="M12 12h49v9H12zM55 21h13v9H55zM29 12V5m-9 0h18" fill="#9ab5ce"/><path d="M61 34q-11 14 0 14 11 0 0-14" fill="#4aa6ed"/><path d="M37 40v24h47V40M37 53q10-4 22 0t25 0v11H37z" fill="#a2e2ff"/>',
+'<path d="M41 49c0-10-13-12-13-25a22 21 0 0 1 44 0c0 13-13 15-13 25z" fill="#ffda7a"/><path d="M47 49l-6-22 9 6 9-6-6 22M40 54h20m-19 5h18m-14 5h10M20 22H9m71 0h11M24 37l-8 6m60-6 8 6" fill="none"/>'];
+return `<svg viewBox="0 0 100 72" fill="none" stroke="#173b51" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><ellipse cx="50" cy="37" rx="47" ry="34" fill="#d6eee9" stroke="none"/>${drawings[k]}</svg>`}
+
+const modes=['Understand','Plot data','Straight line','Smooth curve','Challenge','Read a graph'];
+const samples=[
+['A','Fixed resistor','Electricity',0,'Change the voltage across a fixed resistor. Measure the current while the temperature stays the same.','Voltage','V','Current','A',[0,1,2,3,4,5,6],[0,.12,.18,.31,.38,.52,.59],1,.1,6,7,3.5,'line',true,'Equal increases in voltage give nearly equal increases in current. At 0 V, no current flows through this resistor.'],
+['B','Vitamin C in juice','Food tests',1,'Add juice to a fixed amount of blue DCPIP solution until it turns colourless. Assume only vitamin C affects the colour.','Vitamin C content','%','Volume of juice needed','mL',[.02,.04,.06,.08,.10],[10.1,4.9,3.5,2.4,2.1],.02,2,5,6,.05,'curve',false,'The volume falls quickly, then more slowly. Juice richer in vitamin C needs fewer mL to turn the same amount of DCPIP colourless.'],
+['C','A beaker on a balance','Measuring mass',2,'Add liquid to a beaker. The balance measures the total mass of the beaker and the liquid together.','Volume of liquid','mL','Total mass','g',[0,10,30,40,60,70],[20,28,45,51,69,75],10,10,8,8,50,'line',false,'Each extra 10 mL adds about the same mass. At 0 mL the balance still measures the empty beaker.'],
+['D','A draining water tank','Measuring volume',3,'A pump removes water from a tank at a steady rate. Measure the volume of water left at different times.','Time','min','Volume left','mL',[0,1,2,3,4,5,6],[70,61,55,45,39,29,23],1,10,6,8,2.5,'line',false,'About the same volume leaves each minute. The tank already contains water when timing begins.'],
+['E','A filament lamp','Electricity',4,'Increase the voltage across a filament lamp. Record the current after the brightness settles at each voltage.','Voltage','V','Current','A',[0,1,2,3,4,5,6],[0,.21,.29,.39,.44,.52,.55],1,.1,6,7,4.5,'curve',true,'The current rises more slowly as the filament gets hotter and its resistance increases. The curve still starts at (0, 0).'],
+['F','Liquid only','Measuring mass',2,'Set the balance to zero with an empty cup on it. Add liquid and measure the mass of the liquid alone.','Volume of liquid','mL','Mass of liquid','g',[0,10,20,30,40,60,70],[0,9,15,25,31,49,55],10,10,8,7,50,'line',true,'The reading rises by about the same amount per 10 mL. The empty cup was zeroed, so no liquid means 0 g.'],
+['G','Filling a measuring cylinder','Measuring volume',3,'Collect water from a tap in an empty measuring cylinder. Record the volume collected as time passes.','Time','s','Volume collected','mL',[0,2,4,6,8,10,12],[0,11,19,31,39,51,59],2,10,6,7,7,'line',true,'The tap delivers about the same volume each second. Timing starts with an empty cylinder.'],
+['H','Diluting a vitamin C drink','Food tests',1,'Add water to the same amount of vitamin C each time. Measure the vitamin C content at different final volumes.','Final volume','mL','Vitamin C content','%',[20,40,60,80,100],[.102,.048,.035,.024,.021],20,.02,5,6,50,'curve',false,'The same vitamin C is spread through more liquid. The percentage drops quickly at first and then levels out.']
+];
+const last=a=>a[a.length-1], clamp=(v,l,h)=>Math.max(l,Math.min(h,v)),round=v=>+v.toFixed(6),copy=x=>JSON.parse(JSON.stringify(x)),pick=a=>a[Math.floor(Math.random()*a.length)];
+function make(i,fresh=false){
+let [id,name,topic,pic,context,xn,xu,yn,yu,x,y,dx,dy,nx,ny,q,kind,zero,why]=samples[i];
+let a=[.1,.2,.8,8,.25,.8,5,2][i],b=i===2?20:i===3?70:0;
+if(fresh){
+a=pick([[.08,.09,.1,.11],[.17,.19,.21,.22],[.7,.75,.8],[7,8,9],[.21,.23,.25,.26],[.75,.8,.85],[4,4.5,5],[1.7,1.8,2.1,2.2]][i]);
+if(i===2)b=pick([16,18,20,22]);if(i===3)b=pick([68,72,76]);
+}
+const ref=u=>i===1||i===7?a/u:i===4?a*(Math.sqrt(u+.05)-Math.sqrt(.05)):b+(i===3?-1:1)*a*u;
+if(fresh){
+const offset=pick([1,-1]);
+y=x.map((v,j)=>{let unit=i===7?.001:i===1?.1:i===0||i===4?.01:1;
+return v===0?ref(0):round(Math.round((ref(v)+unit*pick([.8,1.2,1.6])*(j%2?1:-1)*offset)/unit)*unit)});
+}
+return {id,name,topic,pic,context,xn,xu,yn,yu,x,y,dx,dy,nx,ny,q,kind,zero,why,ref,i,fresh,lo:x[0],hi:last(x),title:yn+' against '+xn.toLowerCase().replace('vitamin c','vitamin C')};
+}
+const fmt=(v,u,axis=false)=>u==='%'?(axis&&v===0?'0':v.toFixed(axis?2:d.i===7?3:2)):u==='A'?v.toFixed(axis?1:2):u==='mL'&&d.i===1&&!axis?v.toFixed(1):String(round(v));
+const label=(n,u)=>n+' ('+u+')',fx=v=>fmt(v,d.xu),fy=v=>fmt(v,d.yu),pairs=()=>d.x.map((v,i)=>[v,d.y[i]]);
+let d=make(0),mode=0,s,historyList=[],completed=null,G,drag=null,cursor=null;
+const scaleX=()=>s.sx*d.nx,scaleY=()=>s.sy*d.ny;
+function start(m){
+mode=m;drag=null;cursor=null;historyList=[];
+s={stage:['learn','plot','fit','fit','axes','read'][m],choice:'join',tried:false,pts:[],bad:null,sx:d.dx,sy:d.dy,axes:{},form:null,handles:[],pin:false,checked:false,ok:false,ref:false,gaps:false,msg:null,guess:'',readX:null,done:false,question:d.q};
+if(m===0){s.original=d.y.slice();s.wasRepeat=d.repeated||false}
+if(m===2||m===3)setupFit(d.kind,m===2&&d.zero);
+if(m===5){if(completed){Object.assign(s,copy(completed));s.stage='read'}else s.stage='need'}
+render()
+}
+function remember(){if(s.stage==="learn")s.readings=d.y.slice();historyList.push(copy(s));if(historyList.length>100)historyList.shift()}
+function message(title,txt,type=''){s.msg={title,txt,type}}
+function repeat(){
+remember();
+s.previous=d.y.slice();
+let unit=d.i===7?.001:d.i===1?.1:d.i===0||d.i===4?.01:1;
+s.repeat=(s.repeat||0)+1;
+d.y=d.x.map((x,j)=>{
+let a=d.ref(x),sign=(j%2?1:-1)*(s.repeat%2?-1:1);
+return x===0?a:round(unit*Math.round(a/unit+sign*pick([.85,1.25,1.55])))
+});
+d.repeated=true;completed=null;
+message('Same experiment, new readings','The grey crosses show the last trial. Small reading differences move the corners of a joined line. Does the overall shape change?');
+render()
+}
+function newData(i,fresh,m=mode){d=make(i,fresh);completed=null;
+if((m===2||m===3))m=d.kind==='line'?2:3;
+start(m)}
+function go(m){
+if(m===2&&d.kind!=='line')return newData(0,false,2);
+if(m===3&&d.kind!=='curve')return newData(1,false,3);
+if(m===4&&mode!==4)return newData(pick([3,4,5,6,7]),true,4);
+if(m===5&&s.stage==='fit'&&s.ok)saveFit();
+if(m!==mode)start(m)
+}
+function randomSet(){
+let options=samples.map((_,i)=>i).filter(i=>i!==d.i&&(mode!==2||samples[i][16]==='line')&&(mode!==3||samples[i][16]==='curve'));
+newData(pick(options),true)
+}
+function setupFit(form,pin=false){
+s.stage='fit';s.form=form;s.pin=pin;s.ref=false;s.ok=false;s.checked=false;s.gaps=false;s.msg=null;s.moves=0;
+let ts=form==='line'?[0,1]:d.lo>0?[0,.14,.37,.66,1]:[0,.15,.4,.7,1];
+s.handles=ts.map((t,j)=>[d.lo+t*(d.hi-d.lo),j===0&&pin?0:scaleY()*(form==='line'?.37+.18*t:.5)]);
+}
+function saveFit(){completed=copy({handles:s.handles,form:s.form,pin:s.pin,sx:s.sx,sy:s.sy,pts:s.pts})}
+function clearFitCheck(){s.msg=null;s.ok=false;s.ref=false;s.gaps=false;s.checked=false}
+// Local cubic interpolation keeps each interval between its two handles.
+function at(x,h=s.handles){
+let n=h.length,delta=j=>h[j+1][0]-h[j][0],a=j=>(h[j+1][1]-h[j][1])/delta(j);
+if(n===2)return h[0][1]+(x-h[0][0])*a(0);
+function slope(j){
+if(j===0||j===n-1){
+let i=j===0?0:n-2,k=j===0?1:n-3;
+let r=a(i)+delta(i)*(a(i)-a(k))/(delta(i)+delta(k));
+return r*a(i)<=0?0:Math.sign(r)*Math.min(Math.abs(r),3*Math.abs(a(i)))}
+let l=a(j-1),r=a(j);if(l*r<=0)return 0;
+let u=2*delta(j)+delta(j-1),v=delta(j)+2*delta(j-1);return (u+v)/(u/l+v/r)
+}
+let j=0;while(j<n-2&&x>h[j+1][0])j++;
+let t=clamp((x-h[j][0])/delta(j),0,1),u=1-t;
+return (1+2*t)*u*u*h[j][1]+(1+2*u)*t*t*h[j+1][1]+delta(j)*t*u*(u*slope(j)-t*slope(j+1))
+}
+function example(x){
+if(s.choice===d.kind)return d.ref(x);
+let t=(x-d.lo)/(d.hi-d.lo);
+if(s.choice==='curve')return d.ref(x)+.15*scaleY()*Math.sin(Math.PI*t);
+if(d.lo>0)return (.62-.56*t)*scaleY();
+return t*d.ref(d.hi)*1.13
+}
+function assess(){
+if(!s.moves){message('Make your own fit','Move a round handle first. You can drag it up or down.','warn');return}
+s.checked=true;s.gaps=true;
+const n=d.x.length,Y=scaleY(),ys=s.handles.map(h=>h[1]),dir=Math.sign(last(d.y)-d.y[0]);
+const diff=d.x.map((x,j)=>(d.y[j]-at(x))/Y),abs=diff.map(Math.abs),avg=a=>a.reduce((p,c)=>p+c,0)/a.length;
+let bends=ys.slice(1).map((v,i)=>dir*(v-ys[i])/(s.handles[i+1][0]-s.handles[i][0]));
+let errors=Array.from({length:81},(_,j)=>{let x=d.lo+(d.hi-d.lo)*j/80;return Math.abs(at(x)-d.ref(x))/Y});
+let j=abs.indexOf(Math.max(...abs)),near=fx(d.x[j])+' '+d.xu;
+const warn=(t,b)=>message(t,b,'warn');
+if(d.zero&&Math.abs(ys[0])>Y*.00001)return warn('Check the origin',d.why+' Use the origin lock to place the first handle exactly.');
+if(!d.zero&&d.lo===0&&ys[0]<Y*.025)return warn('Check the starting value',d.why+' Lift the left handle to match the starting reading.');
+if(bends.some(v=>v<0))return warn('Check the direction','Read from left to right. The values '+(dir>0?'increase':'decrease')+' throughout. Look for a section going the other way.');
+if(s.form==='curve'){
+let k=bends.findIndex((v,i)=>i>0&&v>bends[i-1]*1.35+Y/(d.hi-d.lo)*.075);
+if(k>=0||bends[0]<1.4*last(bends))return warn('Look at how the steepness changes','The change is fastest on the left. Make the curve steep at first and let it flatten gradually towards the right.');
+}
+if(avg(abs)>.043||Math.max(...abs)>.082||Math.max(...errors)>.087||avg(errors)>.038)
+return warn('Look near '+near,'Your fit is '+(diff[j]>0?'below':'above')+' the reading here. Move the nearest handle '+(diff[j]>0?'up':'down')+' and compare all the gaps. Avoid chasing just one cross.');
+if(Math.abs(avg(diff))>.021||(diff.every(v=>v>=-.003)||diff.every(v=>v<=.003))&&avg(abs)>.011)
+return warn('Balance the gaps','Your fit runs a little too '+(avg(diff)>0?'low. Lift':'high. Lower')+' it slightly. Aim for small gaps on both sides. The counts need not be equal.');
+s.ok=true;saveFit();
+message('A good fit','The gaps are small and the trend is clear. '+d.why,'good')
+}
+function checkPoint(x,y){
+if(s.pts.length===d.x.length)return;
+remember();let i=s.pts.length,dx=(x-d.x[i])/s.sx,dy=(y-d.y[i])/s.sy;
+s.bad=null;s.msg=null;
+if(Math.abs(dx)>.050001||Math.abs(dy)>.050001){
+s.bad=[x,y];let horiz=Math.abs(dx)>.050001;
+message('Check the '+(horiz?'horizontal':'vertical')+' axis',(horiz?(dx>0?'Move left. ':'Move right. '):(dy>0?'Move down. ':'Move up. '))+'One small division is '+round((horiz?s.sx:s.sy)/10)+' '+(horiz?d.xu:d.yu)+'. Count from the nearest numbered line and try again.','warn')
+}else{
+s.pts.push([d.x[i],d.y[i]]);
+if(s.pts.length===d.x.length)message('All points plotted','Each cross is within half a small division. Now look at the whole pattern.','good');
+}
+render()
+}
+const types=['join','line','curve'],names=['Join the points','Straight line','Smooth curve'];
+function choose(v){
+remember();s.choice=v;s.tried=true;
+if(s.stage==='shape'){
+if(v===d.kind){setupFit(v);return render()}
+message('Look again',v==='join'?'Joining every reading copies small measurement differences. Which single shape shows the pattern?':d.kind==='curve'?'Compare the changes near the start and end. Do they stay about the same?':'Compare equal steps along the horizontal axis. The changes stay nearly the same.','warn')
+}else{
+let ok=v===d.kind;
+message(ok?'That fits the trend':v==='join'?'Notice the corners':'Look at the gaps',ok?d.why:v==='join'?'The line follows every small measurement difference. Try a single shape that shows the overall pattern.':v==='line'?'The crosses sit above the line in one region and below it in another. Look for a change in steepness.':'This bend misses the middle readings. Compare the changes for equal steps along the horizontal axis.',ok?'good':'warn')
+}
+render()
+}
+const units=['A','V','g','mL','%','s','min','°C'];
+function scaleLists(k){
+let step=k==='x'?d.dx:d.dy;
+let options=[.5,1,1.25,2].map(m=>[0,round(m*step),round(2*m*step),round(3*m*step)]);
+options.push([0,step,round(2*step),round(4*step)]);
+return options.sort((a,b)=>a[1]-b[1]||b[3]-a[3])
+}
+function checkAxes(){
+remember();let f=s.axes;
+let err=(a,b)=>{message(a,b,'warn');render()};
+for(let k of ['x','y']){
+let n=k==='x'?'Horizontal':'Vertical',values=scaleLists(k)[f[k+'s']];
+if(!f[k+'n']||!f[k+'u']||!values)return err('Complete both axes','Choose a quantity, a unit and the first four numbered marks for each axis.');
+if(f[k+'n']!==d[k+'n'])return err(n+' quantity',k==='x'?'Which quantity did you change or choose first? Put it along the bottom.':'Which result did you measure in response? Put it on the left.');
+if(f[k+'u']!==d[k+'u'])return err(n+' unit','Check the unit beside '+f[k+'n'].toLowerCase()+' in the measurements table.');
+let step=values[1],max=step*d['n'+k],need=Math.max(...d[k]);
+if(Math.abs(values[3]-3*step)>1e-6)return err(n+' scale','The last jump is larger than the others. Equal spaces need equal changes in value.');
+if(max+1e-6<need)return err(n+' scale','Your scale ends at '+round(max)+' '+d[k+'u']+'. Some readings would fall outside the grid.');
+if(need/max<.55)return err(n+' scale','Most of the grid would be empty. Choose smaller steps so the data fill more of the graph.');
+}
+for(let k of ['x','y'])s['s'+k]=scaleLists(k)[f[k+'s']][1];
+s.stage='plot';message('Axes ready','Your title now shows the vertical quantity against the horizontal quantity. Check the value of each small division.','good');render()
+}
+function readCheck(){
+let y=Number(s.guess),x=s.readX;
+if(x===null||s.guess.trim()===''||!isFinite(y)){message('Two steps','Place the guide on the graph, then type your estimate.','warn');return render()}
+remember();s.readTried=true;
+if(Math.abs(x-s.question)>s.sx*.051)message('Start on the horizontal axis','Move the dashed guide '+(x>s.question?'left':'right')+' until it starts at '+fx(s.question)+' '+d.xu+'.','warn');
+else if(y<0||Math.abs(y-at(s.question))>s.sy*.101)message('Follow the guide across','Your estimate is too '+(y>at(s.question)?'high':'low')+'. Each small vertical division is '+round(s.sy/10)+' '+d.yu+'. Count again from the nearest label.','warn');
+else{s.done=true;s.readX=s.question;message('Good reading','Your graph gives about '+readValue()+' '+d.yu+'. A slightly different good fit can give a different estimate.','good')}
+render()
+}
+function readValue(){return round(Math.round(at(s.question)/(s.sy/10))*s.sy/10)}
+
+function draw(){
+let W=board.clientWidth,H=board.clientHeight,small=W<490,L=small?55:79,R=W-(small?19:32),T=small?17:23,B=H-(small?49:65);
+let X=x=>L+x/scaleX()*(R-L),Y=y=>B-y/scaleY()*(B-T);
+G={W,H,L,R,T,B,X,Y,x:v=>(v-L)/(R-L)*scaleX(),y:v=>(B-v)/(B-T)*scaleY()};
+let a=[],legend=[],V=s.stage,axes=V==='axes',plot=V==='plot',learn=V==='learn',read=V==='read',fit=V==='fit',has=fit||read;
+board.setAttribute('viewBox',`0 0 ${W} ${H}`);
+board.setAttribute('aria-label',(axes?'Choose axes':d.title)+'. '+(plot?'Tap to plot the selected reading.':fit?'Drag a round handle vertically to adjust the fit.':read?'Move a vertical guide to the requested value.':'Study the pattern of crosses.'));
+board.classList.toggle('interact',fit||plot||read);
+let text=(x,y,z,anchor='middle',extra='')=>a.push(`<text x="${x}" y="${y}" text-anchor="${anchor}" ${extra}>${z}</text>`),
+line=(x,y,u,v,c,w=1,ext='')=>a.push(`<path d="M${x} ${y}L${u} ${v}" stroke="${c}" stroke-width="${w}" ${ext}/>`),
+dot=(x,y,r,c,b='none',w=1)=>a.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${b}" stroke-width="${w}"/>`),
+path=(points,c,w=3,ext='')=>a.push(`<polyline points="${points.map(([x,y])=>X(x)+','+Y(y)).join(' ')}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" ${ext}/>`),
+curve=(fn,...args)=>path(Array.from({length:201},(_,i)=>{let x=d.lo+i*(d.hi-d.lo)/200;return [x,fn(x)]}),...args),
+cross=(u,v,c='#205cc5')=>{let x=X(u),y=Y(v),r=small?4:5.7;
+a.push(`<path d="M${x-r} ${y-r}l${2*r} ${2*r}m0 ${-2*r}l${-2*r} ${2*r}" fill="none" stroke="white" stroke-width="5" stroke-linecap="round"/><path d="M${x-r} ${y-r}l${2*r} ${2*r}m0 ${-2*r}l${-2*r} ${2*r}" fill="none" stroke="${c}" stroke-width="${small?2.2:2.8}" stroke-linecap="round"/>`)};
+let tick=(n,k)=>{let step=s['s'+k],unit=d[k+'u'];if(!n)return 0;
+let digits=String(round(step)).split('.')[1]?.length||0;
+return round(step*n).toFixed(Math.max(digits,unit==='%'?2:0))};
+for(let k of ['x','y']){
+let hor=k==='x',n=d['n'+k],step=s['s'+k];
+for(let i=0;i<=n*10;i++){
+let major=i%10===0,mid=i%5===0,z=i*step/10,xx=X(z),yy=Y(z),c=major?'#a4bbc9':mid?'#c8d9e2':'#dfeaf0',w=major?1.15:.8;
+if(hor)line(xx,T,xx,B,c,w);else line(L,yy,R,yy,c,w);
+if(major){
+let j=i/10,vals=axes&&scaleLists(k)[s.axes[k+'s']],value=axes?(vals&&j<4?vals[j]:j===0?'0':''):tick(j,k);
+if(hor){line(xx,B,xx,B+5,'#203f56',1.4);text(xx,B+(small?18:23),value)}
+else{line(L-5,yy,L,yy,'#203f56',1.4);text(L-(small?7:10),yy+4,value,'end')}
+}
+}
+let t=axes?(s.axes[k+'n']|| (hor?'Horizontal axis':'Vertical axis'))+' ('+(s.axes[k+'u']||'?')+')':label(d[k+'n'],d[k+'u']);
+if(hor)text((R+L)/2,H-(small?9:12),t,'middle','class="axis"');
+else text(0,0,t,'middle',`class="axis" transform="translate(${small?13:21} ${(T+B)/2}) rotate(-90)"`)
+}
+line(L,T,L,B,'#213e53',1.9);line(L,B,R,B,'#213e53',1.9);
+let dash='stroke-dasharray="6 5"',orange='#e37426',teal='#008470',purple='#9646bb';
+let key=(name,c,dashed=false)=>legend.push(`<span><i style="border-color:${c};border-top-style:${dashed?'dashed':'solid'}"></i>${name}</span>`);
+if(!axes)legend.push('<span><b>×</b> Measurements</span>');
+if(learn){
+if(s.previous){
+let old=d.x.map((x,i)=>[x,s.previous[i]]);
+if(s.choice==='join')path(old,'#8c9eaf',2,dash);
+old.forEach(([x,y])=>cross(x,y,'#92a2ac'));
+legend.push('<span><b style="color:#8598a5">×</b> Previous trial</span>');
+}
+if(s.choice==='join')path(pairs(),orange);else curve(example,orange);
+key(s.choice==='join'?'Joined points':s.choice==='line'?'Straight line':'Smooth curve',orange)
+}
+if(has){curve(x=>at(x),teal,3.2);key('Your fit',teal)}
+if(fit&&s.gaps||learn&&s.tried&&s.choice!=='join'&&s.gaps){
+pairs().forEach(([x,y])=>{let v=learn?example(x):at(x);line(X(x),Y(y),X(x),Y(v),'#bc557b',4,'opacity=".8"')});key('Gaps','#bc557b')
+}
+if(fit&&s.ref){curve(d.ref,purple,2.6,dash);key('One possible fit',purple,true)}
+if(read)legend.push('<span class="plotcue">Find the reading at '+fx(s.question)+' '+d.xu+'</span>');
+if(read&&s.readX!==null){
+let u=s.readX,v=at(u);path([[u,0],[u,v],[0,v]],purple,2.3,dash);dot(X(u),Y(v),5,'white',purple,2);key('Reading guide',purple,true)
+}
+if(plot&&s.bad)cross(...s.bad,'#c2541c');
+if(fit)s.handles.forEach(([x,y],i)=>{
+let l=i===0&&s.pin;dot(X(x),Y(y),l?10:12,'#fff',teal,2.5);if(!l)dot(X(x),Y(y),5,teal);
+});
+if(!axes)(plot?s.pts:pairs()).forEach(([x,y])=>cross(x,y));
+if(plot&&cursor&&s.pts.length<d.x.length){
+let [u,v]=cursor,x=X(u),y=Y(v);line(x,T,x,B,'#326d9a',1.4,dash);line(L,y,R,y,'#326d9a',1.4,dash);
+dot(x,y,4,'white','#276795',2);
+let val=round(u)+' , '+round(v),width=Math.max(80,val.length*8+20),cx=clamp(x,L+width/2,R-width/2),cy=y<T+46?y+39:y-31;
+a.push(`<rect x="${cx-width/2}" y="${cy-18}" width="${width}" height="27" rx="7" fill="#173e56"/>`);
+text(cx,cy+1,val,'middle','class="guide"')
+}
+if(plot){
+let i=s.pts.length;
+legend.push('<span class="plotcue">'+(i===d.x.length?'All crosses placed':(s.bad?s.msg.txt.split('.')[0]+' · ':'')+'Plot '+fx(d.x[i])+' '+d.xu+', '+fy(d.y[i])+' '+d.yu)+'</span>');
+}
+if(axes)legend.push(`<span>${d.nx} large intervals across · ${d.ny} up · 10 divisions each</span>`);
+board.innerHTML=a.join('');$('legend').innerHTML=legend.join('');
+}
+function pos(e){
+let r=board.getBoundingClientRect();
+return [e.clientX-r.left,e.clientY-r.top]
+}
+function coord(e){
+let [x,y]=pos(e),snap=(v,m,step)=>round(clamp(Math.round(v/step*20)*step/20,0,m));
+return [snap(G.x(x),scaleX(),s.sx),snap(G.y(y),scaleY(),s.sy)]
+}
+function move(e){
+if(s.stage==='plot'){cursor=coord(e)}
+if(s.stage==='fit'){
+let [x,y]=pos(e);
+s.handles[drag.i][1]=clamp(G.y(y-drag.offset),0,scaleY());s.moves=drag.moves+1;
+clearFitCheck()
+}
+if(s.stage==='read'){s.readX=clamp(coord(e)[0],d.lo,d.hi);s.done=false;s.msg=null;s.readTried=false}
+draw()
+}
+board.onpointerdown=e=>{
+if(drag||!e.isPrimary||e.button!==0||!['read','fit','plot'].includes(s.stage)||s.stage==='plot'&&s.pts.length===d.x.length)return;
+let [x,y]=pos(e),{L,R,T,B,X,Y}=G;
+if(x<L-17||x>R+17||y<T-17||y>B+17)return;
+let i=0,offset=0;
+if(s.stage==='fit'){
+let distances=s.handles.map(([u,v],j)=>j===0&&s.pin?Infinity:Math.hypot(x-X(u),y-Y(v)));
+i=distances.indexOf(Math.min(...distances));if(distances[i]>38)return;
+offset=y-Y(s.handles[i][1])
+}
+e.preventDefault();drag={id:e.pointerId,i,offset,moves:s.moves,before:copy(s)};board.setPointerCapture(e.pointerId);
+if(s.stage!=='fit')move(e)
+};
+board.onpointermove=e=>{if(drag&&drag.id===e.pointerId)move(e);else if(!drag&&s.stage==='plot'&&e.pointerType==='mouse'){cursor=coord(e);draw()}};
+board.onpointerleave=()=>{if(!drag&&cursor){cursor=null;draw()}};
+board.onpointercancel=e=>{if(drag){s=drag.before;drag=null;cursor=null;render()}};
+board.onpointerup=e=>{
+if(!drag||drag.id!==e.pointerId)return;
+let old=drag.before;move(e);drag=null;cursor=null;
+if(s.stage==='plot')return checkPoint(...coord(e));
+if(s.stage==='fit'&&JSON.stringify(old.handles)===JSON.stringify(s.handles))s=old;
+else historyList.push(old);
+render()
+};
+function diagram(j){
+return `<svg class="sketch" viewBox="0 0 60 40" aria-hidden="true"><path d="${['M5 33L17 19 29 23 41 9 54 5','M5 33L54 5','M5 33Q10 6 54 5'][j]}" stroke="#db7326" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>${[[5,33],[17,19],[29,23],[41,9],[54,5]].map(([x,y],i)=>`<circle cx="${x}" cy="${j===2?[33,15,7,9,4][i]:y}" r="3.2" fill="#215ac7" stroke="white" stroke-width="1.1"/>`).join('')}</svg>`
+}
+const btn=(action,name,style='primary',disabled=false)=>`<button data-act="${action}" class="full ${style}" ${disabled?'disabled':''}>${name}</button>`;
+const info=(t,b,type='')=>`<div class="note ${type}"><strong>${icon(type==='good'?'check':'bulb')}${t}</strong>${b}</div>`;
+const head=(tag,title,body)=>`<div class="eyebrow">${icon('target')}${tag}</div><h2>${title}</h2>${body?'<p>'+body+'</p>':''}`;
+function controls(){
+let tip=s.msg?info(s.msg.title,s.msg.txt,s.msg.type):'',n=d.x.length,i=s.pts.length,V=s.stage,u='',task=mode===4;
+let opts=`<div class="stack choices">${names.map((name,i)=>`<button class="option ${s.choice===types[i]?'chosen':''}" aria-pressed="${s.choice===types[i]}" data-act="${types[i]}">${diagram(i)}${name}<span class="radio"></span></button>`).join('')}</div>`;
+let checked=(action,txt,on)=>`<label class="check"><input type="checkbox" data-action="${action}" ${on?'checked':''}>${txt}</label>`;
+if(V==='learn'){
+u=head('Compare the shapes','Which line fits best?','Try each shape on the same graph. Look at where the crosses sit relative to the line.')+opts;
+u+=tip||info('Look closely','Joining every cross copies small differences in the readings. Repeat the measurements and watch what happens to the corners.');
+if(s.choice!=='join')u+=checked('gaps','Show gaps to the line',s.gaps);
+u+=btn('repeat',icon('reset')+'Repeat measurements','secondary');
+u+=btn('plot','Plot the data '+icon('arrow'));
+if(s.tried&&s.choice===d.kind)u+=btn('contrast',d.i===0?'Compare with a filament lamp':d.i===2?'Zero the empty beaker':'Try a different pattern','secondary')
+}
+if(V==='axes'){
+u=head('Challenge · 1 of 4','Set up your axes','Use the table. Choose the first four labels for equally spaced grid lines.');
+for(let k of ['x','y']){
+let sel=(key,items,label,ph)=>`<select aria-label="${label}" data-key="${key}"><option value="">${ph}</option>${items.map(([v,t])=>`<option value="${v}" ${s.axes[key]===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
+let axis=k==='x'?'Horizontal':'Vertical';
+u+=`<fieldset><legend>${axis} axis (${k})</legend><div class="lineup">${sel(k+'n',[d.xn,d.yn].sort().map(x=>[x,x]),axis+' quantity','Quantity')}${sel(k+'u',units.map(x=>[x,x]),axis+' unit','Unit')}</div><div class="tickrow">${sel(k+'s',scaleLists(k).map((a,j)=>[j,a.join('  ·  ')+'  …']),axis+' scale','Choose scale')}</div></fieldset>`
+}
+u+=tip+btn('axes','Check axes');if(d.i!==2||d.fresh)u+=btn('worksheetC','Use worksheet C','secondary')
+}
+if(V==='plot'){
+u=head(task?'Challenge · 2 of 4':'Plot data',i===n?'Ready to draw':'Place cross '+(i+1)+' of '+n,i===n?'':'Follow the highlighted column. Press and slide on the grid, then release to place a cross.');
+if(i<n)u+=`<div class="target"><span class="small">${d.xn} · ${d.yn}</span><b>${fx(d.x[i])} ${d.xu} &nbsp;,&nbsp; ${fy(d.y[i])} ${d.yu}</b><progress max="${n}" value="${i}"></progress></div>`;
+u+=tip||(i?info('Accurate plotting',i+' of '+n+' plotted. Move to the next highlighted column.','good'):info('Count small divisions','Each large interval has ten divisions. Move across first, then up.'));
+if(i===n)u+=btn('toFit',task?'Choose a shape '+icon('arrow'):'Draw the best fit '+icon('arrow'));
+if(i<n)u+=`<div class="stat"><span>1 small division</span><strong>→ ${round(s.sx/10)} ${d.xu} &nbsp; ↑ ${round(s.sy/10)} ${d.yu}</strong></div>`;
+}
+if(V==='shape')u=head('Challenge · 3 of 4','Choose a shape','Compare the changes in the readings. Which shape shows the overall trend?')+opts+tip;
+if(V==='fit'){
+let line=s.form==='line';
+u=head(task?'Challenge · 3 of 4':line?'Straight line':'Smooth curve',line?'Position your ruler':'Shape your curve',line?'Drag the round handles up or down. Keep the line close to the crosses over the full range.':'Move the round handles up or down. Make one smooth bend that follows the pattern of the crosses.');
+if(d.lo===0)u+=checked('pin','Lock the start at (0, 0)',s.pin);
+if(!task&&d.zero&&d.lo===0&&s.pin)u+='<p class="small">The origin is fixed. Move the other handle'+(line?'':'s')+' to adjust the fit.</p>';
+if(s.checked){
+let diff=d.x.map((x,j)=>d.y[j]-at(x)),f=v=>v>scaleY()*.005;
+u+=`<div class="stat"><span><b>${diff.filter(f).length}</b> above</span><span><b>${diff.filter(x=>!f(Math.abs(x))).length}</b> on</span><span><b>${diff.filter(x=>f(-x)).length}</b> below</span></div>`;
+}
+u+=tip||info('Think about the pattern',line?'Aim for small gaps on both sides. The line can miss individual measurements.':'Compare how steep the graph is at the start and at the end. Avoid a bump at each reading.');
+u+=s.ok?btn('toRead','Read your graph '+icon('arrow')):btn('fit','Check my fit');
+if(s.checked)u+=checked('gaps','Show gaps',s.gaps)+btn('reference',icon('eye')+(s.ref?'Hide example':'Compare with an example'),'secondary');
+u+=`<details><summary>Fine adjustment</summary><p class="small">Select a handle and move it by half a small division.</p><select id="handle" aria-label="Handle">${s.handles.map((p,j)=>s.pin&&!j?'':`<option value="${j}">Handle ${j+1} from the left</option>`).join('')}</select><div class="pair" style="margin-top:8px"><button data-act="down">↓ Down</button><button data-act="up">↑ Up</button></div></details>`
+}
+if(V==='need')u=head('Read a graph','Start with your fit','Draw and check a fit for this investigation first. Then you can use it to estimate a missing reading.')+btn('practice',d.kind==='curve'?'Draw a smooth curve':'Draw a straight line');
+if(V==='read'){
+u=head(task?'Challenge · 4 of 4':'Read a graph','Estimate a value','At <b>'+fx(s.question)+' '+d.xu+'</b>, what is the '+d.yn.toLowerCase().replace('vitamin c','vitamin C')+'?');
+u+=`<p>Tap or slide along the graph. Follow the dashed guide up to your fit, then across to the vertical axis.</p><label for="guess">Your estimate (${d.yu})</label><input id="guess" type="number" step="any" inputmode="decimal" placeholder="Enter a value" value="${s.guess}">`;
+u+=tip+(s.done?btn('lab','Test your prediction '+icon('arrow'))+btn('nextQ','Try another reading','secondary')+btn('another',task?'New challenge':'New investigation','secondary'):btn('read','Check my reading'));
+if(s.readTried&&!s.done)u+=btn('readExample','Show this reading','secondary');
+u+=btn('editFit','Adjust my fit','')
+}
+panel.innerHTML=u;$('live').textContent=s.msg?s.msg.title+'. '+s.msg.txt:panel.querySelector('h2').textContent
+}
+
+function render(){
+$('nav').innerHTML=modes.map((t,i)=>`<button class="${i===mode?'active':''}" data-mode="${i}" ${i===mode?'aria-current="step"':''}><b>${i+1}</b>${t}</button>`).join('');
+$('art').innerHTML=art(d.pic);
+$('pick').innerHTML=d.name+icon('down');$('context').textContent=d.context;
+$('title').textContent=s.stage==='axes'?'Set up your graph':d.title;
+$('tools').innerHTML=`<button id="undo" aria-label="Undo" ${historyList.length?'':'disabled'}>${icon('undo')}<span>Undo</span></button><button id="reset" aria-label="Reset">${icon('reset')}<span>Reset</span></button>`;
+$('undo').onclick=undo;$('reset').onclick=()=>{if(mode===0&&s.original){d.y=s.original.slice();d.repeated=s.wasRepeat;}start(mode)};
+$('tag').textContent=(s.repeat||d.repeated)?'Repeat trial':d.fresh?'New dataset':d.i<3?'Worksheet '+d.id:'Practice '+d.id;
+$('table').innerHTML='<table aria-label="Experimental readings">'+['x','y'].map(k=>`<tr><th scope="row">${label(d[k+'n'],d[k+'u'])}</th>${d[k].map((v,j)=>`<td class="${s.stage==='plot'?j===s.pts.length?'now':j<s.pts.length?'past':'':''}">${k==='x'?fx(v):fy(v)}</td>`).join('')}</tr>`).join('')+'</table>';
+controls();draw()
+}
+function undo(){if(historyList.length){s=historyList.pop();if(s.readings){d.y=s.readings.slice();d.repeated=s.wasRepeat||!!s.repeat;}cursor=null;render()}}
+function testReading(){
+let u=s.question,v=d.ref(u),value=round(Math.round(v/(d.dy/10))*d.dy/10);
+let f=clamp(value/(d.ny*d.dy),0,1);
+let scene='',science='';
+if(d.pic===0||d.pic===4){
+let ticks='',needle=(x,r)=>[180+r*Math.sin((x-.5)*1.75),184-r*Math.cos((x-.5)*1.75)];
+for(let j=0;j<=35;j++){
+let [x,y]=needle(j/35,130),[a,b]=needle(j/35,j%5?123:117),[c,e]=needle(j/35,147);
+ticks+='<path d="M'+x+' '+y+'L'+a+' '+b+'" stroke-width="'+(j%5?1:2)+'"/>';
+if(!(j%5))ticks+='<text x="'+c+'" y="'+(e+4)+'">'+(j/50).toFixed(1)+'</text>'
+}
+
+scene='<rect x="16" y="9" width="328" height="197" rx="18" fill="#28465a"/><rect x="26" y="18" width="308" height="178" rx="12" fill="#fffef6"/>'+ticks+'<text x="63" y="161" style="font-size:22px;font-weight:bold">A</text><g transform="rotate('+((f-.5)*100.2676)+' 180 184)"><path d="M180 184V56" stroke="#c44330" stroke-width="3.5"><animateTransform attributeName="transform" type="rotate" from="'+(-f*100.2676)+' 180 184" to="0 180 184" dur="1s"/></path></g><circle cx="180" cy="184" r="8" fill="#334e61"/>';
+science=d.i===0?'With the resistor at the same temperature, doubling the voltage doubles the current.':'A hotter filament has a higher resistance. Its current rises more slowly as voltage increases.'
+}else if(d.i===1){
+scene='<path d="M149 73v97a31 31 0 0 0 62 0V73M141 73h78" fill="#fff" stroke-width="3"/><path d="M151 121q29 7 58 0v49a29 29 0 0 1-58 0z" stroke="none" fill="#e2f4fa"><animate attributeName="fill" values="#2c64da;#618cee;#e2f4fa" dur="1.6s"/></path><path d="M167 0h26v19l-9 16h-8l-9-16z" fill="#ffc463"/><path d="M180 39q-14 21 0 21t0-21" fill="#ffbd4e" opacity="0"><animate attributeName="opacity" values="1;1;0" dur=".5s" repeatCount="3"/><animateTransform attributeName="transform" type="translate" values="0 0;0 79" dur=".5s" repeatCount="3"/></path><path d="M65 133h50m-8-6 8 6-8 6" fill="none"/><text x="86" y="120">Blue</text><text x="283" y="120">Colourless</text><path d="M245 133h50m-8-6 8 6-8 6" fill="none"/>';
+science='At the end point, the blue colour disappears. More vitamin C per mL means less juice is needed for the same amount of DCPIP.'
+}else{
+let h=105*(d.pic===2||d.i===7?u/(d.nx*d.dx):f),startH=d.i===3?105*d.y[0]/(d.ny*d.dy):0;
+scene='<path d="M113 22h134l-10 12v121H123V34z" fill="white" stroke-width="3"/><rect x="125" y="'+(153-h)+'" width="110" height="'+h+'" fill="#7ccfe1" stroke="none"><animate attributeName="height" from="'+startH+'" to="'+h+'" dur="1s"/><animate attributeName="y" from="'+(153-startH)+'" to="'+(153-h)+'" dur="1s"/></rect>';
+for(let j=0;j<11;j++)scene+='<path d="M236 '+(143-j*10)+'h-'+(j%2?10:18)+'"/>';
+scene+='<rect x="69" y="156" width="222" height="49" rx="9" fill="#344e63"/><rect x="112" y="164" width="136" height="32" rx="5" fill="#def4ee"/><text x="180" y="186" style="font-size:17px;font-weight:bold">'+value+' '+d.yu+'</text>';
+science=d.why
+}
+dialog('Test your prediction','<p>At <b>'+fx(u)+' '+d.xu+'</b>, you estimated <b>'+s.guess+' '+d.yu+'</b> from your graph.</p><svg viewBox="0 0 360 218" style="background:#f0f6f8;border-radius:12px;width:100%" role="img" aria-label="Model reading '+value+' '+d.yu+'"><style>.scene text{stroke:none;fill:#1b3549;font:14px Arial;text-anchor:middle}</style><g class="scene" stroke="#243e52" stroke-width="2" stroke-linejoin="round">'+scene+'</g></svg>'+info('Model reading · '+value+' '+d.yu,science,'good')+'<p class="small">This simulation uses an ideal trend. A reading from your own fit may differ slightly. Your answer is checked against the graph you drew.</p>')
+}
+
+function dialog(title,body){
+dlg.innerHTML=`<div class="between"><h2>${title}</h2><button id="close" aria-label="Close">${icon('close')}</button></div>${body}`;
+$('close').onclick=()=>dlg.close();dlg.showModal()
+}
+$('pick').onclick=()=>dialog('Choose an investigation','<p>Switching starts a fresh graph. A, B and C match the printed worksheet.</p>'+samples.map(([id,name,topic,pic],j)=>`<button data-exp="${j}" class="selectExp ${d.i===j&&!d.fresh?'chosen':''}">${art(pic)}<span>${name}<small>${j<3?'Worksheet ':'Practice '}${id} · ${topic}</small></span></button>`).join(''));
+dlg.onclick=e=>{let b=e.target.closest('[data-exp]');if(b){dlg.close();newData(+b.dataset.exp,false)}};
+$('new').innerHTML=icon('dice')+'<span>New dataset</span>';$('new').onclick=randomSet;
+$('nav').onclick=e=>{let b=e.target.closest('[data-mode]');if(b)go(+b.dataset.mode)};
+$('utilities').innerHTML=`<button id="guide" aria-label="How to use">${icon('help')}<span>How to use</span></button><button id="fullscreen" aria-label="Full screen">${icon('screen')}<span>Full screen</span></button>`;
+$('guide').onclick=()=>dialog('Using Graph Lab',`<h3>Choose an experiment</h3><p>Open the investigation title to change experiments. New dataset changes the experiment and the simulated readings. Moving to another activity restarts that activity. A checked fit stays available in Read a graph for the same dataset.</p>
+<h3>From crosses to a prediction</h3><p>Compare the three shapes, plot the measurements, then adjust the handles. A straight line has two handles. A smooth curve has five. Try Fine adjustment for small changes. After a good reading, choose Test your prediction to see a simulated result. Use Check my fit before comparing with an example.</p>
+<h3>Should the line pass through zero?</h3><p>Think about what the apparatus reads when the horizontal quantity is zero. Try the beaker on a balance, then switch to Liquid only. If zero is outside the readings, stay within the measured range.</p>
+<h3>Use the food test</h3><p>Here 0.02% vitamin C means 0.02 g per 100 mL. Use the same amount of DCPIP in each test. Read the graph between measured values.</p>
+<h3>Try the challenge</h3><p>Choose quantities, units and evenly spaced numbers. The title follows your axes. Plot every point, choose a shape, fit it and read a value. Choose a worksheet experiment from the title to use its original readings in Challenge.</p>
+<h3>Class discussion</h3><p>Ask two students to draw different acceptable fits. Compare their estimates. Why might both be reasonable? Reset restarts the current activity. Closing the page clears all work.</p>`);
+if(!document.fullscreenEnabled)$('fullscreen').hidden=true;
+$('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){dialog('Full screen','<p>Use the full-screen command in your browser menu.</p>')}};
+document.onfullscreenchange=()=>{$('fullscreen').querySelector('span').textContent=document.fullscreenElement?'Exit full screen':'Full screen';draw()};
+panel.onchange=e=>{
+let a=e.target.dataset.action,k=e.target.dataset.key;
+if(k){remember();s.axes[k]=e.target.value;s.msg=null;render();return}
+if(!a)return;remember();s[a]=e.target.checked;
+if(a==='pin'){if(s.pin)s.handles[0][1]=0;clearFitCheck()}
+render()
+};
+panel.oninput=e=>{if(e.target.id==='guess'){s.guess=e.target.value;if(s.done){s.done=false;s.msg=null;controls();$('guess').focus()}}};
+panel.onkeydown=e=>{if(e.key==='Enter'&&e.target.id==='guess')readCheck()};
+panel.onclick=e=>{
+let b=e.target.closest('[data-act]');if(!b)return;
+let action=b.dataset.act;
+if(types.includes(action))return choose(action);
+switch(action){
+case 'repeat':return repeat();
+case 'contrast':return newData(d.i===0?4:d.i===2?5:d.kind==='line'?1:0,false,0);
+case 'plot':return start(1);
+case 'axes':return checkAxes();
+case 'worksheetC':return newData(2,false,4);
+case 'practice':return start(d.kind==='line'?2:3);
+case 'toFit':remember();if(mode===4){s.stage='shape';s.choice='';s.msg=null}else{mode=d.kind==='line'?2:3;historyList=[];setupFit(d.kind,d.kind==='line'&&d.zero)}break;
+case 'fit':remember();assess();break;
+case 'reference':remember();s.ref=!s.ref;break;
+case 'toRead':saveFit();if(mode!==4)return start(5);remember();s.stage='read';s.msg=null;s.ref=false;s.gaps=false;break;
+case 'editFit':remember();s.stage='fit';s.readX=null;s.guess='';s.done=false;s.readTried=false;clearFitCheck();s.moves=1;break;
+case 'up':case 'down':{
+let j=+$('handle').value;remember();s.handles[j][1]=clamp(s.handles[j][1]+(action==='up'?1:-1)*s.sy/20,0,scaleY());s.moves++;clearFitCheck();render();panel.querySelector('details').open=true;$('handle').value=j;return}
+case 'read':return readCheck();
+case 'readExample':remember();s.readX=s.question;message('Follow the dashed lines','At '+fx(s.question)+' '+d.xu+', your fit gives about '+readValue()+' '+d.yu+'. Type this estimate to check it.');break;
+case 'nextQ':remember();s.question=pick(d.x.slice(1).map((v,i)=>round((v+d.x[i])/2)).filter(v=>Math.abs(v-s.question)>1e-6));s.guess='';s.msg=null;s.done=false;s.readX=null;s.readTried=false;break;
+case 'lab':return testReading();
+case 'another':return mode===4?randomSet():newData(pick(samples.map((x,j)=>j).filter(j=>j!==d.i)),true,0)
+}
+render()
+};
+document.addEventListener('keydown',e=>{if(!dlg.open&&(e.ctrlKey||e.metaKey)&&e.key==='z'&&!e.target.matches('input,select')){e.preventDefault();undo()}});
+start(0);
+if(window.ResizeObserver)new ResizeObserver(draw).observe(board);
+else window.addEventListener('resize',draw);
+</script></body></html>

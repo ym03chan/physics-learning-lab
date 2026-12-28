@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Internal Energy Lab</title>
+<style>
+:root{
+  --bg:#0b1020;
+  --panel:#121a30;
+  --panel2:#18223d;
+  --text:#f6f8ff;
+  --muted:#aeb9d6;
+  --accent:#69d2ff;
+  --accent2:#ffd166;
+  --good:#7ae582;
+  --bad:#ff7b7b;
+  --pe:#c59cff;
+  --ke:#69d2ff;
+  --ie:#ffd166;
+  --line:#2b385f;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 15% 20%, rgba(105,210,255,.10), transparent 28%),
+    radial-gradient(circle at 85% 0%, rgba(197,156,255,.10), transparent 25%),
+    var(--bg);
+  min-height:100vh;
+}
+button,input,select{font:inherit}
+button{touch-action:manipulation}
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;gap:10px;align-items:center;justify-content:space-between;
+  padding:12px 16px;
+  background:rgba(11,16,32,.94);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.2px}
+.brand-badge{
+  width:34px;height:34px;border-radius:10px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--pe));
+  color:#07101d;font-weight:900
+}
+.navBtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.navBtns button,.ghost{
+  border:1px solid var(--line);background:var(--panel);color:var(--text);
+  border-radius:12px;padding:10px 12px;cursor:pointer;
+}
+.navBtns button:hover,.ghost:hover{border-color:var(--accent)}
+.navBtns button.active{background:rgba(105,210,255,.15);border-color:var(--accent)}
+main{max-width:1180px;margin:0 auto;padding:20px}
+.view{display:none}
+.view.active{display:block}
+.hero{
+  padding:34px 0 18px;
+  display:grid;grid-template-columns:1.2fr .8fr;gap:22px;align-items:center
+}
+.hero h1{font-size:clamp(36px,6vw,70px);line-height:.98;margin:0 0 14px}
+.hero p{color:var(--muted);font-size:clamp(16px,2vw,22px);max-width:760px;margin:0}
+.formulaHero{
+  border:1px solid var(--line);border-radius:24px;padding:24px;
+  background:linear-gradient(160deg,rgba(105,210,255,.08),rgba(197,156,255,.08));
+}
+.eq{font-size:clamp(28px,5vw,48px);font-weight:900;text-align:center}
+.eq small{display:block;font-size:14px;color:var(--muted);font-weight:600;margin-top:8px}
+.cardGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:20px}
+.card{
+  background:var(--panel);border:1px solid var(--line);border-radius:20px;
+  padding:20px;min-height:235px;display:flex;flex-direction:column;gap:12px
+}
+.card h2{margin:0;font-size:24px}
+.card p{margin:0;color:var(--muted);line-height:1.45}
+.bigNo{font-size:54px;font-weight:900;line-height:1;color:var(--accent)}
+.card button,.primary{
+  margin-top:auto;border:0;border-radius:14px;padding:13px 16px;
+  background:var(--accent);color:#06111f;font-weight:900;cursor:pointer
+}
+.card button:hover,.primary:hover{filter:brightness(1.07)}
+.sectionTitle{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:6px 0 18px}
+.sectionTitle h1{margin:0;font-size:clamp(30px,4vw,48px)}
+.sectionTitle p{margin:8px 0 0;color:var(--muted)}
+.panel{
+  background:var(--panel);border:1px solid var(--line);
+  border-radius:20px;padding:18px
+}
+.grid2{display:grid;grid-template-columns:1.4fr .8fr;gap:16px}
+.gridEqual{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.canvasWrap{
+  background:#080d19;border:1px solid var(--line);border-radius:18px;
+  min-height:420px;position:relative;overflow:hidden
+}
+canvas{width:100%;height:420px;display:block}
+.overlayLabel{
+  position:absolute;left:14px;top:12px;
+  background:rgba(8,13,25,.75);border:1px solid var(--line);padding:8px 10px;border-radius:10px;
+  color:var(--muted);font-size:14px
+}
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.stat{
+  background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px
+}
+.stat .lab{color:var(--muted);font-size:13px}
+.stat .val{font-size:25px;font-weight:900;margin-top:4px}
+.barRow{margin:14px 0}
+.barTop{display:flex;justify-content:space-between;gap:8px;font-size:14px;margin-bottom:6px}
+.bar{
+  height:17px;border-radius:999px;background:#0a0f1d;border:1px solid var(--line);overflow:hidden
+}
+.fill{height:100%;width:0%;transition:width .35s ease}
+.fill.ke{background:var(--ke)}
+.fill.pe{background:var(--pe)}
+.fill.ie{background:var(--ie)}
+.challenge{
+  border-left:4px solid var(--accent2);
+  background:rgba(255,209,102,.07);
+  padding:14px 14px;border-radius:12px;margin-bottom:14px
+}
+.challenge strong{color:var(--accent2)}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+.primary.pe{background:var(--pe);color:#10061e}
+.primary.alt{background:var(--accent2);color:#1b1300}
+.primary.good{background:var(--good);color:#07150a}
+.primary.bad{background:var(--bad);color:#1c0606}
+.primary:disabled{opacity:.45;cursor:not-allowed}
+.selectRow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+label{display:block;font-size:14px;color:var(--muted);margin-bottom:6px}
+select,input[type="range"]{width:100%}
+select{
+  background:#0b1120;color:var(--text);border:1px solid var(--line);
+  border-radius:12px;padding:12px
+}
+.rangeCard{
+  background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:12px
+}
+.rangeHead{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:13px;margin-top:10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.callout{
+  margin-top:14px;padding:14px;border:1px dashed var(--line);border-radius:14px;color:var(--muted)
+}
+.voteBox{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px
+}
+.vote{
+  padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer;
+  min-height:72px;font-weight:800
+}
+.vote.correct{outline:3px solid var(--good);background:rgba(122,229,130,.12)}
+.vote.wrong{outline:3px solid var(--bad);background:rgba(255,123,123,.10)}
+.feedback{
+  min-height:72px;margin-top:12px;padding:14px;border-radius:14px;
+  background:#0b1120;border:1px solid var(--line)
+}
+.progress{display:flex;gap:6px;align-items:center;margin:12px 0}
+.pip{height:7px;flex:1;background:#202b49;border-radius:999px}
+.pip.done{background:var(--accent)}
+.caseTitle{font-size:clamp(28px,4vw,42px);font-weight:900;margin:0 0 10px}
+.casePrompt{font-size:clamp(18px,2.3vw,24px);color:var(--muted);line-height:1.35}
+.miniScene{
+  height:235px;background:#080d19;border:1px solid var(--line);border-radius:18px;
+  display:grid;place-items:center;margin:12px 0;padding:14px
+}
+.particleText{
+  font-size:clamp(30px,6vw,58px);letter-spacing:10px;line-height:1.4;text-align:center
+}
+.teacherStrip{
+  margin-top:16px;border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(105,210,255,.06)
+}
+.teacherStrip b{color:var(--accent)}
+.footerNote{color:var(--muted);font-size:13px;text-align:center;padding:24px 0 4px}
+@media (max-width:900px){
+  .hero,.grid2,.gridEqual{grid-template-columns:1fr}
+  .cardGrid{grid-template-columns:1fr}
+  .canvasWrap{min-height:360px}
+  canvas{height:360px}
+}
+@media (max-width:620px){
+  main{padding:14px}
+  .topbar{align-items:flex-start}
+  .brand span:last-child{display:none}
+  .selectRow,.statGrid{grid-template-columns:1fr}
+  .voteBox{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-badge">IE</div><span>Internal Energy Lab</span></div>
+  <div class="navBtns">
+    <button data-go="home" class="active">Home</button>
+    <button data-go="energy">1 · Energy</button>
+    <button data-go="playground">2 · Playground</button>
+    <button data-go="detective">4 · Detective</button>
+  </div>
+</header>
+
+<main>
+  <section id="home" class="view active">
+    <div class="hero">
+      <div>
+        <h1>Internal Energy Lab</h1>
+        <p>Whole-class interactive activities for <b>kinetic energy, potential energy and internal energy</b>. Designed for one iPad + AirPlay.</p>
+      </div>
+      <div class="formulaHero">
+        <div class="eq">IE = KE + PE<small>Internal energy = total molecular kinetic energy + total molecular potential energy</small></div>
+      </div>
+    </div>
+
+    <div class="cardGrid">
+      <article class="card">
+        <div class="bigNo">1</div>
+        <h2>Where Did the Energy Go?</h2>
+        <p>Add energy step-by-step. Students predict whether it goes mainly into molecular KE or PE before the animation reveals the result.</p>
+        <button data-go="energy">Open activity</button>
+      </article>
+      <article class="card">
+        <div class="bigNo">2</div>
+        <h2>Molecular Playground</h2>
+        <p>Change state, temperature and particle number. Compare average KE, total KE, PE and internal energy in a live particle model.</p>
+        <button data-go="playground">Open activity</button>
+      </article>
+      <article class="card">
+        <div class="bigNo">4</div>
+        <h2>KE–PE Detective</h2>
+        <p>Speed-round conceptual cases. Class votes first; teacher taps an answer to reveal whether the change is KE, PE, both or neither.</p>
+        <button data-go="detective">Open activity</button>
+      </article>
+    </div>
+
+    <div class="teacherStrip"><b>Suggested classroom rhythm:</b> Predict → vote → simulate/reveal → explain in one sentence. Keep each cycle short (about 30–60 s).</div>
+  </section>
+
+  <section id="energy" class="view">
+    <div class="sectionTitle">
+      <div><h1>1 · Where Did the Energy Go?</h1><p>Use this as the conceptual spine: energy supplied can change molecular KE, PE, or both.</p></div>
+      <button class="ghost" data-go="home">← Home</button>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="challenge">
+          <strong>Ask before every click:</strong> “I add energy. Where will it go — KE, PE, or both?”
+        </div>
+        <div class="canvasWrap">
+          <canvas id="energyCanvas" width="900" height="420" aria-label="Particle model for energy activity"></canvas>
+          <div class="overlayLabel" id="energyStage">Stage: solid warming</div>
+        </div>
+        <div class="controls" style="margin-top:12px">
+          <button class="primary" id="addEnergy">+ Add energy</button>
+          <button class="ghost" id="resetEnergy">Reset</button>
+          <button class="ghost" id="toggleEnergyPause">Pause motion</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="statGrid">
+          <div class="stat"><div class="lab">Temperature</div><div class="val" id="eTemp">20 °C</div></div>
+          <div class="stat"><div class="lab">State</div><div class="val" id="eState">Solid</div></div>
+        </div>
+
+        <div class="barRow">
+          <div class="barTop"><span>Molecular KE</span><b id="eKE">30</b></div>
+          <div class="bar"><div class="fill ke" id="eKEbar"></div></div>
+        </div>
+        <div class="barRow">
+          <div class="barTop"><span>Molecular PE</span><b id="ePE">15</b></div>
+          <div class="bar"><div class="fill pe" id="ePEbar"></div></div>
+        </div>
+        <div class="barRow">
+          <div class="barTop"><span>Internal Energy</span><b id="eIE">45</b></div>
+          <div class="bar"><div class="fill ie" id="eIEbar"></div></div>
+        </div>
+
+        <div class="callout" id="energyExplanation">At the start, the solid particles vibrate around fixed positions.</div>
+
+        <div class="teacherStrip">
+          <b>Model note:</b> The bars use arbitrary units for teaching. During ordinary warming, KE rises strongly. During the phase-change sections in this simplified model, the added energy is shown mainly as increased PE while temperature stays approximately constant.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="playground" class="view">
+    <div class="sectionTitle">
+      <div><h1>2 · Molecular Playground</h1><p>Compare <b>average</b> molecular KE with <b>total</b> molecular energy.</p></div>
+      <button class="ghost" data-go="home">← Home</button>
+    </div>
+
+    <div class="grid2">
+      <div class="panel">
+        <div class="selectRow">
+          <div>
+            <label for="stateSel">State</label>
+            <select id="stateSel">
+              <option value="solid">Solid</option>
+              <option value="liquid" selected>Liquid</option>
+              <option value="gas">Gas</option>
+            </select>
+          </div>
+          <div>
+            <label for="presetSel">Quick comparison</label>
+            <select id="presetSel">
+              <option value="custom">Custom</option>
+              <option value="hotSmall">Small hot sample</option>
+              <option value="coldLarge">Large cool sample</option>
+              <option value="sameTemp">Same temperature, more particles</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="rangeCard">
+          <div class="rangeHead"><span>Temperature</span><b id="tempLabel">300 K</b></div>
+          <input id="tempRange" type="range" min="180" max="600" step="5" value="300">
+        </div>
+
+        <div class="rangeCard" style="margin-top:10px">
+          <div class="rangeHead"><span>Number of particles</span><b id="nLabel">40</b></div>
+          <input id="nRange" type="range" min="12" max="90" step="1" value="40">
+        </div>
+
+        <div class="canvasWrap" style="margin-top:12px">
+          <canvas id="playCanvas" width="900" height="420" aria-label="Interactive particle playground"></canvas>
+          <div class="overlayLabel">Model values · not to scale</div>
+        </div>
+
+        <div class="controls" style="margin-top:12px">
+          <button class="ghost" id="togglePlayPause">Pause motion</button>
+          <button class="ghost" id="playReset">Reset</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="barRow">
+          <div class="barTop"><span>Average molecular KE</span><b id="pAvgKE">—</b></div>
+          <div class="bar"><div class="fill ke" id="pAvgKEbar"></div></div>
+        </div>
+        <div class="barRow">
+          <div class="barTop"><span>Total molecular KE</span><b id="pTotalKE">—</b></div>
+          <div class="bar"><div class="fill ke" id="pTotalKEbar"></div></div>
+        </div>
+        <div class="barRow">
+          <div class="barTop"><span>Molecular PE</span><b id="pPE">—</b></div>
+          <div class="bar"><div class="fill pe" id="pPEbar"></div></div>
+        </div>
+        <div class="barRow">
+          <div class="barTop"><span>Internal energy</span><b id="pIE">—</b></div>
+          <div class="bar"><div class="fill ie" id="pIEbar"></div></div>
+        </div>
+
+        <div class="callout" id="playExplain"></div>
+
+        <div class="teacherStrip">
+          <b>Try this:</b> Set a small sample to a high temperature. Then increase the particle number while lowering the temperature. Ask: “Which sample has the higher temperature? Which can still have the larger <i>total</i> molecular KE?”
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="detective" class="view">
+    <div class="sectionTitle">
+      <div><h1>4 · KE–PE Detective</h1><p>Fast whole-class concept checks. Students vote with fingers before you tap an answer.</p></div>
+      <button class="ghost" data-go="home">← Home</button>
+    </div>
+
+    <div class="gridEqual">
+      <div class="panel">
+        <div class="progress" id="detectiveProgress"></div>
+        <div class="caseTitle" id="caseTitle">Case 1</div>
+        <div class="casePrompt" id="casePrompt"></div>
+        <div class="miniScene" id="caseScene"></div>
+
+        <div class="voteBox" id="voteBox">
+          <button class="vote" data-answer="KE">1 · KE mainly</button>
+          <button class="vote" data-answer="PE">2 · PE mainly</button>
+          <button class="vote" data-answer="BOTH">3 · Both</button>
+          <button class="vote" data-answer="NEITHER">4 · Neither</button>
+        </div>
+
+        <div class="feedback" id="caseFeedback">Ask the class to vote first. Then tap the answer they chose.</div>
+        <div class="controls" style="margin-top:12px">
+          <button class="ghost" id="prevCase">← Previous</button>
+          <button class="primary" id="nextCase">Next case →</button>
+          <button class="ghost" id="resetDetective">Restart</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2 style="margin-top:0">Teacher prompts</h2>
+        <div class="callout"><b>After each reveal, require one sentence:</b><br>“The ______ increases because ______.”</div>
+        <div class="callout"><b>Useful follow-up:</b><br>“Does higher temperature always mean higher total molecular KE?”</div>
+        <div class="callout"><b>Misconception trap:</b><br>“If two objects have the same temperature, do they necessarily have the same internal energy?”</div>
+        <div class="teacherStrip"><b>Finger voting:</b> 1 = KE, 2 = PE, 3 = both, 4 = neither.</div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footerNote">Internal Energy Lab · self-contained offline HTML · designed for classroom projection</div>
+</main>
+
+<script>
+(() => {
+  // ---------- Navigation ----------
+  const views = [...document.querySelectorAll('.view')];
+  const navButtons = [...document.querySelectorAll('[data-go]')];
+  function go(id){
+    views.forEach(v => v.classList.toggle('active', v.id === id));
+    document.querySelectorAll('.navBtns button').forEach(b => b.classList.toggle('active', b.dataset.go === id));
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  navButtons.forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+
+  // ---------- helpers ----------
+  function clamp(v,a,b){ return Math.max(a,Math.min(b,v)); }
+  function fitCanvas(canvas){
+    const ratio = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    const w = Math.max(1, Math.round(rect.width * ratio));
+    const h = Math.max(1, Math.round(rect.height * ratio));
+    if(canvas.width !== w || canvas.height !== h){
+      canvas.width = w; canvas.height = h;
+    }
+    const ctx = canvas.getContext('2d');
+    ctx.setTransform(ratio,0,0,ratio,0,0);
+    return {ctx,w:rect.width,h:rect.height};
+  }
+  function drawParticle(ctx,x,y,r,fill,stroke='#dff7ff'){
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+    ctx.fillStyle=fill;ctx.fill();
+    ctx.lineWidth=1.5;ctx.strokeStyle=stroke;ctx.stroke();
+  }
+
+  // ---------- Activity 1 ----------
+  const eCanvas = document.getElementById('energyCanvas');
+  let ePaused = false;
+  let eStep = 0;
+  let eParticles = [];
+  const eStages = [
+    {name:'Solid warming',state:'Solid',temp:20,ke:30,pe:15,mode:'solid',msg:'Particles vibrate around fixed positions. Added energy mainly increases molecular KE, so temperature rises.'},
+    {name:'Solid warmer',state:'Solid',temp:45,ke:43,pe:15,mode:'solid',msg:'The particles vibrate faster. KE increases; PE changes little in this simplified model.'},
+    {name:'Melting',state:'Solid + liquid',temp:50,ke:45,pe:28,mode:'melt',msg:'Temperature stays approximately constant while the arrangement loosens. Added energy is shown mainly as increased molecular PE.'},
+    {name:'More melting',state:'Solid + liquid',temp:50,ke:45,pe:42,mode:'melt',msg:'More particles escape fixed positions. PE increases while average molecular KE stays about the same.'},
+    {name:'Liquid warming',state:'Liquid',temp:70,ke:58,pe:45,mode:'liquid',msg:'Now the liquid warms. Particles move faster, so molecular KE and temperature rise.'},
+    {name:'Liquid hotter',state:'Liquid',temp:95,ke:72,pe:45,mode:'liquid',msg:'Average molecular KE is higher, so the temperature is higher.'},
+    {name:'Boiling',state:'Liquid + gas',temp:100,ke:74,pe:63,mode:'boil',msg:'During boiling, added energy mainly increases molecular PE as particles separate into the gas state.'},
+    {name:'More boiling',state:'Liquid + gas',temp:100,ke:74,pe:80,mode:'boil',msg:'More particles become widely separated. Temperature remains approximately constant in the phase-change model.'},
+    {name:'Gas warming',state:'Gas',temp:130,ke:90,pe:84,mode:'gas',msg:'After vaporization is complete, more energy again mainly raises molecular KE and temperature.'}
+  ];
+  function initEParticles(){
+    eParticles = [];
+    const cols=7, rows=4;
+    for(let j=0;j<rows;j++) for(let i=0;i<cols;i++){
+      eParticles.push({
+        bx:110+i*85, by:110+j*70,
+        x:110+i*85, y:110+j*70,
+        vx:(Math.random()-.5)*1.4, vy:(Math.random()-.5)*1.4,
+        phase:Math.random()*Math.PI*2
+      });
+    }
+  }
+  initEParticles();
+  function renderEBars(){
+    const s=eStages[eStep], ie=s.ke+s.pe;
+    document.getElementById('eTemp').textContent=s.temp+' °C';
+    document.getElementById('eState').textContent=s.state;
+    document.getElementById('eKE').textContent=s.ke;
+    document.getElementById('ePE').textContent=s.pe;
+    document.getElementById('eIE').textContent=ie;
+    document.getElementById('eKEbar').style.width=clamp(s.ke,0,100)+'%';
+    document.getElementById('ePEbar').style.width=clamp(s.pe,0,100)+'%';
+    document.getElementById('eIEbar').style.width=clamp(ie/1.8,0,100)+'%';
+    document.getElementById('energyStage').textContent='Stage: '+s.name;
+    document.getElementById('energyExplanation').textContent=s.msg;
+  }
+  document.getElementById('addEnergy').addEventListener('click',()=>{
+    eStep=(eStep+1)%eStages.length; renderEBars();
+  });
+  document.getElementById('resetEnergy').addEventListener('click',()=>{eStep=0;initEParticles();renderEBars();});
+  document.getElementById('toggleEnergyPause').addEventListener('click',e=>{
+    ePaused=!ePaused;e.currentTarget.textContent=ePaused?'Resume motion':'Pause motion';
+  });
+  renderEBars();
+
+  function drawEnergy(){
+    const {ctx,w,h}=fitCanvas(eCanvas);
+    ctx.clearRect(0,0,w,h);
+    const s=eStages[eStep];
+    const speed=0.25+s.ke/55;
+    const sepBoost=s.mode==='gas'?1.9:(s.mode==='boil'?1.45:(s.mode==='liquid'?1.15:(s.mode==='melt'?1.08:1)));
+    for(let i=0;i<eParticles.length;i++){
+      const p=eParticles[i];
+      if(!ePaused){
+        p.phase += 0.04*speed;
+        if(s.mode==='solid'){
+          p.x=p.bx+Math.sin(p.phase*1.7)*5*speed;
+          p.y=p.by+Math.cos(p.phase*1.3)*5*speed;
+        } else {
+          p.vx += (Math.random()-.5)*0.08*speed;
+          p.vy += (Math.random()-.5)*0.08*speed;
+          const maxv = 1.2*speed*sepBoost;
+          p.vx=clamp(p.vx,-maxv,maxv); p.vy=clamp(p.vy,-maxv,maxv);
+          p.x+=p.vx; p.y+=p.vy;
+          if(p.x<28||p.x>w-28)p.vx*=-1;
+          if(p.y<45||p.y>h-28)p.vy*=-1;
+          p.x=clamp(p.x,28,w-28);p.y=clamp(p.y,45,h-28);
+        }
+      }
+      const fill=s.mode==='gas'?'#ffd166':(s.mode==='boil'?'#d7b0ff':'#69d2ff');
+      drawParticle(ctx,p.x,p.y,10,fill);
+    }
+    ctx.fillStyle='#aeb9d6';ctx.font='14px system-ui';
+    ctx.fillText('Particle motion is schematic.',18,h-16);
+    requestAnimationFrame(drawEnergy);
+  }
+
+  // ---------- Activity 2 ----------
+  const pCanvas=document.getElementById('playCanvas');
+  const stateSel=document.getElementById('stateSel');
+  const tempRange=document.getElementById('tempRange');
+  const nRange=document.getElementById('nRange');
+  const presetSel=document.getElementById('presetSel');
+  let pPaused=false, pParticles=[];
+  function makeParticles(){
+    const n=+nRange.value;
+    pParticles=[];
+    for(let i=0;i<n;i++){
+      pParticles.push({x:50+Math.random()*700,y:60+Math.random()*300,vx:(Math.random()-.5)*2,vy:(Math.random()-.5)*2,phase:Math.random()*6.28});
+    }
+  }
+  function statePEPer(state){
+    return state==='solid'?0.20:state==='liquid'?0.48:0.82;
+  }
+  function updatePlayStats(){
+    const T=+tempRange.value, n=+nRange.value, state=stateSel.value;
+    const avgKE=T/600*100;
+    const totalKE=(avgKE*n/90);
+    const pe=statePEPer(state)*100*n/90;
+    const ie=totalKE+pe;
+    document.getElementById('tempLabel').textContent=T+' K';
+    document.getElementById('nLabel').textContent=n;
+    document.getElementById('pAvgKE').textContent=avgKE.toFixed(0);
+    document.getElementById('pTotalKE').textContent=totalKE.toFixed(0);
+    document.getElementById('pPE').textContent=pe.toFixed(0);
+    document.getElementById('pIE').textContent=ie.toFixed(0);
+    document.getElementById('pAvgKEbar').style.width=clamp(avgKE,0,100)+'%';
+    document.getElementById('pTotalKEbar').style.width=clamp(totalKE,0,100)+'%';
+    document.getElementById('pPEbar').style.width=clamp(pe,0,100)+'%';
+    document.getElementById('pIEbar').style.width=clamp(ie/1.7,0,100)+'%';
+    document.getElementById('playExplain').innerHTML=
+      '<b>Reading the model:</b> Temperature tracks <b>average molecular KE</b>. Increasing particle number can greatly increase <b>total KE</b> and internal energy even if the temperature does not rise.';
+  }
+  function applyPreset(v){
+    if(v==='hotSmall'){stateSel.value='liquid';tempRange.value=520;nRange.value=20;}
+    if(v==='coldLarge'){stateSel.value='liquid';tempRange.value=260;nRange.value=85;}
+    if(v==='sameTemp'){stateSel.value='liquid';tempRange.value=320;nRange.value=80;}
+    makeParticles();updatePlayStats();
+  }
+  [stateSel,tempRange,nRange].forEach(el=>el.addEventListener('input',()=>{
+    presetSel.value='custom';
+    if(el===nRange)makeParticles();
+    updatePlayStats();
+  }));
+  presetSel.addEventListener('change',()=>applyPreset(presetSel.value));
+  document.getElementById('togglePlayPause').addEventListener('click',e=>{pPaused=!pPaused;e.currentTarget.textContent=pPaused?'Resume motion':'Pause motion';});
+  document.getElementById('playReset').addEventListener('click',()=>{stateSel.value='liquid';tempRange.value=300;nRange.value=40;presetSel.value='custom';makeParticles();updatePlayStats();});
+  makeParticles();updatePlayStats();
+
+  function drawPlay(){
+    const {ctx,w,h}=fitCanvas(pCanvas);
+    ctx.clearRect(0,0,w,h);
+    const state=stateSel.value,T=+tempRange.value;
+    const speed=0.35+T/250;
+    const n=pParticles.length;
+    if(state==='solid'){
+      const cols=Math.ceil(Math.sqrt(n*1.45));
+      const rows=Math.ceil(n/cols);
+      const sx=w/(cols+1), sy=(h-55)/(rows+1);
+      for(let i=0;i<n;i++){
+        const c=i%cols,r=Math.floor(i/cols),p=pParticles[i];
+        const bx=sx*(c+1),by=35+sy*(r+1);
+        if(!pPaused)p.phase+=0.035*speed;
+        p.x=bx+Math.sin(p.phase*1.6)*3.6*speed;
+        p.y=by+Math.cos(p.phase*1.25)*3.6*speed;
+        drawParticle(ctx,p.x,p.y,8,'#69d2ff');
+      }
+    } else {
+      for(const p of pParticles){
+        if(!pPaused){
+          p.vx += (Math.random()-.5)*0.05*speed;
+          p.vy += (Math.random()-.5)*0.05*speed;
+          const mv=(state==='gas'?1.6:0.75)*speed;
+          p.vx=clamp(p.vx,-mv,mv);p.vy=clamp(p.vy,-mv,mv);
+          p.x+=p.vx;p.y+=p.vy;
+          if(p.x<20||p.x>w-20)p.vx*=-1;
+          if(p.y<25||p.y>h-20)p.vy*=-1;
+          p.x=clamp(p.x,20,w-20);p.y=clamp(p.y,25,h-20);
+          if(state==='liquid'){ p.y += (h*0.62-p.y)*0.003; }
+        }
+        drawParticle(ctx,p.x,p.y,8,state==='gas'?'#ffd166':'#69d2ff');
+      }
+    }
+    ctx.fillStyle='#aeb9d6';ctx.font='14px system-ui';
+    ctx.fillText(state.toUpperCase()+' · '+T+' K · '+n+' particles',18,h-16);
+    requestAnimationFrame(drawPlay);
+  }
+
+  // ---------- Activity 4 ----------
+  const cases=[
+    {
+      title:'Case 1 · Faster vibration',
+      prompt:'A solid is heated. Its particles vibrate faster, but their average separation changes very little. Which molecular energy increases mainly?',
+      scene:'●↔●↔●<br>●↔●↔●<br><span style="font-size:.38em;color:#aeb9d6">slow → faster vibration</span>',
+      ans:'KE',
+      why:'KE mainly. Faster molecular motion means greater molecular kinetic energy, so temperature rises.'
+    },
+    {
+      title:'Case 2 · Same speed, looser arrangement',
+      prompt:'Particles keep roughly the same average speed while their arrangement becomes looser and they separate slightly. Which energy increases mainly?',
+      scene:'●●●●●<br>↓<br>●  ●   ●  ●',
+      ans:'PE',
+      why:'PE mainly. The model shows energy used to increase separation / overcome intermolecular attraction while average KE stays about the same.'
+    },
+    {
+      title:'Case 3 · Hotter and more separated',
+      prompt:'Particles move faster and are also more widely separated than before. What increases?',
+      scene:'●↗   ●→<br><br>↙●      ●↗',
+      ans:'BOTH',
+      why:'Both. Faster motion means KE increases; greater separation / weaker binding corresponds to higher molecular PE in the school-level model.'
+    },
+    {
+      title:'Case 4 · Same temperature, more mass',
+      prompt:'Two samples are the same substance at the same temperature, but sample B contains many more particles. What happens to the average molecular KE?',
+      scene:'A: ● ● ●<br>B: ● ● ● ● ● ● ● ●',
+      ans:'NEITHER',
+      why:'Neither option “KE mainly” nor “PE mainly” describes a change in average KE. Same temperature means the same average molecular KE. The larger sample can still have greater TOTAL KE and internal energy.'
+    },
+    {
+      title:'Case 5 · Melting plateau',
+      prompt:'A solid absorbs energy while melting, but its temperature stays approximately constant. Where does the added energy go mainly in this model?',
+      scene:'SOLID  →  SOLID + LIQUID<br><span style="font-size:.38em;color:#aeb9d6">temperature approximately constant</span>',
+      ans:'PE',
+      why:'PE mainly. During the simplified phase-change model, average KE and temperature stay about constant while molecular PE increases.'
+    },
+    {
+      title:'Case 6 · Gas warming',
+      prompt:'A gas is heated after vaporization is complete. The particles move faster. Which energy increases mainly?',
+      scene:'●→           ↗●<br><br>   ●⇢     ●↗',
+      ans:'KE',
+      why:'KE mainly. Faster random motion means greater average molecular KE and therefore a higher temperature.'
+    },
+    {
+      title:'Case 7 · Cooling liquid',
+      prompt:'A liquid cools but does not freeze. Its particles move more slowly while the state stays liquid. Which energy decreases mainly?',
+      scene:'fast liquid<br>↓<br>slower liquid',
+      ans:'KE',
+      why:'KE mainly. Cooling lowers average molecular kinetic energy; the state has not changed.'
+    },
+    {
+      title:'Case 8 · No microscopic change',
+      prompt:'A closed sample stays at the same temperature and in the same state, with the same number of particles. Which energy must change?',
+      scene:'same T · same state · same sample',
+      ans:'NEITHER',
+      why:'Neither must change. In this simple model there is no required change in average KE, total KE, PE or internal energy.'
+    }
+  ];
+  let ci=0, answered=false;
+  const voteBtns=[...document.querySelectorAll('.vote')];
+  function renderCase(){
+    const c=cases[ci];answered=false;
+    document.getElementById('caseTitle').textContent=c.title;
+    document.getElementById('casePrompt').textContent=c.prompt;
+    document.getElementById('caseScene').innerHTML='<div class="particleText">'+c.scene+'</div>';
+    document.getElementById('caseFeedback').textContent='Ask the class to vote first. Then tap the answer they chose.';
+    voteBtns.forEach(b=>b.classList.remove('correct','wrong'));
+    const prog=document.getElementById('detectiveProgress');prog.innerHTML='';
+    cases.forEach((_,i)=>{const d=document.createElement('div');d.className='pip'+(i<=ci?' done':'');prog.appendChild(d)});
+  }
+  voteBtns.forEach(b=>b.addEventListener('click',()=>{
+    const c=cases[ci];answered=true;
+    voteBtns.forEach(x=>x.classList.remove('correct','wrong'));
+    if(b.dataset.answer===c.ans){b.classList.add('correct');}
+    else{
+      b.classList.add('wrong');
+      const good=voteBtns.find(x=>x.dataset.answer===c.ans);if(good)good.classList.add('correct');
+    }
+    document.getElementById('caseFeedback').textContent=c.why;
+  }));
+  document.getElementById('nextCase').addEventListener('click',()=>{ci=(ci+1)%cases.length;renderCase();});
+  document.getElementById('prevCase').addEventListener('click',()=>{ci=(ci-1+cases.length)%cases.length;renderCase();});
+  document.getElementById('resetDetective').addEventListener('click',()=>{ci=0;renderCase();});
+  renderCase();
+
+  // ---------- Start animation loops ----------
+  drawEnergy();
+  drawPlay();
+  window.addEventListener('resize',()=>{ /* canvas resizes on next frame */ });
+})();
+</script>
+</body>
+</html>
